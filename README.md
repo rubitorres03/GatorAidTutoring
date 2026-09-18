@@ -18,7 +18,7 @@
 | Rubi Torres        |rtorres@sfsu.edu        | rubitorres03    |
 | Tanya Padilla      |tpadilla1@sfsu.edu      | tanyapadilla25  |
 | John Tatlonghari   |jtatlonghari@sfsu.edu   | JohnTatlonghari |
-| member4            |                        |                 |
+| Daniel Jose Dacumos|ddacumos1@sfsu.edu      | Ddacu           |
 | member5            |                        |                 |
 | member6            |                        |                 |
 | member7            |                        |                 |
