@@ -19,7 +19,7 @@
 | Tanya Padilla      |tpadilla1@sfsu.edu      | tanyapadilla25  |
 | John Tatlonghari   |jtatlonghari@sfsu.edu   | JohnTatlonghari |
 | Daniel Jose Dacumos|ddacumos1@sfsu.edu      | Ddacu           |
-| member5            |                        |                 |
+| Lucien Lucky       |llucky@mail.sfsu.edu    | LucienLucky1    |
 | member6            |                        |                 |
 | member7            |                        |                 |
 
