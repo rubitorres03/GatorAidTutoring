@@ -36,7 +36,10 @@ function TeamPage() {
           <button>John Tatlonghari</button>
           </Link>
 
-          <button>Member 6</button>
+          <Link to="/taylor">
+          <button>Riley Taylor Drake</button>
+          </Link>
+          
           <button>Member 7</button>
 
         </div>
