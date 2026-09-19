@@ -3,6 +3,8 @@ import TeamPage from "./pages/TeamPage";
 import AboutRubi from "./pages/AboutRubi";
 import AboutDaniel from "./pages/AboutDaniel";
 import AboutLucien from "./pages/AboutLucien";
+import AboutAllie from "./pages/AboutAllie";
+import AboutJohn from "./pages/AboutJohn";
 
 function App() {
   return (
@@ -12,6 +14,8 @@ function App() {
         <Route path="/rubi" element={<AboutRubi />} />
         <Route path="/daniel" element={<AboutDaniel />} />
         <Route path="/lucien" element={<AboutLucien />} />
+        <Route path="/allie" element={<AboutAllie />} />
+        <Route path="/john" element={<AboutJohn />} />
       </Routes>
     </BrowserRouter>
   );
