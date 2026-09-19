@@ -1,0 +1,36 @@
+import { Link } from "react-router-dom";
+import "../App.css";
+
+function TeamPage() {
+  return (
+    <div className="team-page">
+      <header>
+        <h1>Software Engineering SFSU</h1>
+        <h2>Fall 2026</h2>
+        <h2>Team 04</h2>
+        <h2>Sec 01</h2>
+      </header>
+
+      <main>
+        <h2>Meet Our Team</h2>
+
+        <div className="team-members">
+
+          <Link to="/rubi">
+            <button>Rubi Torres</button>
+          </Link>
+
+          <button>Member 2</button>
+          <button>Member 3</button>
+          <button>Member 4</button>
+          <button>Member 5</button>
+          <button>Member 6</button>
+          <button>Member 7</button>
+
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default TeamPage;
