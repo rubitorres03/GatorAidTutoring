@@ -28,8 +28,14 @@ function TeamPage() {
           <button>Lucien Lucky</button>
           </Link>
 
-          <button>Member 4</button>
-          <button>Member 5</button>
+          <Link to="/allie">
+          <button>Allie Young</button>
+          </Link>
+
+          <Link to="/john">
+          <button>John Tatlonghari</button>
+          </Link>
+
           <button>Member 6</button>
           <button>Member 7</button>
 
