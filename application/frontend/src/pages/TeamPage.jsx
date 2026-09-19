@@ -24,7 +24,10 @@ function TeamPage() {
           <button>Daniel Jose Dacumos</button>
           </Link>
 
-          <button>Member 3</button>
+          <Link to="/lucien">
+          <button>Lucien Lucky</button>
+          </Link>
+
           <button>Member 4</button>
           <button>Member 5</button>
           <button>Member 6</button>
