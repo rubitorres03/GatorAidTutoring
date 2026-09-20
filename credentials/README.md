@@ -6,7 +6,7 @@
 
 ## Server Access
 
-EC2 Server IP: 3.15.213.142
+'EC2 Server IP: 3.15.213.142'
 
 SSH Username: cto
 
@@ -16,7 +16,7 @@ The CTO's SSH public key has been authorized for the `cto` account. More specifi
 
 Connect to the server with:
 
-ssh cto@<EC2_PUBLIC_IP>
+'ssh cto@<EC2_PUBLIC_IP>'
 
 The `cto` account has sudo privileges. To obtain a root shell:
 
@@ -35,11 +35,11 @@ Database Password: IbzzZ112J?)
 
 First SSH into the server:
 
-ssh cto@<EC2_PUBLIC_IP>
+'ssh cto@<EC2_PUBLIC_IP>'
 
 Then connect to MySQL and our DB:
 
-mysql -u cto -p team_app
+'mysql -u cto -p team_app'
 
 Enter the database password when prompted.
 
