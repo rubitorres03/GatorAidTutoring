@@ -42,11 +42,12 @@ function TeamPage() {
           <button>Tanya Padilla</button>
           </Link>
 
-          <Link to="/backend">
-          <button>Backend Connection</button>
-          </Link>
-
         </div>
+
+        <h2>Backend Test</h2>
+          <Link to="/backend">
+            <button>Backend Connection</button>
+          </Link>
       </main>
     </div>
   );
