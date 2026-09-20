@@ -26,10 +26,15 @@ sudo -i
 ## Database Access
 
 Database Host: 127.0.0.1
+
 Database Port: 3306
+
 Database Name: team_app
+
 Database Username: cto
+
 Database Password: IbzzZ112J?)
+
 
 ### Accessing MySQL from the Server
 
@@ -53,14 +58,22 @@ Connection Method:
 Standard TCP/IP over SSH
 
 SSH Hostname: <EC2_PUBLIC_IP>
+
 SSH Username: cto
+
 SSH authentication: CTO SSH key
 
+
 MySQL Hostname: 127.0.0.1
+
 MySQL Server Port: 3306
+
 MySQL Username: cto
+
 MySQL Password: <CTO_DATABASE_PASSWORD>
+
 Default Schema: team_app
+
 
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
