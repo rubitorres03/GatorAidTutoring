@@ -4,19 +4,62 @@
     1. Grading , servers and databases will be logged into to check code and functionality of application. Not changes will be unless directed and coordinated with the team.
     2. Help. If a class TA or class CTO needs to help a team with an issue, this folder will help facilitate this giving the TA or CTO all needed info AND instructions for logging into your team's server. 
 
+## Server Access
 
-# Below is a list of items required. Missing items will causes points to be deducted from multiple milestone submissions.
+EC2 Server IP: 3.15.213.142
+SSH Username: cto
 
-1. Server URL or IP
-2. SSH username
-3. SSH password or key.
-    <br> If a ssh key is used please upload the key to the credentials folder.
-4. Database URL or IP and port used.
-    <br><strong> NOTE THIS DOES NOT MEAN YOUR DATABASE NEEDS A PUBLIC FACING PORT.</strong> But knowing the IP and port number will help with SSH tunneling into the database. The default port is more than sufficient for this class.
-5. Database username
-6. Database password
-7. Database name (basically the name that contains all your tables)
-8. Instructions on how to use the above information.
+### SSH Instructions
+
+The CTO's SSH public key has been authorized for the `cto` account. More specifically, the ones from https://github.com/asouza88.keys
+
+Connect to the server with:
+
+ssh cto@<EC2_PUBLIC_IP>
+
+The `cto` account has sudo privileges. To obtain a root shell:
+
+sudo -i
+
+
+## Database Access
+
+Database Host: 127.0.0.1
+Database Port: 3306
+Database Name: team_app
+Database Username: cto
+Database Password: IbzzZ112J?)
+
+### Accessing MySQL from the Server
+
+First SSH into the server:
+
+ssh cto@<EC2_PUBLIC_IP>
+
+Then connect to MySQL and our DB:
+
+mysql -u cto -p team_app
+
+Enter the database password when prompted.
+
+
+## MySQL Workbench Access
+
+The database is not exposed directly to the Internet.
+Connect through SSH tunneling.
+
+Connection Method:
+Standard TCP/IP over SSH
+
+SSH Hostname: <EC2_PUBLIC_IP>
+SSH Username: cto
+SSH authentication: CTO SSH key
+
+MySQL Hostname: 127.0.0.1
+MySQL Server Port: 3306
+MySQL Username: cto
+MySQL Password: <CTO_DATABASE_PASSWORD>
+Default Schema: team_app
 
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
