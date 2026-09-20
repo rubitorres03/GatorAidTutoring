@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 function BackendTest() {
     const [message, setMessage] = useState("Connecting...");
@@ -17,7 +18,12 @@ function BackendTest() {
         <div>
             <h1>Backend Test</h1>
             <p>{message}</p>
+
+            <Link to="/">
+            <button>Back to Team Page</button>
+            </Link>
         </div>
+        
     );
 }
 

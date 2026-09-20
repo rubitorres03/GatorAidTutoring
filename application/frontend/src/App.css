@@ -14,7 +14,7 @@ header h1 {
 }
 
 header h2 {
-  margin: 5px;
+  margin: 10px;
 }
 
 .team-members {
@@ -54,6 +54,16 @@ header h2 {
 }
 
 .about-page button {
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+div, p, h2{
+  margin: 20px;
+  padding: 10px;
+}
+
+button {
   padding: 12px 20px;
   cursor: pointer;
 }

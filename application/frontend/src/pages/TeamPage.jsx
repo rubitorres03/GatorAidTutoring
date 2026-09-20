@@ -6,9 +6,7 @@ function TeamPage() {
     <div className="team-page">
       <header>
         <h1>Software Engineering SFSU</h1>
-        <h2>Fall 2026</h2>
-        <h2>Team 04</h2>
-        <h2>Sec 01</h2>
+        <h2>Fall 2026 | Team 04 | Section 01</h2>
       </header>
 
       <main>
@@ -40,7 +38,13 @@ function TeamPage() {
           <button>Riley Taylor Drake</button>
           </Link>
           
-          <button>Member 7</button>
+          <Link to="/tanya">
+          <button>Tanya Padilla</button>
+          </Link>
+
+          <Link to="/backend">
+          <button>Backend Connection</button>
+          </Link>
 
         </div>
       </main>
