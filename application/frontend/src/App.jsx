@@ -5,6 +5,8 @@ import AboutDaniel from "./pages/AboutDaniel";
 import AboutLucien from "./pages/AboutLucien";
 import AboutAllie from "./pages/AboutAllie";
 import AboutJohn from "./pages/AboutJohn";
+import AboutTaylor from "./pages/AboutTaylor";
+import BackendTest from "./pages/BackendTest";
 
 function App() {
   return (
@@ -17,6 +19,7 @@ function App() {
         <Route path="/allie" element={<AboutAllie />} />
         <Route path="/john" element={<AboutJohn />} />
         <Route path="/taylor" element={<AboutTaylor />} />
+        <Route path="/backend-test" element={<BackendTest />} />
       </Routes>
     </BrowserRouter>
   );
