@@ -7,6 +7,7 @@
 ## Server Access
 
 EC2 Server IP: 3.15.213.142
+
 SSH Username: cto
 
 ### SSH Instructions
