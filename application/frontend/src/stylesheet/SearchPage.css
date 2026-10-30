@@ -1,0 +1,89 @@
+@import url('https://googleapis.com');
+
+
+.search-container {
+    background-color: white;
+    border-radius: 15px; 
+    padding: 5px 10px;
+    margin: 24px;
+
+    text-align: center;
+    box-shadow: 0px 4px 10px black;
+}
+
+.search-container h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: bold; 
+    color: black;
+}
+
+.search-container p {
+    font-family: 'Inter', sans-serif;
+    color: black;
+}
+
+.search-container input {
+    color: #121212;
+    background-color: #ffffff;
+
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+
+    width: 50%;
+    padding: 20px;
+
+    border: 1px solid #333333; 
+    border-radius: 250px; 
+    box-shadow: 0 2px 4px grey; 
+}
+
+.search-container button {
+    color: #ffffff;
+    background-color: #121212;
+
+    font-size: 18px;
+    font-family: 'Inter', sans-serif;
+
+    width: 5%;
+    padding: 20px;
+
+    border: 1px solid #333333; 
+    border-radius: 250px; 
+    box-shadow: 0 2px 4px grey; 
+    transition: all 0.2s ease;
+}
+
+.search-container button:hover {
+    background-color: #442C8B;
+}
+
+.search-container button:active {
+    transform: scale(0.95);
+}
+
+.search-container select {
+    color: #121212;
+    background-color: #ffffff;
+
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+
+    width: 10%;
+    padding: 20px;
+
+    border: 1px solid #333333;
+    border-radius: 250px;
+    box-shadow: 0 2px 4px grey;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.search-items {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+    width: 100%;
+}

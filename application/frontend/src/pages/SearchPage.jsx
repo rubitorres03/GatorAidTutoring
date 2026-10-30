@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
   
@@ -9,6 +10,7 @@ function SearchPage() {
   // From validateListingSearch these are our parameters
   // const allowedParams = ["search", "category"];
   const [search, setSearch] = useState("");
+  const [searchButton, setSearchButton] = useState("");
   const [category, setCategory] = useState("");
 
   // Current List
@@ -34,7 +36,7 @@ function SearchPage() {
         // this will check both the category and what your searching via text
         // category is an option we click similar to the figma example
         const parameters = new URLSearchParams({
-          search: search.trim(),
+          search: searchButton.trim(),
           category: category,
         });
 
@@ -59,7 +61,7 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [search, category]);
+  }, [searchButton, category]);
 
   let tutorList; 
 
@@ -86,17 +88,24 @@ function SearchPage() {
 
   return (
     <div>
-      <h1>Listings</h1>
 
-      <input type="text" placeholder="Search for Tutor" value={search} onChange={(event) => setSearch(event.target.value)}/>
+      <div className="search-container">
+        <h1>Find a Tutor</h1>
+        <p>Search for SFSU students who can help you succeed.</p>
 
-      <div className="category-list">
-        {categories.map((item) => (
-          <label key={item}>
-            <input type="checkbox" checked={category === item} onChange={() => setCategory(item)}/>
-            {item || "All Categories"}
-          </label>
-        ))}
+        <div className="search-items">
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item || "All Categories"}
+              </option>
+            ))}
+          </select>
+
+          <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
+          <button onClick={() => setSearchButton(search)}>Search</button>
+        </div>
+        
       </div>
 
       {tutorList}
