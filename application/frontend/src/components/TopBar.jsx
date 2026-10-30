@@ -1,0 +1,30 @@
+import { NavLink } from "react-router-dom";
+import "../stylesheet/TopBar.css";
+
+function TopBar() {
+  return (
+    // The setup for the unorder list is based off 
+    // geek for geeks
+    <nav className="top-bar">
+      <div className="top-bar-content">
+        <NavLink to="/" className="brand">Gator Aid</NavLink>
+
+        <ul className="navigation">
+          <li>
+            <NavLink to="/listings">Explore</NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/">About Us</NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/backend">Backend Test</NavLink>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+export default TopBar;
