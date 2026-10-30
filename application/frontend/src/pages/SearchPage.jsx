@@ -77,7 +77,7 @@ function SearchPage() {
     // listings.map is used to show a list
     // of the Tutor Listing
     tutorList = listings.map((listing) => (
-      <div key={listing.id}>
+      <div className="tutor-container" key={listing.id}>
         <h2>{listing.title}</h2>
         <p>{listing.description}</p>
         <p>Category: {listing.category}</p>

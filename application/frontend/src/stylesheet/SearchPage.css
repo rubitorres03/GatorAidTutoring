@@ -11,7 +11,7 @@
     box-shadow: 0px 4px 10px black;
 }
 
-.search-container h1 {
+.search-container h1, .search-container h2, .tutor-container h2 {
     font-family: 'Inter', sans-serif;
     font-weight: bold; 
     color: black;
@@ -86,4 +86,39 @@
 
     gap: 12px;
     width: 100%;
+}
+
+.tutor-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    width: 100%;
+    max-width: 500px;
+    min-height: 138px;
+
+    padding: 15px 25px;
+    margin: 15px auto;
+
+    background: #fff;
+    border-radius: 12px;
+    box-sizing: border-box;
+
+    font-family: Arial, sans-serif;
+    color: #111;
+}
+
+.tutor-container h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    width: 30%;
+}
+
+.tutor-container p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    max-width: 300px;
 }

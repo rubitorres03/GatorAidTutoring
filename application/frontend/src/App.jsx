@@ -11,7 +11,8 @@ function App() {
       <TopBar />
 
       <Routes>
-        <Route path="/" element={<TeamPage />} />
+        <Route path="/" element={<SearchPage />} />
+        <Route path="/team" element={<TeamPage />} />
         <Route path="/about/:name" element={<AboutPage />} />
         <Route path="/backend" element={<BackendTest />} />
         <Route path="/listings" element={<SearchPage />} />

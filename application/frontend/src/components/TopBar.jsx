@@ -15,7 +15,7 @@ function TopBar() {
           </li>
 
           <li>
-            <NavLink to="/">About Us</NavLink>
+            <NavLink to="/team">About Us</NavLink>
           </li>
 
           <li>

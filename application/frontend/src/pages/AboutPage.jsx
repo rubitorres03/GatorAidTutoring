@@ -46,7 +46,7 @@ function AboutPage() {
     return (
       <div className="about-page">
         <h1>Team member not found</h1>
-        <Link to="/">Back to Team Page</Link>
+        <Link to="/team">Back to Team Page</Link>
       </div>
     );
   }
@@ -57,7 +57,7 @@ function AboutPage() {
       <h2>{member.role}</h2>
       <p>{member.bio}</p>
 
-      <Link to="/">
+      <Link to="/team">
         <button>Back to Team Page</button>
       </Link>
     </div>
