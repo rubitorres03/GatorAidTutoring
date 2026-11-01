@@ -1,6 +1,8 @@
 application/backend/node_modules/
 application/frontend/node_modules/
 
+# application/backend/.env  this is in git just for this project
+
 # copied from application/frontend/.gitignore, not sure who put all these here  
 
 # Logs
