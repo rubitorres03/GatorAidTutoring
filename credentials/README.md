@@ -6,7 +6,7 @@
 
 ## Server Access
 
-`EC2 Server IP: 3.15.213.142`
+`EC2 Server IP: 18.216.106.165`
 
 SSH Username: cto
 

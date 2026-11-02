@@ -19,7 +19,7 @@ function BackendTest() {
             <h1>Backend Test</h1>
             <p>{message}</p>
 
-            <Link to="/">
+            <Link to="/team">
             <button>Back to Team Page</button>
             </Link>
         </div>
