@@ -29,8 +29,11 @@
     font-size: 14px;
     font-family: 'Inter', sans-serif;
 
+    flex: 1;
+    min-width: 0;
     width: 50%;
     padding: 20px;
+    box-sizing: border-box;
 
     border: 1px solid #333333; 
     border-radius: 250px; 
@@ -44,8 +47,13 @@
     font-size: 18px;
     font-family: 'Inter', sans-serif;
 
+    /*
     width: 5%;
+    padding: 20px; */
+    flex: 0 0 120px;
     padding: 20px;
+    white-space: nowrap;
+    box-sizing: border-box;
 
     border: 1px solid #333333; 
     border-radius: 250px; 
@@ -67,13 +75,20 @@
 
     font-size: 14px;
     font-family: 'Inter', sans-serif;
-
-    width: 10%;
-    padding: 20px;
+    
+    /* dropdown sizing */
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 240px;
+    height: 62px;
+    padding: 0 20px;
 
     border: 1px solid #333333;
     border-radius: 250px;
     box-shadow: 0 2px 4px grey;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
 
     cursor: pointer;
     transition: all 0.2s ease;
