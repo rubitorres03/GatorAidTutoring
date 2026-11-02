@@ -2,7 +2,7 @@
 
 ## Overview
 Our backend provides the tutoring platform's API endpoints using Node + Express... also communicating with the frontend via http. 
-Our current vertical prototype implements search/filtering for tutors using temporary mock data. Mysql integration is still being developed separately and is not yet part of the current `dev` backend.
+Our current vertical prototype implements search/filtering for tutors through a Node/Express API connected to a MySQL database.
 
 ## Stack
 
@@ -11,8 +11,9 @@ Our current vertical prototype implements search/filtering for tutors using temp
 - **CORS** — Enables cross-origin requests
 - **Supertest** — Automated HTTP endpoint testing
 - **Node.js Test Runner** — Runs backend tests
-
-Mysql integration is planned but is not yet included in the current backend.
+- **MySQL** — database
+- **mysql2** — Node.js driver for MySQL
+- **dotenv** — loads local database configuration
 
 ## Project Structure
 
@@ -32,6 +33,7 @@ backend/
 ├── tests/
 │   └── listingRoutes.test.js
 ├── API.md
+├── db.js
 ├── package.json
 ├── package-lock.json
 └── server.js
@@ -45,7 +47,8 @@ backend/
 | `routes/` | maps API endpoints to req handlers |
 | `controllers/` | processes http requests and returns responses |
 | `services/` | handles application logic, like listing search/filtering |
-| `repositories/` | retrieves listing data (currently uses mock data) |
+| `repositories/` | retrieves listing data |
+| `db.js` | loads db config and creates reusable mySQL connection pool used by repos |
 | `middleware/` | validates requests and handles errors |
 | `tests/` | has automated API tests |
 | `API.md` | documents endpoints, parameters, and response formats |
@@ -76,12 +79,13 @@ Backend separates http handling, application logic, and data access.
         repo
           |
           v
-   mock data (curr)
-   mysql (tbd)
+db.js connection pool
+          |
+          v
+      mysql db
 ```
 
-Listing search: route validates query parameters before controller retrieves search criteria. Service performs filtering using repo's data.
-Once Mysql integration is complete, filtering will be performed with sql queries.
+Listing search: route validates query parameters before controller retrieves search criteria. The service passes the search criteria to the repo, which executes the SQL query in MySQL.
 
 ## Prereq
 
@@ -184,20 +188,22 @@ Existing tests use predictable mock listing data. Need to be adapted when databa
 
 ## Database Integration
 
-Current `dev` implementation uses temporary mock records in `repositories/listingRepository.js`.
-Mysql integration is being developed separately.
+`db.js` loads the database configuration from .env and creates a mySQL connection pool using `mysql2/promise`.
 
+The connection pool allows the backend to reuse database connections. It is configured with a max of 10 connections so we do not need to do a new database login for every query.
 
-Intended implementation will:
+`listingRepository.js` imports the pool from `db.js` and uses it to execute SQL queries.
 
-- retrieve tutor listings from Mysql
-- search titles/descs using sql `LIKE` queries
-- combine search/category conditions
-- preserve frontend facing api response format where possible
+The current implementation:
+
+- retrieves tutor listings from Mysql
+- searches titles/descs using sql `LIKE` queries
+- combines search/category conditions
+- preserves frontend facing api response format where possible
 
 ## Development Status
 ### Implemented:
-express server, listing search/filter endpoint with mock data, layered architecture, query validation, error handling, api documentation, and automated tests.
+express server, listing search/filter endpoint, layered architecture, query validation, error handling, api documentation, mysql integration, db connection pooling, and automated tests.
 
 ### Pending: 
-Mysql integration, database backed testing, and verification of complete frontend-to-db search workflow.
+Database backed testing and verification of complete frontend-to-db search workflow.
