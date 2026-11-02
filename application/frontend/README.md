@@ -1,15 +1,13 @@
 # Gator Aid
 
-Gator Aid is a React web application for helping SFSU students find tutoring listings. Users can search by course number or tutor name, filter by subject/category, view the development team, and verify that the frontend can connect to the backend.
-
 ## Routes
 
 | Route | Page | Description |
 | --- | --- | --- |
-| `/` | Search Page | Search Page. |
-| `/listings` | Search Page | Alternate route to the search page. |
-| `/team` | Team Page | Displays the SFSU Software Engineering Team 04 members. |
-| `/about/:name` | About Page | Displays an individual team member's role and biography. |
+| `/` | Search Page | Search Page is Default Home Page. |
+| `/listings` | Search Page | Search page. |
+| `/team` | Team Page | Display Team. |
+| `/about/:name` | About Page | Shows About Us. |
 | `/backend` | Backend Test | Tests the frontend connection to the backend API. |
 
 ## Project Structure
@@ -37,7 +35,7 @@ src/
 
 ### `App.jsx`
 
-Sets up uses Browser Router, Top Bar, and Routes for the Page Navigation. 
+Sets up uses Browser Router, Top Bar, and Routes for the Page Navigation.
 
 ### `TopBar.jsx`
 
@@ -101,7 +99,7 @@ The page expects the backend response to contain a `results` array. Each listing
 
 ### `TeamPage.jsx` and `AboutPage.jsx`
 
-`TeamPage` displays links for each team member. Selecting a member navigates to `/about/:name`, where `AboutPage` uses the URL parameter to show that member's details.
+`TeamPage` displays links for each team member. Selecting a member navigates to `/about/:name`, where `AboutPage` to show each About Me for each Member
 
 ### `BackendTest.jsx`
 
@@ -154,7 +152,7 @@ Requests `GET /api/test` when the page loads. The expected response is JSON cont
 
 ## Backend Integration
 
-The frontend uses relative API paths, so the frontend development server must proxy `/api` requests to the backend, or the frontend and backend must be served together.
+The frontend uses relative API paths. As a result the frontend development server must proxy `/api` requests to the backend, or the frontend and backend must be on at the same time.
 
 Required endpoints:
 
