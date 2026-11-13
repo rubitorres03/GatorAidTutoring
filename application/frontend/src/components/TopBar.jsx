@@ -7,9 +7,15 @@ function TopBar() {
     // geek for geeks
     <nav className="top-bar">
       <div className="top-bar-content">
-        <NavLink to="/" className="brand">Gator Aid</NavLink>
+        <NavLink to="/" className="brand">
+          Gator<span>Aid</span>
+        </NavLink>
 
         <ul className="navigation">
+          <li>
+            <NavLink to="/" end>Home</NavLink>
+          </li>
+
           <li>
             <NavLink to="/listings">Explore</NavLink>
           </li>
