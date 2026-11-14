@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { categories } from "../data/categories";
 import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
@@ -109,6 +111,7 @@ function SearchPage() {
       </div>
 
       {tutorList}
+            
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import HomePage from "./pages/HomePage";
 import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
 import BackendTest from "./pages/BackendTest";
@@ -11,7 +13,7 @@ function App() {
       <TopBar />
 
       <Routes>
-        <Route path="/" element={<SearchPage />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/about/:name" element={<AboutPage />} />
         <Route path="/backend" element={<BackendTest />} />
