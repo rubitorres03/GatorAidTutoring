@@ -1,5 +1,5 @@
 function validateListingSearch(req, res, next) {
-    const allowedParams = ["search", "category"];
+    const allowedParams = ["search", "course"];
 
     const invalidParams = Object.keys(req.query).filter(
         (param) => !allowedParams.includes(param)
@@ -12,14 +12,14 @@ function validateListingSearch(req, res, next) {
         });
     }
 
-    const { search, category } = req.query;
+    const { search, course } = req.query;
 
     if (
         (search !== undefined && typeof search !== "string") ||
-        (category !== undefined && typeof category !== "string")
+        (course !== undefined && typeof course !== "string")
     ) {
         return res.status(400).json({
-            error: "Search and category must be strings."
+            error: "Search and course must be strings."
         });
     }
 
