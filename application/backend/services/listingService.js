@@ -1,8 +1,8 @@
 const { findAllListings } = require("../repositories/listingRepository");
 
-async function searchListings(search = "", category = "") {
+async function searchListings(search = "", course = "") {
 
-    return findAllListings(search, category);
+    return findAllListings(search, course);
 }
 
 module.exports = {
