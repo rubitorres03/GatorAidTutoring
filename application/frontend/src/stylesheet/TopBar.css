@@ -27,11 +27,17 @@
 }
 
 .navigation {
-  display: flex;
-  gap: 24px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.profile{
+    margin-left: auto;
 }
 
 .navigation a {
@@ -44,6 +50,8 @@
 .navigation a.active {
   color: var(--gold-2);
 }
+
+
 
 @media (max-width: 650px) {
   .top-bar-content {

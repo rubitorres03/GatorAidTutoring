@@ -1,0 +1,80 @@
+
+import "../stylesheet/ProfilePage.css";
+
+function ProfilePage() {
+
+    const profile = {
+        account_id: 7,
+        name: "Stuart Dent",
+        sfsu_email: "student@sfsu.edu",
+        role: "Student",
+        profile_picture: null,
+        profile_picture_type: null,
+        major: "Economics",
+        account_bio: "I'm a Freshmen Economics Major student, I am seeking a tutor we can help me further my knowledge."
+    };
+
+    let profileContent;
+
+    if (profile.profile_picture) {
+        profileContent = ( <img src={profile.profile_picture} alt={`${profile.name}'s profile`}/> );
+    } else {
+        profileContent = ( <span>{profile.name.charAt(0)}</span> );
+    }
+
+    return (
+        <main className="profile-page">
+
+            <header>
+                <div className="profile-container">
+                    <div>
+                        <h1>{profile.name}</h1>
+                        <p>{profile.major || "Major not given"}</p>
+                        <span>{profile.role}</span>
+                    </div>
+
+                    <div className="profile-picture">
+                        {profileContent}
+                    </div>
+                </div>
+            </header>
+
+            <section>
+                <h2>About Me</h2>
+                <p>{profile.account_bio || "No Bio"}</p>
+            </section>
+
+            <section>
+
+                <h2>Profile Information</h2>
+                <div className="profile-info">
+
+                    <div>
+                        <h3>Full Name</h3>
+                        <p>{profile.name}</p>
+                    </div>
+
+                    <div>
+                        <h3>Account Role</h3>
+                        <p>{profile.role}</p>
+                    </div>
+
+                    <div>
+                        <h3>SFSU Email</h3>
+                        <p>{profile.sfsu_email}</p>
+                    </div>
+
+                    <div>
+                        <h3>Major</h3>
+                        <p>{profile.major || "Major not given"}</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+    );
+}
+
+export default ProfilePage;
