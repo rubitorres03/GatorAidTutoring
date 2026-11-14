@@ -13,26 +13,28 @@ function TeamPage() {
     { id: "tanya", name: "Tanya Padilla" },
   ];
   
+
   return (
-    <div className="team-page">
-      <header>
-        <h1>Software Engineering SFSU</h1>
-        <h2>Fall 2026 | Team 04 | Section 01</h2>
-      </header>
       <main>
-        <h2>Meet Our Team</h2>
-        <div className="team-members">
-          {teamMembers.map((member) => (
-            <Link key={member.id} to={`/about/${member.id}`}>
-              <button>{member.name}</button>
-            </Link>
-          ))}
-        </div>
+          <section className="team-background">
+              <h1>Software Engineering SFSU</h1>
+              <p>Fall 2026 | Team 04 | Section 01</p>
+          </section>
 
+          <div className="team-container">
+              <h2>Meet Our Team</h2>
+
+              <div className="team-members">
+                  {teamMembers.map((member) => (
+                      <Link key={member.id} to={`/about/${member.id}`}>
+                          {member.name}
+                      </Link>
+                  ))}
+              </div>
+          </div>
       </main>
-    </div>
-
   );
+
 }
 
 export default TeamPage;
