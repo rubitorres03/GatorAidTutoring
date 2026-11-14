@@ -1,149 +1,113 @@
 @import url('https://googleapis.com');
 
+/*======================*/
 
 .search-container {
-    background-color: white;
-    border-radius: 15px; 
-    padding: 5px 10px;
-    margin: 24px;
-
+    background-color: var(--purple-2);
+    padding: 50px 25px;
     text-align: center;
-    box-shadow: 0px 4px 10px black;
 }
 
-.search-container h1, .search-container h2, .tutor-container h2 {
-    font-family: 'Inter', sans-serif;
-    font-weight: bold; 
-    color: black;
+.search-container h1 {
+    color: white;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 20px;
 }
 
 .search-container p {
-    font-family: 'Inter', sans-serif;
-    color: black;
-}
-
-.search-container input {
-    color: #121212;
-    background-color: #ffffff;
-
-    font-size: 14px;
-    font-family: 'Inter', sans-serif;
-
-    flex: 1;
-    min-width: 0;
-    width: 50%;
-    padding: 20px;
-    box-sizing: border-box;
-
-    border: 1px solid #333333; 
-    border-radius: 250px; 
-    box-shadow: 0 2px 4px grey; 
-}
-
-.search-container button {
-    color: #ffffff;
-    background-color: #121212;
-
+    color: var(--gold-2);
+    font-weight: 600;
     font-size: 18px;
-    font-family: 'Inter', sans-serif;
-
-    /*
-    width: 5%;
-    padding: 20px; */
-    flex: 0 0 120px;
-    padding: 20px;
-    white-space: nowrap;
-    box-sizing: border-box;
-
-    border: 1px solid #333333; 
-    border-radius: 250px; 
-    box-shadow: 0 2px 4px grey; 
-    transition: all 0.2s ease;
+    max-width: 600px;
+    margin: 0 auto 32px;
 }
 
-.search-container button:hover {
-    background-color: #442C8B;
-}
-
-.search-container button:active {
-    transform: scale(0.95);
-}
-
-.search-container select {
-    color: #121212;
-    background-color: #ffffff;
-
-    font-size: 14px;
-    font-family: 'Inter', sans-serif;
-    
-    /* dropdown sizing */
-    flex: 0 0 240px;
-    width: 240px;
-    min-width: 240px;
-    height: 62px;
-    padding: 0 20px;
-
-    border: 1px solid #333333;
-    border-radius: 250px;
-    box-shadow: 0 2px 4px grey;
-    box-sizing: border-box;
-    appearance: none;
-    -webkit-appearance: none;
-
-    /* Add a custom dropdown arrow */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23121212' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-    background-repeat: no-repeat;
-    background-position: right 18px center;
-    background-size: 16px;
-
-    /* Prevent text from overlapping the arrow */
-    padding-right: 45px;
-
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
+/*======================*/
 
 .search-items {
     display: flex;
     align-items: center;
-    justify-content: center;
-
     gap: 12px;
-    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
 }
 
+.search-items input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    background-color: white;
+    color: var(--text);
+}
+
+.search-items button {
+    background-color: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.search-items button:hover {
+    filter: brightness(1.15);
+}
+
+.search-items button:active {
+    transform: scale(0.97);
+}
+
+.search-items select {
+    width: 220px;
+    padding: 16px 20px;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    background-color: white;
+    color: var(--text);
+    cursor: pointer;
+}
+
+/*======================*/
+
 .tutor-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 16px;
+    padding: 24px;
 
     width: 100%;
-    max-width: 500px;
-    min-height: 138px;
+    max-width: 600px;
+    margin: 20px auto;
 
-    padding: 15px 25px;
-    margin: 15px auto;
-
-    background: #fff;
-    border-radius: 12px;
-    box-sizing: border-box;
-
-    font-family: Arial, sans-serif;
-    color: #111;
+    color: var(--text);
 }
 
 .tutor-container h2 {
-    font-size: 14px;
+    color: var(--purple);
+    font-size: 22px;
     font-weight: 600;
-    margin: 0;
-    width: 30%;
+    margin: 0 0 12px;
 }
 
 .tutor-container p {
-    font-size: 12px;
-    line-height: 1.4;
-    margin: 0;
-    max-width: 300px;
+    color: var(--rock);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 12px;
+}
+
+/*======================*/
+
+@media (max-width: 700px) {
+    .search-items {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-items select {
+        width: 100%;
+    }
 }
