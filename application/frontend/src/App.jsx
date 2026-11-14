@@ -6,6 +6,7 @@ import AboutPage from "./pages/AboutPage";
 import BackendTest from "./pages/BackendTest";
 import SearchPage from "./pages/SearchPage";
 import TopBar from "./components/TopBar";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/about/:name" element={<AboutPage />} />
         <Route path="/backend" element={<BackendTest />} />
         <Route path="/listings" element={<SearchPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </BrowserRouter>
   );

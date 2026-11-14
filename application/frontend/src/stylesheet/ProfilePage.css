@@ -1,0 +1,150 @@
+
+.profile-page {
+    min-height: 80vh;
+}
+
+.profile-page header {
+    background-color: var(--purple-2);
+    padding: 55px 25px;
+}
+
+.profile-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.profile-picture {
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: white;
+    border: 5px solid var(--purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.profile-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-picture span {
+    color: var(--purple);
+    font-size: 80px;
+    font-weight: 700;
+}
+
+.profile-container h1 {
+    color: white;
+    font-size: clamp(30px, 4vw, 42px);
+    margin: 0 0 10px;
+}
+
+.profile-container p {
+    color: white;
+    font-size: 18px;
+    margin: 0 0 14px;
+}
+
+.profile-container > div:first-child > span {
+    display: inline-block;
+    background-color: var(--gold-2);
+    color: var(--purple);
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-page section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 35px 25px;
+    border-bottom: 1px solid var(--purple-3);
+    box-sizing: border-box;
+}
+
+.profile-page section:last-child {
+    border-bottom: none;
+}
+
+.profile-page h2 {
+    color: var(--purple);
+    font-size: 26px;
+    margin: 0 0 20px;
+}
+
+.profile-page section > p {
+    color: var(--rock);
+    font-size: 16px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.profile-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+}
+
+.profile-info h3 {
+    color: var(--purple-2);
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.profile-info p {
+    color: var(--rock);
+    font-size: 16px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+
+    .profile-page header {
+        padding: 35px 20px;
+    }
+
+    .profile-container {
+        flex-direction: row;
+        text-align: left;
+        gap: 15px;
+    }
+
+    .profile-container h1 {
+        font-size: 26px;
+    }
+
+    .profile-container p {
+        font-size: 15px;
+    }
+
+    .profile-picture {
+        width: 90px;
+        height: 90px;
+        border-width: 4px;
+    }
+
+    .profile-picture span {
+        font-size: 36px;
+    }
+
+    .profile-page section {
+        padding: 30px 20px;
+    }
+
+    .profile-info {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
