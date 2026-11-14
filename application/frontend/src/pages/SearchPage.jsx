@@ -1,30 +1,40 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { categories } from "../data/categories";
 import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
-  
-  // Note for Category: We need to change it to Subject
-  // just so it's more clear specifically in the backend
-  // it will be category for now to Match
 
-  // From validateListingSearch these are our parameters
-  // const allowedParams = ["search", "category"];
-  const [search, setSearch] = useState("");
-  const [searchButton, setSearchButton] = useState("");
-  const [category, setCategory] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // This is used to connect with 
+  const currentSearch = searchParams.get("search") || "";
+  const category = searchParams.get("category") || "";
+
+  const [search, setSearch] = useState(currentSearch);
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Here to easily add Categories
-  const categories = [
-    "",
-    "Computer Science",
-    "Mathematics",
-    "Economics",
-  ];
+  function updateSearch(nextSearch, nextCategory) {
+    const params = new URLSearchParams();
+
+    if (nextSearch.trim()) {
+      params.set("search", nextSearch.trim());
+    }
+
+    if (nextCategory) {
+      params.set("category", nextCategory);
+    }
+
+    setSearchParams(params);
+  }
+
+  useEffect(() => {
+    setSearch(currentSearch);
+  }, [currentSearch]);
 
   useEffect(() => {
     async function loadListings() {
@@ -36,7 +46,7 @@ function SearchPage() {
         // this will check both the category and what your searching via text
         // category is an option we click similar to the figma example
         const parameters = new URLSearchParams({
-          search: searchButton.trim(),
+          search: currentSearch.trim(),
           category: category,
         });
 
@@ -61,7 +71,7 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [searchButton, category]);
+  }, [currentSearch, category]);
 
   let tutorList; 
 
@@ -93,22 +103,27 @@ function SearchPage() {
         <h1>Find a Tutor</h1>
         <p>Search for SFSU students who can help you succeed.</p>
 
-        <div className="search-items">
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+        <form className="search-items" onSubmit={(event) => {
+          event.preventDefault();
+          updateSearch(search, category);
+        }}>
+          <select value={category} onChange={(event) => updateSearch(currentSearch, event.target.value)}>
+            <option value="">All Categories</option>
+            
             {categories.map((item) => (
               <option key={item} value={item}>
-                {item || "All Categories"}
+                {item}
               </option>
             ))}
           </select>
 
-          <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <button onClick={() => setSearchButton(search)}>Search</button>
-        </div>
-        
+          <input type="text" placeholder="Search by Course # or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
+          <button type="submit">Search</button>
+        </form>
       </div>
 
       {tutorList}
+            
     </div>
   );
 }
