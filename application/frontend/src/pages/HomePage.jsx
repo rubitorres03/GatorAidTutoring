@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { categories } from "../data/categories";
+import { courses } from "../data/courses";
 import "../stylesheet/HomePage.css";
 
 function HomePage() {
@@ -51,12 +51,12 @@ function HomePage() {
             </section>
 
             <section className="home-section">
-                <h2>Explore by category</h2>
+                <h2>Explore Courses</h2>
 
-                <div className="category-grid">
-                    {categories.map((category) => (
-                    <Link key={category} to={`/listings?category=${encodeURIComponent(category)}`}>
-                        <h3>{category}</h3>
+                <div className="course-grid">
+                    {courses.map((course) => (
+                    <Link key={course} to={`/listings?course=${encodeURIComponent(course)}`}>
+                        <h3>{course}</h3>
                         <span>Browse Tutors →</span>
                     </Link>
                     ))}
