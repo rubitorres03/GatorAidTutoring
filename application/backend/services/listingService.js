@@ -1,4 +1,4 @@
-const { findAllListings } = require("../repositories/listingRepository");
+const { findAllListings, findListingById } = require("../repositories/listingRepository");
 
 async function searchListings(search = "", category = "") {
     // const searchTerm = search.toLowerCase();
@@ -21,5 +21,6 @@ async function searchListings(search = "", category = "") {
 }
 
 module.exports = {
-    searchListings
+    searchListings,
+    getListingById: findListingById
 };

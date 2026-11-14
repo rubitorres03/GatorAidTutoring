@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
@@ -82,6 +83,7 @@ function SearchPage() {
         <p>{listing.description}</p>
         <p>Category: {listing.category}</p>
         <p>${listing.price}</p>
+        <Link className="listing-details-link" to={`/listings/${listing.id}`}>View details</Link>
       </div>
     ));
   }

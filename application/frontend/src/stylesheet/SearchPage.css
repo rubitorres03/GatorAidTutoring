@@ -147,3 +147,36 @@
     margin: 0;
     max-width: 300px;
 }
+/* Keep action links readable on smaller screens. */
+.listing-details-link {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #442c8b;
+    color: white;
+    font-size: 13px;
+    text-decoration: none;
+}
+.listing-details-link:hover, .listing-details-link:focus-visible {
+    background: #302060;
+}
+@media (max-width: 650px) {
+    .tutor-container {
+        flex-direction: column;
+        align-items: flex-start;
+        width: calc(100% - 32px);
+    }
+    .tutor-container h2, .tutor-container p {
+        width: auto;
+        max-width: 100%;
+    }
+    .search-items {
+        flex-wrap: wrap;
+    }
+    .search-container select, .search-container input, .search-container button {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+    }
+}
