@@ -1,79 +1,60 @@
-// const mockListings = [
-//     {
-//         id: 1,
-//         title: "Theodore Reiss",
-//         description: "CSC 101 Introduction to Computing | Helps beginner computer Science",
-//         category: "Computer Science",
-//         price: 25,
-//         imageUrl: null
-//     },
-//     {
-//         id: 2,
-//         title: "Matthew Maths",
-//         description: "MATH 226 Calculus | Help with derivatives and integrals.",
-//         category: "Mathematics",
-//         price: 20,
-//         imageUrl: null
-//     },
-//     {
-//         id: 3,
-//         title: "Puter Science",
-//         description: "CSC 415 | Yeah you're cooked.",
-//         category: "Computer Science",
-//         price: 30,
-//         imageUrl: null
-//     },
-//     {
-//         id: 4,
-//         title: "Sara Hernandez",
-//         description: "ECON 101 | Helps beginner Economic students",
-//         category: "Economics",
-//         price: 30,
-//         imageUrl: null
-//     }
-// ];
-
 const db = require("../db");
 
-async function findAllListings(search = "", category = "") {
+async function findAllListings(search = "", course = "") {
     // remove extra spaces from user input
     const cleanSearch = search.trim();
-    const cleanCategory = category.trim();
+    const cleanCourse = course.trim();
 
-    // make it so search text can be found anywhere inside title or desc
+    // make it so search text can be found anywhere inside the searched fields
     const searchPattern = `%${cleanSearch}%`;
 
+    // course = the listing's Course, shown as "<DEPT> <NUMBER>" (e.g. "CSC 648").
+    // LEFT JOINs so topic-only listings (no course) still show up, with course = NULL.
+    // Comparisons are case-insensitive by default in MySQL 8, so no LOWER() needed.
     const sql = `
         SELECT
-            TUTOR_LISTING_ID AS id,
-            TITLE AS title,
-            DESCRIPTION AS description,
-            CATEGORY AS category,
-            PRICE AS price,
-            IMAGE_URL AS imageUrl
-        FROM TUTOR_LISTING
+            tl.tutor_listing_id AS id,
+            tl.title AS title,
+            tl.description AS description,
+            CONCAT(d.department_abbreviation, ' ', c.course_number) AS course,
+            c.course_name AS courseName,
+            a.name AS tutorName
+        FROM TUTOR_LISTING tl
+        JOIN ACCOUNT a ON a.account_id = tl.tutor_account_id
+        LEFT JOIN COURSE c ON c.course_id = tl.course_id
+        LEFT JOIN DEPARTMENT d ON d.department_id = c.department_id
 
         WHERE
+            tl.approval_status = 'Approved'
+            AND
             (
                 ? = ''
-                OR LOWER(TITLE) LIKE LOWER(?)
-                OR LOWER(DESCRIPTION) LIKE LOWER(?)
+                OR tl.title LIKE ?
+                OR tl.description LIKE ?
+                OR a.name LIKE ?
+                OR c.course_name LIKE ?
+                OR CONCAT(d.department_abbreviation, ' ', c.course_number) LIKE ?
+                OR c.course_number LIKE ?
             )
             AND
             (
                 ? = ''
-                OR LOWER(CATEGORY) = LOWER(?)
+                OR CONCAT(d.department_abbreviation, ' ', c.course_number) = ?
             )
 
-        ORDER BY TUTOR_LISTING_ID;
+        ORDER BY tl.tutor_listing_id;
     `;
 
     const values = [
         cleanSearch,
-        searchPattern,
-        searchPattern,
-        cleanCategory,
-        cleanCategory
+        searchPattern, // title
+        searchPattern, // description
+        searchPattern, // tutor name
+        searchPattern, // course name
+        searchPattern, // "CSC 648"
+        searchPattern, // "648"
+        cleanCourse,
+        cleanCourse
     ];
 
     // execute sql query

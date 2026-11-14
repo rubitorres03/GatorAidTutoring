@@ -5,36 +5,26 @@ import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
 
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // This is used to connect with 
-  const currentSearch = searchParams.get("search") || "";
-  const category = searchParams.get("category") || "";
-
-  const [search, setSearch] = useState(currentSearch);
+  // From validateListingSearch these are our parameters
+  // const allowedParams = ["search", "course"];
+  const [search, setSearch] = useState("");
+  const [searchButton, setSearchButton] = useState("");
+  const [course, setCourse] = useState("");
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function updateSearch(nextSearch, nextCategory) {
-    const params = new URLSearchParams();
-
-    if (nextSearch.trim()) {
-      params.set("search", nextSearch.trim());
-    }
-
-    if (nextCategory) {
-      params.set("category", nextCategory);
-    }
-
-    setSearchParams(params);
-  }
-
-  useEffect(() => {
-    setSearch(currentSearch);
-  }, [currentSearch]);
+  // Here to easily add Courses
+  // Each course is written as "<DEPT> <NUMBER>" and must match
+  // a DEPARTMENT abbreviation + COURSE number in the DB.
+  const courses = [
+    "",
+    "CSC 648",
+    "MATH 226",
+    "ECON 101",
+  ];
 
   useEffect(() => {
     async function loadListings() {
@@ -43,14 +33,14 @@ function SearchPage() {
 
       try {
         // This is using URLSearchParams, so basically
-        // this will check both the category and what your searching via text
-        // category is an option we click similar to the figma example
+        // this will check both the course and what your searching via text
+        // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
-          search: currentSearch.trim(),
-          category: category,
+          search: searchButton.trim(),
+          course: course,
         });
 
-        //It'll request the /api/listing based off parameters from 
+        //It'll request the /api/listing based off parameters from
         // middleware backend.
         const response = await fetch(`/api/listings?${parameters}`);
 
@@ -60,7 +50,7 @@ function SearchPage() {
 
         // Waits for the api to response
         const data = await response.json();
-        
+
         // Stores results based off listing controller.js
         setListings(data.results);
       } catch (error) {
@@ -71,9 +61,9 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [currentSearch, category]);
+  }, [searchButton, course]);
 
-  let tutorList; 
+  let tutorList;
 
   // Messages
   if (loading) {
@@ -90,8 +80,10 @@ function SearchPage() {
       <div className="tutor-container" key={listing.id}>
         <h2>{listing.title}</h2>
         <p>{listing.description}</p>
-        <p>Category: {listing.category}</p>
-        <p>${listing.price}</p>
+        <p>Tutor: {listing.tutorName}</p>
+        {listing.course && (
+          <p>Course: {listing.course} – {listing.courseName}</p>
+        )}
       </div>
     ));
   }
@@ -103,23 +95,19 @@ function SearchPage() {
         <h1>Find a Tutor</h1>
         <p>Search for SFSU students who can help you succeed.</p>
 
-        <form className="search-items" onSubmit={(event) => {
-          event.preventDefault();
-          updateSearch(search, category);
-        }}>
-          <select value={category} onChange={(event) => updateSearch(currentSearch, event.target.value)}>
-            <option value="">All Categories</option>
-            
-            {categories.map((item) => (
+        <div className="search-items">
+          <select value={course} onChange={(event) => setCourse(event.target.value)}>
+            {courses.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {item || "All Courses"}
               </option>
             ))}
           </select>
 
-          <input type="text" placeholder="Search by Course # or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <button type="submit">Search</button>
-        </form>
+          <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
+          <button onClick={() => setSearchButton(search)}>Search</button>
+        </div>
+
       </div>
 
       {tutorList}
@@ -128,4 +116,4 @@ function SearchPage() {
   );
 }
 
-export default SearchPage;
+export default SearchPage
