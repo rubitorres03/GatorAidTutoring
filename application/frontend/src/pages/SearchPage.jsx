@@ -2,28 +2,26 @@ import { useEffect, useState } from "react";
 import "../stylesheet/SearchPage.css";
 
 function SearchPage() {
-  
-  // Note for Category: We need to change it to Subject
-  // just so it's more clear specifically in the backend
-  // it will be category for now to Match
 
   // From validateListingSearch these are our parameters
-  // const allowedParams = ["search", "category"];
+  // const allowedParams = ["search", "course"];
   const [search, setSearch] = useState("");
   const [searchButton, setSearchButton] = useState("");
-  const [category, setCategory] = useState("");
+  const [course, setCourse] = useState("");
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Here to easily add Categories
-  const categories = [
+  // Here to easily add Courses
+  // Each course is written as "<DEPT> <NUMBER>" and must match
+  // a DEPARTMENT abbreviation + COURSE number in the DB.
+  const courses = [
     "",
-    "Computer Science",
-    "Mathematics",
-    "Economics",
+    "CSC 648",
+    "MATH 226",
+    "ECON 101",
   ];
 
   useEffect(() => {
@@ -33,14 +31,14 @@ function SearchPage() {
 
       try {
         // This is using URLSearchParams, so basically
-        // this will check both the category and what your searching via text
-        // category is an option we click similar to the figma example
+        // this will check both the course and what your searching via text
+        // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
           search: searchButton.trim(),
-          category: category,
+          course: course,
         });
 
-        //It'll request the /api/listing based off parameters from 
+        //It'll request the /api/listing based off parameters from
         // middleware backend.
         const response = await fetch(`/api/listings?${parameters}`);
 
@@ -50,7 +48,7 @@ function SearchPage() {
 
         // Waits for the api to response
         const data = await response.json();
-        
+
         // Stores results based off listing controller.js
         setListings(data.results);
       } catch (error) {
@@ -61,9 +59,9 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [searchButton, category]);
+  }, [searchButton, course]);
 
-  let tutorList; 
+  let tutorList;
 
   // Messages
   if (loading) {
@@ -80,8 +78,10 @@ function SearchPage() {
       <div className="tutor-container" key={listing.id}>
         <h2>{listing.title}</h2>
         <p>{listing.description}</p>
-        <p>Category: {listing.category}</p>
-        <p>${listing.price}</p>
+        <p>Tutor: {listing.tutorName}</p>
+        {listing.course && (
+          <p>Course: {listing.course} – {listing.courseName}</p>
+        )}
       </div>
     ));
   }
@@ -94,10 +94,10 @@ function SearchPage() {
         <p>Search for SFSU students who can help you succeed.</p>
 
         <div className="search-items">
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            {categories.map((item) => (
+          <select value={course} onChange={(event) => setCourse(event.target.value)}>
+            {courses.map((item) => (
               <option key={item} value={item}>
-                {item || "All Categories"}
+                {item || "All Courses"}
               </option>
             ))}
           </select>
@@ -105,7 +105,7 @@ function SearchPage() {
           <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
           <button onClick={() => setSearchButton(search)}>Search</button>
         </div>
-        
+
       </div>
 
       {tutorList}
@@ -113,4 +113,4 @@ function SearchPage() {
   );
 }
 
-export default SearchPage;
+export default SearchPage
