@@ -1,30 +1,43 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { categories } from "../data/categories";
+import { courses } from "../data/courses";
 import "../stylesheet/SearchPage.css";
+
+// NOTE: For adding Courses check /data/courses.js
 
 function SearchPage() {
 
-  // From validateListingSearch these are our parameters
-  // const allowedParams = ["search", "course"];
-  const [search, setSearch] = useState("");
-  const [searchButton, setSearchButton] = useState("");
-  const [course, setCourse] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // This is used to connect with 
+  const currentSearch = searchParams.get("search") || "";
+  const course = searchParams.get("course") || "";
+
+  const [search, setSearch] = useState(currentSearch);
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Here to easily add Courses
-  // Each course is written as "<DEPT> <NUMBER>" and must match
-  // a DEPARTMENT abbreviation + COURSE number in the DB.
-  const courses = [
-    "",
-    "CSC 648",
-    "MATH 226",
-    "ECON 101",
-  ];
+  function updateSearch(nextSearch, nextCourse) {
+    const params = new URLSearchParams();
+
+    if (nextSearch.trim()) {
+      params.set("search", nextSearch.trim());
+    }
+
+    if (nextCourse) {
+      params.set("course", nextCourse);
+    }
+
+    setSearchParams(params);
+  }
+
+  useEffect(() => {
+    setSearch(currentSearch);
+  }, [currentSearch]);
+
 
   useEffect(() => {
     async function loadListings() {
@@ -36,7 +49,7 @@ function SearchPage() {
         // this will check both the course and what your searching via text
         // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
-          search: searchButton.trim(),
+          search: currentSearch.trim(),
           course: course,
         });
 
@@ -61,7 +74,7 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [searchButton, course]);
+  }, [currentSearch, course]);
 
   let tutorList;
 
@@ -96,16 +109,18 @@ function SearchPage() {
         <p>Search for SFSU students who can help you succeed.</p>
 
         <div className="search-items">
-          <select value={course} onChange={(event) => setCourse(event.target.value)}>
-            {courses.map((item) => (
+          <select value={course} onChange={(event) => updateSearch(search, event.target.value)}>
+            <option value="">All Courses</option>
+
+            {courses.filter((item) => item !== "").map((item) => (
               <option key={item} value={item}>
-                {item || "All Courses"}
+                {item}
               </option>
             ))}
           </select>
 
           <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <button onClick={() => setSearchButton(search)}>Search</button>
+          <button onClick={() => updateSearch(search, course)}>Search</button>
         </div>
 
       </div>
