@@ -1,0 +1,129 @@
+
+.student-dashboard {
+    min-height: 100vh;
+}
+
+.dashboard-header {
+    background-color: var(--purple-2);
+    padding: 50px 25px;
+    text-align: center;
+}
+
+.dashboard-header h1 {
+    color: white;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 20px;
+}
+
+.dashboard-header p {
+    color: var(--gold-2);
+    font-size: 18px;
+    font-weight: 600;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.dashboard-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 70px 24px;
+}
+
+.dashboard-section h2 {
+    color: var(--purple);
+    margin: 0 0 30px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.dashboard-card {
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 16px;
+    padding: 28px;
+}
+
+.dashboard-card h3 {
+    color: var(--purple);
+    margin: 0 0 16px;
+}
+
+.dashboard-card p {
+    color: var(--text);
+    margin: 0 0 16px;
+}
+
+.dashboard-card a {
+    display: inline-block;
+    color: var(--purple-2);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.dashboard-card a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+    .dashboard-header {
+        padding: 60px 20px;
+    }
+
+    .dashboard-section {
+        padding: 50px 20px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    } 
+}
+
+
+/* My Sessions information */
+.session-info {
+    margin-bottom: 20px;
+}
+
+.session-info p {
+    margin-bottom: 10px;
+}
+
+/* My Profile section */
+.profile-card {
+    margin-top: 24px;
+}
+
+.dashboard-link {
+    color: var(--purple-2);
+    font-weight: 700;
+}
+
+/* Find a Tutor section */
+.find-tutor-card {
+    margin-top: 24px;
+    background-color: #f8f7fc;
+}
+
+.dashboard-button a.dashboard-button {
+    display: inline-block;
+    background-color: var(--purple);
+    color: white !important;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.dashboard-card a.dashboard-button:hover {
+    filter: brightness(1.15);
+    text-decoration: none;
+}
+
+.dashboard-button:hover {
+    filter: brightness(1.15);
+}
+
