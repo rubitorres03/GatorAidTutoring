@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import CreateTutorProfilePage from "./pages/CreateTutorProfilePage";
+
 import HomePage from "./pages/HomePage";
 import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
@@ -35,7 +37,12 @@ function App() {
         <Route path="/listings/:id" element={<TutorListingPage />} />
         <Route path="/listings/new" element={<CreateListingPage />} />
         <Route path="/messages/new/:recipientId" element={<MessagePage />} />
-        <Route path="/listings/:id/rate" element={<RateTutorPage />} />      
+        <Route path="/listings/:id/rate" element={<RateTutorPage />} />
+
+        <Route
+            path="/profile/tutor/create"
+            element={<CreateTutorProfilePage />}
+        />
       </Routes>
     </BrowserRouter>
   );

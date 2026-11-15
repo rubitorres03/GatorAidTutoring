@@ -170,3 +170,62 @@
         gap: 24px;
     }
 }
+
+.profile-view-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 20px;
+    flex-wrap: wrap;
+}
+
+.profile-view-toggle button {
+    padding: 12px 24px;
+    border: 2px solid var(--purple);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--purple);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-view-toggle button.active {
+    background: var(--purple);
+    color: white;
+}
+
+.profile-view-toggle button:hover {
+    opacity: 0.85;
+}
+
+.profile-view-toggle button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .profile-view-toggle button {
+        flex: 1 1 150px;
+    }
+}
+
+.create-tutor-profile-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
+    background-color: var(--purple);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.create-tutor-profile-link:hover {
+    opacity: 0.85;
+}
+
+.create-tutor-profile-link:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
