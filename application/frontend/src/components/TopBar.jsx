@@ -24,9 +24,13 @@ function TopBar() {
             <NavLink to="/team">About Us</NavLink>
           </li>
 
-          <li>
-            <NavLink to="/backend">Backend Test</NavLink>
+          <li className="profile">
+            <NavLink to="/profile">Profile</NavLink>
           </li>
+
+          
+
+
         </ul>
       </div>
     </nav>
