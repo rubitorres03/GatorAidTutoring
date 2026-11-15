@@ -21,6 +21,10 @@ function TopBar() {
           </li>
 
           <li>
+            <NavLink to="/student-dashboard">Dashboard</NavLink>
+          </li>
+
+          <li>
             <NavLink to="/team">About Us</NavLink>
           </li>
 

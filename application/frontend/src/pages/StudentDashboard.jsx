@@ -1,6 +1,6 @@
 import {useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
 import "../stylesheet/StudentDashboard.css";
+import { Link } from "react-router-dom";
 
 function StudentDashboard() {
     return (
@@ -39,9 +39,10 @@ function StudentDashboard() {
                         <h3>My Profile</h3>
                         <p>View and edit your student information.</p>
                         
-                        <span className="dashboard-link">
+                        <Link to="/profile" className="dashboard-link">
                             View My Profile
-                        </span>
+                        </Link>
+                        
                     </div>
 
                     <div className="dashboard-card find-tutor-card">
