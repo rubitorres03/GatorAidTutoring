@@ -5,6 +5,7 @@ import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
 import BackendTest from "./pages/BackendTest";
 import SearchPage from "./pages/SearchPage";
+import StudentDashboard from "./pages/StudentDashboard";
 import TopBar from "./components/TopBar";
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
         <Route path="/about/:name" element={<AboutPage />} />
         <Route path="/backend" element={<BackendTest />} />
         <Route path="/listings" element={<SearchPage />} />
+        <Route path="/student-dashboard" element={<StudentDashboard />} />
       </Routes>
     </BrowserRouter>
   );
