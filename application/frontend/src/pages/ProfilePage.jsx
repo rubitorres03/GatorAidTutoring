@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import "../stylesheet/ProfilePage.css";
 
 function ProfilePage() {
@@ -28,7 +28,16 @@ function ProfilePage() {
             <header>
                 <div className="profile-container">
                     <div>
-                        <h1>{profile.name}</h1>
+                        <div className="profile-name-row">
+                            <h1>{profile.name}</h1>
+                            <Link 
+                                to="/profile/edit" 
+                                className="edit-profile-icon"
+                                aria-label="Edit profile"
+                                title="Edit profile"
+                            > ✎
+                            </Link>
+                        </div>
                         <p>{profile.major || "Major not given"}</p>
                         <span>{profile.role}</span>
                     </div>

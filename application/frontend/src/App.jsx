@@ -5,8 +5,16 @@ import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
 import BackendTest from "./pages/BackendTest";
 import SearchPage from "./pages/SearchPage";
-import TopBar from "./components/TopBar";
+import StudentDashboard from "./pages/StudentDashboard";
 import ProfilePage from "./pages/ProfilePage";
+import EditProfilePage from "./pages/EditProfilePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import TutorListingPage from "./pages/TutorListingPage";
+import CreateListingPage from "./pages/CreateListingPage";
+import MessagePage from "./pages/MessagePage";
+import RateTutorPage from "./pages/RateTutorPage";
+import TopBar from "./components/TopBar";
 
 function App() {
   return (
@@ -19,7 +27,15 @@ function App() {
         <Route path="/about/:name" element={<AboutPage />} />
         <Route path="/backend" element={<BackendTest />} />
         <Route path="/listings" element={<SearchPage />} />
+        <Route path="/dashboard" element={<StudentDashboard />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/edit" element={<EditProfilePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/listings/:id" element={<TutorListingPage />} />
+        <Route path="/listings/new" element={<CreateListingPage />} />
+        <Route path="/messages/new/:recipientId" element={<MessagePage />} />
+        <Route path="/listings/:id/rate" element={<RateTutorPage />} />      
       </Routes>
     </BrowserRouter>
   );
