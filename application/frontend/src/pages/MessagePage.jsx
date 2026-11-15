@@ -20,7 +20,7 @@ function MessagePage() {
         <button type="submit">Send</button>
       </form>
 
-      <Link to="/messages">
+      <Link to="/dashboard">
         <button>Cancel</button>
       </Link>
     </main>
