@@ -1,0 +1,231 @@
+.edit-profile-page {
+  min-height: 80vh;
+  padding: 50px 20px 80px;
+  box-sizing: border-box;
+}
+
+.edit-profile-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.edit-profile-page h1 {
+  color: var(--purple);
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 0 0 12px;
+}
+
+.edit-profile-intro {
+  color: var(--rock);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.edit-profile-toggle {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.edit-profile-toggle button {
+  padding: 12px 24px;
+  border: 2px solid var(--purple);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--purple);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-profile-toggle button.active {
+  background-color: var(--purple);
+  color: white;
+}
+
+.edit-profile-toggle button:hover {
+  opacity: 0.85;
+}
+
+.edit-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.edit-profile-fieldset {
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+  padding: 25px;
+  min-width: 0;
+}
+
+.edit-profile-fieldset legend {
+  display: inline-block;
+  color: var(--purple);
+  font-weight: 700;
+  padding: 0 8px;
+}
+
+/* shine on hover */
+.edit-profile-fieldset:hover legend {
+  color: transparent;
+  background-color: var(--purple);
+  background-image: linear-gradient(
+    100deg,
+    var(--purple) 40%,
+    var(--gold) 50%,
+    var(--purple) 60%
+  );
+  background-size: 250% 100%;
+  background-position: 200% 0;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: edit-legend-shine 1.9s ease-in-out 1 forwards;
+}
+
+@keyframes edit-legend-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.edit-profile-fieldset > label {
+  display: inline-block;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  position: relative;
+}
+
+/* underline label on field click */
+.edit-profile-fieldset > label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 0;
+  height: 2px;
+  background-color: var(--gold);
+  transition: width 0.25s ease;
+}
+
+.edit-profile-fieldset > label:has(+ input:focus)::after,
+.edit-profile-fieldset > label:has(+ textarea:focus)::after,
+.edit-profile-fieldset > label:has(+ select:focus)::after,
+.edit-profile-fieldset > label:has(+ .edit-profile-options:focus-within)::after {
+  width: 100%;
+}
+
+.edit-profile-fieldset input:not([type="radio"]),
+.edit-profile-fieldset textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 13px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: #222;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.edit-profile-fieldset textarea {
+  resize: vertical;
+}
+
+/* make outline when clicked softer */
+.edit-profile-fieldset input:not([type="radio"]):focus-visible,
+.edit-profile-fieldset textarea:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px rgba(75, 39, 116, 0.2);
+}
+
+.edit-profile-fieldset input:disabled {
+  background-color: #f1f1f1;
+  color: var(--rock);
+}
+
+.edit-profile-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-profile-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rock);
+  cursor: pointer;
+  margin: 0;
+}
+
+.edit-profile-option input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+
+.edit-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.edit-profile-submit,
+.edit-profile-cancel {
+  padding: 13px 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--purple);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.edit-profile-submit:hover,
+.edit-profile-cancel:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 700px) {
+  .edit-profile-page {
+    padding: 30px 15px 50px;
+  }
+
+  .edit-profile-fieldset {
+    padding: 18px;
+  }
+
+  .edit-profile-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .edit-profile-submit {
+    width: 100%;
+  }
+
+  .edit-profile-cancel {
+    text-align: center;
+  }
+
+  .edit-profile-toggle button {
+    flex: 1 1 150px;
+  }
+}
