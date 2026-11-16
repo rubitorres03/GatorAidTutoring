@@ -177,3 +177,55 @@
     }
 }
 
+
+/* Cinematic entrance (active only after the logo portal exits). */
+.create-tutor-traced { position: relative; }
+.create-tutor-border-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; border-radius: 12px; }
+.create-tutor-border-trace { opacity: 0; }
+.tutor-page-revealing .create-tutor-border-trace { opacity: 1; }
+.create-tutor-border-trace path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.create-tutor-wave-title { position: relative; z-index: 1; }
+.create-tutor-wave-title > span { display: inline-block; white-space: nowrap; }
+.tutor-bio-viewport { position: relative; }
+.tutor-placeholder-overlay { position: absolute; left: 15px; top: 15px; right: 15px; pointer-events: none; color: #777; font: inherit; font-size: 14px; line-height: 1.4; }
+.tutor-typed { display: inline-block; vertical-align: bottom; max-width: 100%; }
+.tutor-typed-visual { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.tutor-placeholder-type .tutor-typed-visual { white-space: normal; }
+.tutor-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Stage zero: the page remains genuinely present underneath the O portal.
+   When the portal ends, its contents briefly blank and enter in sequence. */
+.tutor-page-revealing .create-tutor-container > h1 { animation: tutor-stage-enter .35s .16s ease-out both; }
+.tutor-page-revealing .create-tutor-intro { animation: tutor-stage-enter .35s .49s ease-out both; }
+.tutor-page-revealing .create-tutor-wave-title > span { animation: tutor-type-wipe .46s .83s steps(18,end) both; }
+.tutor-page-revealing .tutor-info-section .create-tutor-wave-title > span { animation-delay: .83s; }
+.tutor-page-revealing .tutor-modality-section .create-tutor-wave-title > span { animation-delay: 2.23s; animation-timing-function: steps(26,end); }
+.tutor-page-revealing .create-tutor-fieldset { border-color: transparent; }
+.tutor-page-revealing .create-tutor-border-trace path { animation: tutor-border-draw 1.05s 1.29s ease-in-out both; }
+.tutor-page-revealing .tutor-modality-section .create-tutor-border-trace path { animation-delay: 2.69s; }
+.tutor-page-revealing .tutor-bio-heading .tutor-typed-visual { animation: tutor-type-wipe .38s 1.78s steps(15,end) both; }
+.tutor-page-revealing .create-tutor-textarea { animation: tutor-stage-enter .3s 1.95s ease-out both; }
+.tutor-page-revealing .tutor-placeholder-type .tutor-typed-visual { animation: tutor-type-wipe .95s 2.38s steps(72,end) both; }
+.tutor-page-revealing .tutor-modality-section .create-tutor-option { animation: tutor-stage-enter .22s calc(3.18s + var(--option-index) * .15s) ease-out both; }
+.tutor-page-revealing .create-tutor-actions { animation: tutor-stage-enter .32s 3.76s ease-out both; }
+
+@keyframes tutor-stage-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tutor-type-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tutor-border-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Keep the old legend wave hover behavior after the reveal. */
+@media (prefers-reduced-motion: reduce) {
+    .tutor-page-revealing .create-tutor-page *, .tutor-page-revealing .create-tutor-page *::before, .tutor-page-revealing .create-tutor-page *::after { animation: none !important; }
+    .tutor-page-revealing .create-tutor-fieldset { border-color: var(--purple-3); }
+    .tutor-page-revealing .create-tutor-border-trace { display: none; }
+}
+
+.tutor-bio-border-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.tutor-bio-border-trace rect { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.tutor-page-revealing .tutor-bio-border-trace { opacity: 1; }
+.tutor-page-revealing .tutor-bio-border-trace rect { animation: tutor-border-draw .85s 2.16s ease-in-out both; }
+.tutor-page-revealing .create-tutor-textarea { border-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+    .tutor-page-revealing .tutor-bio-border-trace { display: none; }
+    .tutor-page-revealing .create-tutor-textarea { border-color: var(--purple-3); }
+}
