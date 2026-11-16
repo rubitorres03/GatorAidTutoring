@@ -65,5 +65,11 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
+    width: 100%;
+  }
+
+  .rightSide {
+    margin-left: 0;
+    justify-content: center;
   }
 }

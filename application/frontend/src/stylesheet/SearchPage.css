@@ -40,6 +40,7 @@
     border-radius: 12px;
     background-color: white;
     color: var(--text);
+    box-sizing: border-box;
 }
 
 .search-items button {
@@ -68,6 +69,7 @@
     background-color: white;
     color: var(--text);
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 /*======================*/
@@ -130,8 +132,11 @@
         align-items: stretch;
     }
 
-    .search-items select {
+    .search-items select, 
+    .search-items input,
+    .search-items button {
         width: 100%;
+        box-sizing: border-box;
     }
 }
 
