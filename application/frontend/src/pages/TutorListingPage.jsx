@@ -10,7 +10,7 @@ function TutorListingPage() {
       <p>Listing ID: {id}</p>
       <p>Tutor listing details will go here.</p>
 
-      <Link to="/messages/new/1">
+      <Link to={`/messages/new/${id}`}>
         <button>Message Tutor</button>
       </Link>
 

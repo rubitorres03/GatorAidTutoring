@@ -1,0 +1,176 @@
+.message-page {
+  min-height: 80vh;
+  padding: 50px 20px 80px;
+  box-sizing: border-box;
+}
+
+.message-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.message-page h1 {
+  color: var(--purple);
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 0 0 12px;
+}
+
+.message-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.message-fieldset {
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+  padding: 25px;
+  min-width: 0;
+}
+
+.message-fieldset legend {
+  display: inline-block;
+  color: var(--purple);
+  font-weight: 700;
+  padding: 0 8px;
+}
+
+/* shine on hover */
+.message-fieldset:hover legend {
+  color: transparent;
+  background-color: var(--purple);
+  background-image: linear-gradient(
+    100deg,
+    var(--purple) 40%,
+    var(--gold) 50%,
+    var(--purple) 60%
+  );
+  background-size: 250% 100%;
+  background-position: 200% 0;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: message-legend-shine 1.9s ease-in-out 1 forwards;
+}
+
+@keyframes message-legend-shine {
+  from {
+      background-position: 100% 0;
+  }
+  to {
+      background-position: -100% 0;
+  }
+}
+
+.message-recipient {
+  color: var(--rock);
+  margin: 0 0 22px;
+}
+
+.message-fieldset label {
+  display: inline-block;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+/* underline label on field click */
+.message-fieldset label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 0;
+  height: 2px;
+  background-color: var(--gold);
+  transition: width 0.25s ease;
+}
+
+.message-fieldset label:has(+ select:focus)::after,
+.message-fieldset label:has(+ textarea:focus)::after {
+  width: 100%;
+}
+
+.message-fieldset textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: #222;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* make outline when clicked softer */
+.message-fieldset textarea:focus-visible, 
+.message-fieldset select:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px rgba(75, 39, 116, 0.2);
+}
+
+.message-fieldset select {
+  display: block;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 13px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: #222;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.message-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.message-submit,
+.message-cancel {
+  padding: 13px 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--purple);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.message-submit:hover,
+.message-cancel:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 700px) {
+  .message-page {
+    padding: 30px 15px 50px;
+  }
+
+  .message-fieldset {
+    padding: 18px;
+  }
+
+  .message-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .message-submit,
+  .message-cancel {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
