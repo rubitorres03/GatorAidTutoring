@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import CreateTutorProfilePage from "./pages/CreateTutorProfilePage";
 
+
 import HomePage from "./pages/HomePage";
 import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
@@ -12,13 +13,14 @@ import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import TutorListingPage from "./pages/TutorListingPage";
+
 import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
 import TutorCreateTransition from "./components/TutorCreateTransition";
 import ParticleBackground from "./components/ParticleBackground";
+import ListingDetailsPage from "./pages/ListingDetailsPage";
 
 function App() {
     return (
@@ -37,7 +39,7 @@ function App() {
                 <Route path="/profile/edit" element={<EditProfilePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/listings/:id" element={<TutorListingPage />} />
+                <Route path="/listings/:id" element={<ListingDetailsPage />} />
                 <Route path="/listings/new" element={<CreateListingPage />} />
                 <Route path="/messages/new/:recipientId" element={<MessagePage />} />
                 <Route path="/listings/:id/rate" element={<RateTutorPage />} />

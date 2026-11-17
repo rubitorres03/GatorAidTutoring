@@ -63,6 +63,24 @@ async function findAllListings(search = "", course = "") {
     return rows;
 }
 
+async function findListingById(id) {
+    const [rows] = await db.execute(`
+        SELECT
+            TUTOR_LISTING_ID AS id,
+            TITLE AS title,
+            DESCRIPTION AS description,
+            CATEGORY AS category,
+            PRICE AS price,
+            IMAGE_URL AS imageUrl
+        FROM TUTOR_LISTING
+        WHERE TUTOR_LISTING_ID = ?
+        LIMIT 1;
+    `, [id]);
+
+    return rows[0] || null;
+}
+
 module.exports = {
-    findAllListings
+    findAllListings,
+    findListingById
 };

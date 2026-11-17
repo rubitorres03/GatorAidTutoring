@@ -1,0 +1,42 @@
+.listing-details-page {
+  box-sizing: border-box;
+  width: min(100% - 32px, 760px);
+  margin: 32px auto;
+  text-align: left;
+}
+.listing-back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #442c8b;
+}
+.listing-details-card {
+  padding: clamp(20px, 5vw, 40px);
+  background: #fff;
+  color: #171717;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+}
+.listing-details-card h1 {
+  color: #171717;
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.listing-details-card h2 {
+  color: #171717;
+  margin: 24px 0 8px;
+}
+.listing-category {
+  color: #442c8b;
+  font-weight: 600;
+}
+.listing-description {
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.listing-price {
+  margin-top: 24px;
+  font-size: 22px;
+  font-weight: 700;
+}
