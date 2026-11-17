@@ -1,47 +1,41 @@
 import { Link } from "react-router-dom";
+import "../stylesheet/CreateListingPage.css";
 
 function CreateListingPage() {
   return (
-    <main>
-      <h1>Create Tutor Listing</h1>
-      <p>scaffolding, not finished</p>
+      <main className="create-listing-page">
+        <section className="create-listing-panel">
+          <h1>Create Tutor Listing</h1>
+          <p className="create-listing-note">scaffolding, not finished</p>
 
-      <form>
-        <label>
-          Title:
-          <input placeholder="CSC 101 Tutoring" />
-        </label>
+          <form className="create-listing-form" onSubmit={(event) => event.preventDefault()}>
+            <label>
+              Title:
+              <input type="text" placeholder="CSC 101 Tutoring" />
+            </label>
 
-        <br />
+            <label>
+              Description:
+              <textarea placeholder="Describe your tutoring services." rows={5} />
+            </label>
 
-        <label>
-          Description:
-          <textarea placeholder="Describe your tutoring services." />
-        </label>
+            <label>
+              Category:
+              <input type="text" placeholder="Computer Science" />
+            </label>
 
-        <br />
+            <label>
+              Price:
+              <input type="number" placeholder="0" />
+            </label>
 
-        <label>
-          Category:
-          <input placeholder="Computer Science" />
-        </label>
-
-        <br />
-
-        <label>
-          Price:
-          <input type="number" placeholder="0" />
-        </label>
-
-        <br />
-
-        <button type="submit">Submit Listing</button>
-      </form>
-
-      <Link to="/dashboard">
-        <button>Cancel</button>
-      </Link>
-    </main>
+            <div className="create-listing-actions">
+              <button type="submit" className="create-listing-primary">Submit Listing</button>
+              <Link to="/dashboard" className="create-listing-cancel">Cancel</Link>
+            </div>
+          </form>
+        </section>
+      </main>
   );
 }
 

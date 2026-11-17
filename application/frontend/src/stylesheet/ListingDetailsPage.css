@@ -1,0 +1,137 @@
+
+.listing-details-page {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(100% - 32px, 760px);
+  margin: 32px auto;
+  text-align: left;
+}
+
+.listing-back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--purple);
+  font-weight: 500;
+}
+
+.listing-back-link:hover {
+  text-decoration: underline;
+}
+
+.listing-details-card {
+  position: relative;
+  z-index: 2;
+  padding: clamp(20px, 5vw, 40px);
+  background-color: #fff;
+  color: #171717;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  overflow-wrap: anywhere;
+}
+
+.listing-details-card h1 {
+  color: var(--purple);
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.listing-details-card h2 {
+  color: #171717;
+  margin: 24px 0 8px;
+}
+
+.listing-category {
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.listing-description {
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.listing-price {
+  margin-top: 24px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.listing-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.listing-details-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 12px 24px;
+  border: 2px solid var(--purple);
+  border-radius: 12px;
+  background-color: var(--purple);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  text-align: center;
+  transition:
+          transform 0.2s ease,
+          filter 0.2s ease;
+}
+
+.listing-details-action:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.listing-details-action:active {
+  transform: scale(0.97);
+}
+
+.listing-details-action-secondary {
+  background-color: white;
+  color: var(--purple);
+}
+
+.listing-details-action:focus-visible,
+.listing-back-link:focus-visible {
+  outline: 3px solid var(--gold-2);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .listing-details-page {
+    width: calc(100% - 24px);
+    margin: 24px auto;
+  }
+
+  .listing-details-card {
+    padding: 22px;
+  }
+
+  .listing-details-actions {
+    flex-direction: column;
+  }
+
+  .listing-details-action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing-details-action {
+    transition: none;
+  }
+
+  .listing-details-action:hover,
+  .listing-details-action:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,103 @@
+.create-listing-page {
+    width: 100%;
+    padding: clamp(20px, 5vw, 56px) 20px;
+}
+
+.create-listing-panel {
+    width: min(100%, 720px);
+    margin: 0 auto;
+    padding: clamp(22px, 5vw, 42px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+
+.create-listing-panel h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+}
+
+.create-listing-note {
+    margin: 0 0 28px;
+    color: var(--rock);
+}
+
+.create-listing-form {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.create-listing-form label {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.create-listing-form input,
+.create-listing-form textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--purple-3);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+}
+
+.create-listing-form textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.create-listing-form input:focus-visible,
+.create-listing-form textarea:focus-visible,
+.create-listing-actions :focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.create-listing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.create-listing-actions button,
+.create-listing-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.create-listing-primary {
+    border: 1px solid var(--purple);
+    background: var(--purple);
+    color: white;
+}
+
+.create-listing-cancel {
+    border: 1px solid var(--purple-3);
+    background: white;
+    color: var(--purple);
+}
+
+@media (max-width: 480px) {
+    .create-listing-page { padding: 18px 12px; }
+    .create-listing-panel { padding: 22px 16px; }
+    .create-listing-actions { flex-direction: column; }
+    .create-listing-actions button,
+    .create-listing-actions a { width: 100%; }
+}

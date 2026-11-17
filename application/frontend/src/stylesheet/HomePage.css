@@ -1,4 +1,6 @@
 .home-background {
+    position: relative;
+    z-index: 1;
     background-color: var(--purple-2);
     padding: 50px 25px;
     text-align: center;
@@ -141,5 +143,76 @@
     .course-grid > a:hover,
     .course-grid > a:active {
         transform: none;
+    }
+}
+/* responsive refinements/fixes for tablet.. also narrow mobile viewports ;p */
+.home-background,
+.home-section,
+.home-search,
+.course-grid,
+.course-grid > a {
+    box-sizing: border-box;
+}
+
+.course-grid > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.home-search input,
+.home-search button {
+    box-sizing: border-box;
+    font: inherit;
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+    .course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .course-grid > a {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-search input,
+    .home-search button {
+        width: 100%;
+    }
+
+    .home-section {
+        width: 100%;
+    }
+
+    .course-grid > a {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 380px) {
+    .home-background {
+        padding: 44px 16px;
+    }
+
+    .home-background h1 {
+        font-size: clamp(27px, 9vw, 32px);
+    }
+
+    .home-background p {
+        font-size: 16px;
+    }
+
+    .home-search input,
+    .home-search button {
+        padding: 14px 16px;
+    }
+
+    .home-section {
+        padding: 40px 16px;
+    }
+
+    .course-grid > a {
+        padding: 18px;
     }
 }
