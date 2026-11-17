@@ -136,10 +136,6 @@
 }
 
 /* Find a Tutor section */
-.find-tutor-card {
-    background-color: #f8f7fc;
-}
-
 .dashboard-card a.dashboard-button {
     display: inline-block;
     background-color: var(--purple);
@@ -157,10 +153,6 @@
 
 .dashboard-button:hover {
     filter: brightness(1.15);
-}
-
-.create-listing-card {
-    background-color: #f8f7fc;
 }
 
 .dashboard-card-title {
@@ -211,4 +203,31 @@
 
 .add-session-link:hover {
     background-color: rgba(75, 39, 116, 0.08);
+}
+
+.find-tutor-card,
+.create-listing-card {
+    background-color: var(--purple);
+    border-color: var(--purple);
+}
+
+.dashboard-card.find-tutor-card h3,
+.dashboard-card.create-listing-card h3 {
+    color: white;
+}
+
+.dashboard-card.find-tutor-card p,
+.dashboard-card.create-listing-card p {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dashboard-card.find-tutor-card a.dashboard-button,
+.dashboard-card.create-listing-card a.dashboard-button {
+    background-color: var(--gold-2);
+    color: var(--purple) !important;
+}
+
+.dashboard-card.find-tutor-card a.dashboard-button:hover,
+.dashboard-card.create-listing-card a.dashboard-button:hover {
+    filter: brightness(1.08);
 }

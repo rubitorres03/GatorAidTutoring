@@ -1,41 +1,801 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { getListingFormOptions, createListing } from "../services/listingService";
+import { validateListing, errorsForStep, STEP_FIELDS, TITLE_MAX, DESCRIPTION_MAX } from "../utils/validateListing";
+import { profileAvailabilityToSlots } from "../utils/listingAvailability";
+import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
 
-function CreateListingPage() {
+// Tutors submit a Tutor Listing here (FR 16). Fields follow TUTOR_LISTING in
+// M2 Section 5.1.7. New listings start Pending until a moderator approves them.
+// The form is a step-by-step wizard: each step shows one section, and all
+// answers live in one `form` object so going back never loses anything.
+// NOTE: submitting uses mock data for now. See services/listingService.js.
+
+const STEPS = ["Listing Details", "Services", "Session Format", "Availability", "Review & Submit"];
+const REVIEW_STEP = STEPS.length - 1;
+
+// Today's date as "YYYY-MM-DD" (the same format <input type="date"> uses)
+function getToday() {
+  return new Date().toLocaleDateString("en-CA");
+}
+
+function emptyTimeSlot() {
+  return { date: "", start: "", end: "", fromProfile: false };
+}
+
+const emptyForm = {
+  title: "",
+  description: "",
+  coverType: "course", // "course" or "topic"
+  courseIds: [],       // one listing is created per course
+  topicIds: [],        // Subject Tags of a topic-only listing
+  tagIds: [],
+  sessionLength: "60",
+  modality: "",
+  times: [emptyTimeSlot()],
+};
+
+// Adds the id if it's missing, removes it if it's there
+function toggleId(list, id) {
+  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+}
+
+function sortSlots(slots) {
+  return [...slots].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+}
+
+// Turns the form into the data the backend expects (M2 column names).
+// Several courses -> the server creates one listing per course.
+function buildListing(form) {
+  const isTopic = form.coverType === "topic";
+
+  return {
+    title: form.title.trim(),
+    description: form.description.trim(),
+    course_ids: isTopic ? [] : form.courseIds,
+    session_length: Number(form.sessionLength),
+    session_modality: form.modality,
+    tag_ids: isTopic ? [...new Set([...form.topicIds, ...form.tagIds])] : form.tagIds,
+    availability: sortSlots(form.times).map((slot) => ({
+      available_date: slot.date,
+      start_time: slot.start,
+      end_time: slot.end,
+    })),
+  };
+}
+
+// How many problems an error object holds (each bad time slot counts once)
+function countErrors(errors) {
   return (
+    Object.keys(errors).filter((key) => key !== "timeSlots").length +
+    (errors.timeSlots ? errors.timeSlots.filter(Boolean).length : 0)
+  );
+}
+
+function CreateListingPage() {
+  const [options, setOptions] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [step, setStep] = useState(0);
+  const [triedSteps, setTriedSteps] = useState(() => new Set());
+  const [importMessage, setImportMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState(null); // array of created listings
+
+  const errorSummaryRef = useRef(null);
+  const stepHeadingRef = useRef(null);
+  const formRef = useRef(null);
+  const slotListRef = useRef(null);
+  const focusHeadingNext = useRef(false);
+  const scrollSlotsToEnd = useRef(false);
+  const today = getToday();
+
+  // Load the courses, topics, tags, and tutor profile for the form
+  useEffect(() => {
+    getListingFormOptions().then(setOptions);
+  }, []);
+
+  // After moving to another step: center the form in the window (so the user
+  // doesn't have to scroll down again), then focus its heading so keyboard and
+  // screen reader users start at the top of the new section.
+  useEffect(() => {
+    if (focusHeadingNext.current) {
+      focusHeadingNext.current = false;
+
+      const formEl = formRef.current;
+      if (formEl) {
+        // A form taller than the window is lined up by its top instead,
+        // otherwise centering would hide the heading
+        const fits = formEl.offsetHeight <= window.innerHeight;
+        formEl.scrollIntoView({ behavior: "smooth", block: fits ? "center" : "start" });
+      }
+
+      // preventScroll: the scroll above already positioned the page
+      stepHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [step]);
+
+  // After "+ Add another date", scroll the slot list to the new row
+  useEffect(() => {
+    if (scrollSlotsToEnd.current && slotListRef.current) {
+      scrollSlotsToEnd.current = false;
+      slotListRef.current.scrollTop = slotListRef.current.scrollHeight;
+    }
+  }, [form.times.length]);
+
+  if (!options) {
+    return (
       <main className="create-listing-page">
-        <section className="create-listing-panel">
-          <h1>Create Tutor Listing</h1>
-          <p className="create-listing-note">scaffolding, not finished</p>
-
-          <form className="create-listing-form" onSubmit={(event) => event.preventDefault()}>
-            <label>
-              Title:
-              <input type="text" placeholder="CSC 101 Tutoring" />
-            </label>
-
-            <label>
-              Description:
-              <textarea placeholder="Describe your tutoring services." rows={5} />
-            </label>
-
-            <label>
-              Category:
-              <input type="text" placeholder="Computer Science" />
-            </label>
-
-            <label>
-              Price:
-              <input type="number" placeholder="0" />
-            </label>
-
-            <div className="create-listing-actions">
-              <button type="submit" className="create-listing-primary">Submit Listing</button>
-              <Link to="/dashboard" className="create-listing-cancel">Cancel</Link>
-            </div>
-          </form>
-        </section>
+        <p>Loading...</p>
       </main>
+    );
+  }
+
+  const { tutor } = options;
+  const profileAvailability = tutor.general_availability || [];
+
+  // Only courses on the tutor's profile can be offered (M2 §2.2.3)
+  const courseOptions = options.courses.filter((course) => tutor.course_ids.includes(course.course_id));
+
+  // The listing's modality has to fit the tutor profile's
+  const modalityOptions = tutor.session_modality === "Both" ? options.modalities : [tutor.session_modality];
+
+  // Errors are worked out from the current answers on every render, so each
+  // message disappears as soon as it's fixed. A step only shows its errors
+  // after the user has tried to leave it once.
+  const allErrors = validateListing(form, tutor, today);
+  const errors = triedSteps.has(step) ? errorsForStep(allErrors, step) : {};
+  const errorCount = countErrors(errors);
+
+  function updateForm(changes) {
+    setForm((current) => ({ ...current, ...changes }));
+  }
+
+  function updateTimeSlot(index, field, value) {
+    updateForm({
+      // Once edited, a slot is no longer an untouched copy of the profile
+      times: form.times.map((slot, i) => (i === index ? { ...slot, [field]: value, fromProfile: false } : slot)),
+    });
+  }
+
+  function addTimeSlot() {
+    scrollSlotsToEnd.current = true;
+    updateForm({ times: [...form.times, emptyTimeSlot()] });
+  }
+
+  function importFromProfile() {
+    const imported = profileAvailabilityToSlots(profileAvailability, today);
+
+    // Drop blank rows, then add profile slots that aren't already in the list
+    const kept = form.times.filter((slot) => slot.date || slot.start || slot.end);
+    const slotKey = (slot) => `${slot.date}|${slot.start}|${slot.end}`;
+    const existing = new Set(kept.map(slotKey));
+    const added = imported.filter((slot) => !existing.has(slotKey(slot)));
+
+    updateForm({ times: sortSlots([...kept, ...added]) });
+    setImportMessage(
+      added.length > 0
+        ? `Added ${added.length} time ${added.length === 1 ? "slot" : "slots"} from your profile for the next 2 weeks.`
+        : "Your profile times for the next 2 weeks are already in the list."
+    );
+  }
+
+  function goToStep(nextStep) {
+    focusHeadingNext.current = true;
+    setStep(nextStep);
+    setSubmitError("");
+  }
+
+  function showErrorsFor(stepIndex) {
+    setTriedSteps((current) => new Set(current).add(stepIndex));
+    // Move focus to the error box so keyboard and screen reader users notice it
+    setTimeout(() => errorSummaryRef.current?.focus(), 0);
+  }
+
+  function goNext() {
+    if (countErrors(errorsForStep(allErrors, step)) > 0) {
+      showErrorsFor(step);
+      return;
+    }
+    goToStep(step + 1);
+  }
+
+  async function submitListing() {
+    setSubmitError("");
+
+    // Something on an earlier step may have changed (e.g. a longer session
+    // length can make a time slot too short). Send the user back to it.
+    const firstBadStep = STEP_FIELDS.findIndex((_, i) => countErrors(errorsForStep(allErrors, i)) > 0);
+
+    if (firstBadStep !== -1) {
+      goToStep(firstBadStep);
+      showErrorsFor(firstBadStep);
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const saved = await createListing(buildListing(form));
+      setSubmitted(saved);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      setSubmitError(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // Pressing Enter in a field moves to the next step instead of submitting early
+  function handleFormSubmit(event) {
+    event.preventDefault();
+
+    if (step === REVIEW_STEP) {
+      submitListing();
+    } else {
+      goNext();
+    }
+  }
+
+  function startOver() {
+    setForm(emptyForm);
+    setStep(0);
+    setTriedSteps(new Set());
+    setImportMessage("");
+    setSubmitted(null);
+  }
+
+  if (submitted) {
+    return (
+      <main className="create-listing-page">
+        <div className="create-listing-container">
+          <Confirmation listings={submitted} options={options} onStartOver={startOver} />
+        </div>
+      </main>
+    );
+  }
+
+  const listingCount = form.coverType === "course" ? Math.max(form.courseIds.length, 1) : 1;
+
+  return (
+    <main className="create-listing-page">
+      <div className="create-listing-container">
+        <h1>Create Tutor Listing</h1>
+        <p className="create-listing-intro">
+          Offer tutoring for SFSU courses or topics. A moderator reviews each listing before it
+          appears in search.
+        </p>
+
+        <StepIndicator current={step} />
+
+        <form className="create-listing-form" onSubmit={handleFormSubmit} noValidate ref={formRef}>
+
+          {errorCount > 0 && (
+            <div className="error-summary" role="alert" tabIndex={-1} ref={errorSummaryRef}>
+              Please fix {errorCount} {errorCount === 1 ? "problem" : "problems"} below to continue.
+            </div>
+          )}
+
+          <fieldset className="create-listing-fieldset">
+            <legend className="visually-hidden">{STEPS[step]}</legend>
+            <h2 className="step-heading" tabIndex={-1} ref={stepHeadingRef}>
+              <span className="step-count">Step {step + 1} of {STEPS.length}</span>
+              {STEPS[step]}
+            </h2>
+
+            {/* ---------- 1. Listing details ---------- */}
+            {step === 0 && (
+              <>
+                <div className="field">
+                  <label htmlFor="title">Title</label>
+                  <input
+                    id="title"
+                    type="text"
+                    maxLength={TITLE_MAX}
+                    placeholder="e.g. Data Structures Exam Prep"
+                    value={form.title}
+                    onChange={(event) => updateForm({ title: event.target.value })}
+                    aria-invalid={Boolean(errors.title)}
+                    aria-describedby={errors.title ? "title-error" : undefined}
+                  />
+                  <FieldError id="title-error" message={errors.title} />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="description">Description</label>
+                  <textarea
+                    id="description"
+                    rows={5}
+                    maxLength={DESCRIPTION_MAX}
+                    placeholder="What will you cover, and who is this for?"
+                    value={form.description}
+                    onChange={(event) => updateForm({ description: event.target.value })}
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={errors.description ? "description-error description-count" : "description-count"}
+                  />
+                  <span id="description-count" className="hint">
+                    {form.description.length}/{DESCRIPTION_MAX} characters
+                  </span>
+                  <FieldError id="description-error" message={errors.description} />
+                </div>
+              </>
+            )}
+
+            {/* ---------- 2. Services: courses or topics ---------- */}
+            {step === 1 && (
+              <>
+                <div className="choice-row" role="radiogroup" aria-label="Listing covers">
+                  <label className="choice">
+                    <input
+                      type="radio"
+                      name="coverType"
+                      checked={form.coverType === "course"}
+                      onChange={() => updateForm({ coverType: "course" })}
+                    />
+                    SFSU courses
+                  </label>
+                  <label className="choice">
+                    <input
+                      type="radio"
+                      name="coverType"
+                      checked={form.coverType === "topic"}
+                      onChange={() => updateForm({ coverType: "topic" })}
+                    />
+                    Topics (not a specific course)
+                  </label>
+                </div>
+
+                {form.coverType === "course" ? (
+                  <div className="field">
+                    <span className="label" id="courses-label">Courses</span>
+                    <span id="courses-hint" className="hint">
+                      Choose one or more from your tutor profile. We'll create a separate listing for each
+                      course so students can find it by course number.
+                    </span>
+                    <MultiSelectDropdown
+                      labelId="courses-label"
+                      placeholder="Choose courses"
+                      describedBy={errors.course ? "courses-hint course-error" : "courses-hint"}
+                      invalid={Boolean(errors.course)}
+                      items={courseOptions.map((course) => ({
+                        id: course.course_id,
+                        label: `${course.code} – ${course.name}`,
+                      }))}
+                      selected={form.courseIds}
+                      onToggle={(id) => updateForm({ courseIds: toggleId(form.courseIds, id) })}
+                    />
+                    <FieldError id="course-error" message={errors.course} />
+                  </div>
+                ) : (
+                  <div className="field">
+                    <span className="label" id="topics-label">Topics</span>
+                    <span id="topics-hint" className="hint">Choose one or more.</span>
+                    <MultiSelectDropdown
+                      labelId="topics-label"
+                      placeholder="Choose topics"
+                      describedBy={errors.topic ? "topics-hint topic-error" : "topics-hint"}
+                      invalid={Boolean(errors.topic)}
+                      items={options.subjectTopics.map((topic) => ({ id: topic.tag_id, label: topic.name }))}
+                      selected={form.topicIds}
+                      onToggle={(id) => updateForm({ topicIds: toggleId(form.topicIds, id) })}
+                    />
+                    <FieldError id="topic-error" message={errors.topic} />
+                  </div>
+                )}
+
+                <div className="field">
+                  <span className="label" id="tags-label">
+                    Tags <span className="optional">(optional)</span>
+                  </span>
+                  <MultiSelectDropdown
+                    labelId="tags-label"
+                    placeholder="Choose tags"
+                    items={options.tags.map((tag) => ({ id: tag.tag_id, label: tag.name, group: tag.category }))}
+                    selected={form.tagIds}
+                    onToggle={(id) => updateForm({ tagIds: toggleId(form.tagIds, id) })}
+                  />
+                </div>
+              </>
+            )}
+
+            {/* ---------- 3. Session format ---------- */}
+            {step === 2 && (
+              <div className="field-row">
+                <div className="field">
+                  <label htmlFor="sessionLength">Session length</label>
+                  <select
+                    id="sessionLength"
+                    value={form.sessionLength}
+                    onChange={(event) => updateForm({ sessionLength: event.target.value })}
+                    aria-invalid={Boolean(errors.sessionLength)}
+                  >
+                    {options.sessionLengths.map((minutes) => (
+                      <option key={minutes} value={minutes}>{minutes} minutes</option>
+                    ))}
+                  </select>
+                  <FieldError message={errors.sessionLength} />
+                </div>
+
+                <div className="field">
+                  <span className="label" id="modality-label">Modality</span>
+                  <div className="choice-row" role="radiogroup" aria-labelledby="modality-label">
+                    {modalityOptions.map((modality) => (
+                      <label key={modality} className="choice">
+                        <input
+                          type="radio"
+                          name="modality"
+                          checked={form.modality === modality}
+                          onChange={() => updateForm({ modality })}
+                        />
+                        {modality}
+                      </label>
+                    ))}
+                  </div>
+                  <FieldError message={errors.modality} />
+                </div>
+              </div>
+            )}
+
+            {/* ---------- 4. Availability ---------- */}
+            {step === 3 && (
+              <>
+                <p className="hint">
+                  Add each date you can tutor, or import the weekly hours from your tutor profile and
+                  adjust them. Students request sessions within these times.
+                </p>
+
+                <div className="slot-toolbar">
+                  <span className="slot-count">
+                    {form.times.length} time {form.times.length === 1 ? "slot" : "slots"}
+                  </span>
+                  <button
+                    type="button"
+                    className="import-slots"
+                    onClick={importFromProfile}
+                    disabled={profileAvailability.length === 0}
+                    aria-describedby={profileAvailability.length === 0 ? "no-profile-hours" : undefined}
+                  >
+                    Import from my profile
+                  </button>
+                </div>
+
+                {profileAvailability.length === 0 && (
+                  <p id="no-profile-hours" className="hint">Your tutor profile has no availability yet.</p>
+                )}
+
+                <p className="import-message" role="status">{importMessage}</p>
+
+                <div className="time-slot-list" ref={slotListRef}>
+                  {form.times.map((slot, index) => {
+                    const slotError = errors.timeSlots?.[index];
+                    const errorId = `slot-${index}-error`;
+
+                    return (
+                      <div key={index} className={slotError ? "time-slot has-error" : "time-slot"}>
+                        <span className="slot-number" aria-hidden="true">#{index + 1}</span>
+
+                        <label>
+                          Date
+                          <input
+                            type="date"
+                            min={today}
+                            value={slot.date}
+                            onChange={(event) => updateTimeSlot(index, "date", event.target.value)}
+                            aria-invalid={Boolean(slotError)}
+                            aria-describedby={slotError ? errorId : undefined}
+                          />
+                        </label>
+
+                        <label>
+                          Start
+                          <input
+                            type="time"
+                            value={slot.start}
+                            onChange={(event) => updateTimeSlot(index, "start", event.target.value)}
+                            aria-invalid={Boolean(slotError)}
+                            aria-describedby={slotError ? errorId : undefined}
+                          />
+                        </label>
+
+                        <label>
+                          End
+                          <input
+                            type="time"
+                            value={slot.end}
+                            onChange={(event) => updateTimeSlot(index, "end", event.target.value)}
+                            aria-invalid={Boolean(slotError)}
+                            aria-describedby={slotError ? errorId : undefined}
+                          />
+                        </label>
+
+                        <button
+                          type="button"
+                          className="remove-slot"
+                          onClick={() => updateForm({ times: form.times.filter((_, i) => i !== index) })}
+                          aria-label={`Remove time #${index + 1}`}
+                          disabled={form.times.length === 1}
+                        >
+                          Remove
+                        </button>
+
+                        {slot.fromProfile && <span className="from-profile-badge">From profile</span>}
+                        {slotError && <p id={errorId} className="field-error slot-error">{slotError}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <FieldError message={errors.times} />
+
+                <button type="button" className="add-slot" onClick={addTimeSlot}>
+                  + Add another date
+                </button>
+              </>
+            )}
+
+            {/* ---------- 5. Review ---------- */}
+            {step === REVIEW_STEP && (
+              <>
+                <p className="hint">Check your answers. Use Edit to change a section.</p>
+                {listingCount > 1 && (
+                  <p className="review-note">
+                    This will create <strong>{listingCount} listings</strong>, one per course, each with the
+                    details below.
+                  </p>
+                )}
+                <ListingSummary
+                  sections={summarizeForm(form, options)}
+                  onEdit={(stepIndex) => goToStep(stepIndex)}
+                />
+              </>
+            )}
+          </fieldset>
+
+          {submitError && <p className="field-error" role="alert">{submitError}</p>}
+
+          <div className="step-nav">
+            <div className="step-nav-back">
+              {step > 0 && (
+                <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)}>
+                  Previous
+                </button>
+              )}
+              <Link to="/dashboard" className="cancel-link">Cancel</Link>
+            </div>
+
+            <button type="submit" className="primary-button" disabled={submitting}>
+              {step < REVIEW_STEP - 1 && "Next"}
+              {step === REVIEW_STEP - 1 && "Review"}
+              {step === REVIEW_STEP &&
+                (submitting ? "Submitting..." : listingCount > 1 ? `Submit ${listingCount} Listings` : "Submit Listing")}
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  );
+}
+
+// Numbered progress bar across the top of the wizard
+function StepIndicator({ current }) {
+  return (
+    <ol className="step-indicator" aria-label="Progress">
+      {STEPS.map((label, index) => {
+        const state = index < current ? "done" : index === current ? "current" : "upcoming";
+
+        return (
+          <li key={label} className={`step-item ${state}`} aria-current={index === current ? "step" : undefined}>
+            <span className="step-dot" aria-hidden="true">{state === "done" ? "✓" : index + 1}</span>
+            <span className="step-label">
+              {label}
+              {state === "done" && <span className="visually-hidden"> (completed)</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function FieldError({ id, message }) {
+  if (!message) {
+    return null;
+  }
+
+  return <p id={id} className="field-error">{message}</p>;
+}
+
+// "2026-11-20" -> "Fri, Nov 20, 2026" (read as a local date, not UTC)
+function formatDate(date) {
+  if (!date) {
+    return "No date";
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+// "14:30" -> "2:30 PM"
+function formatTime(time) {
+  if (!time) {
+    return "--";
+  }
+
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+// Builds the summary sections shown on the Review step and the Confirmation
+// screen. `step` says which wizard step the Edit button goes back to.
+function buildSummary({ title, description, courseIds, topicIds, tagIds, sessionLength, modality, slots }, options) {
+  const courseNames = options.courses
+    .filter((course) => courseIds.includes(course.course_id))
+    .map((course) => `${course.code} – ${course.name}`);
+  const topicNames = options.subjectTopics.filter((topic) => topicIds.includes(topic.tag_id)).map((topic) => topic.name);
+  const tagNames = options.tags.filter((tag) => tagIds.includes(tag.tag_id)).map((tag) => tag.name);
+
+  return [
+    {
+      title: "Listing Details",
+      step: 0,
+      rows: [
+        ["Title", title],
+        ["Description", <span className="summary-description">{description}</span>],
+      ],
+    },
+    {
+      title: "Services",
+      step: 1,
+      rows: [
+        courseNames.length > 0
+          ? [courseNames.length > 1 ? "Courses" : "Course", <SummaryList items={courseNames} />]
+          : [topicNames.length > 1 ? "Topics" : "Topic", <SummaryList items={topicNames} />],
+        ...(tagNames.length > 0 ? [["Tags", tagNames.join(", ")]] : []),
+      ],
+    },
+    {
+      title: "Session Format",
+      step: 2,
+      rows: [
+        ["Length", `${sessionLength} minutes`],
+        ["Modality", modality],
+      ],
+    },
+    {
+      title: "Availability",
+      step: 3,
+      rows: [
+        [
+          slots.length === 1 ? "1 time slot" : `${slots.length} time slots`,
+          <SummaryList
+            items={slots.map((slot) => `${formatDate(slot.date)}, ${formatTime(slot.start)} – ${formatTime(slot.end)}`)}
+          />,
+        ],
+      ],
+    },
+  ];
+}
+
+function summarizeForm(form, options) {
+  const isTopic = form.coverType === "topic";
+
+  return buildSummary(
+    {
+      title: form.title.trim(),
+      description: form.description.trim(),
+      courseIds: isTopic ? [] : form.courseIds,
+      topicIds: isTopic ? form.topicIds : [],
+      tagIds: form.tagIds,
+      sessionLength: form.sessionLength,
+      modality: form.modality,
+      slots: sortSlots(form.times),
+    },
+    options
+  );
+}
+
+function summarizeListings(listings, options) {
+  const first = listings[0];
+  const subjectIds = options.subjectTopics.map((topic) => topic.tag_id);
+
+  return buildSummary(
+    {
+      title: first.title,
+      description: first.description,
+      courseIds: listings.map((listing) => listing.course_id).filter((id) => id !== null),
+      topicIds: first.course_id === null ? first.tag_ids.filter((id) => subjectIds.includes(id)) : [],
+      tagIds: first.tag_ids,
+      sessionLength: first.session_length,
+      modality: first.session_modality,
+      slots: first.availability.map((slot) => ({
+        date: slot.available_date,
+        start: slot.start_time,
+        end: slot.end_time,
+      })),
+    },
+    options
+  );
+}
+
+function SummaryList({ items }) {
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+// One card per section. With `onEdit`, each card gets an Edit button.
+function ListingSummary({ sections, onEdit }) {
+  return (
+    <div className="review-sections">
+      {sections.map((section) => (
+        <section key={section.title} className="review-section">
+          <div className="review-section-header">
+            <h3>{section.title}</h3>
+            {onEdit && (
+              <button
+                type="button"
+                className="edit-link"
+                onClick={() => onEdit(section.step)}
+                aria-label={`Edit ${section.title}`}
+              >
+                Edit
+              </button>
+            )}
+          </div>
+          <dl className="summary">
+            {section.rows.map(([term, value]) => (
+              <div key={term} className="summary-row">
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// Shown after a successful submit: the listings are now waiting for a moderator
+function Confirmation({ listings, options, onStartOver }) {
+  const count = listings.length;
+
+  return (
+    <section className="confirmation" aria-live="polite">
+      <h1>{count > 1 ? `${count} Listings Submitted` : "Listing Submitted"}</h1>
+
+      <div className="pending-notice" role="status">
+        <span className="status-badge">Pending approval</span>
+        <p>
+          <strong>{listings[0].title}</strong>{" "}
+          {count > 1
+            ? `was submitted as ${count} listings, one per course. Each one is pending approval by a moderator and will appear in search once it's approved.`
+            : "was submitted and is pending approval by a moderator. It will appear in search once it's approved."}
+        </p>
+      </div>
+
+      <ListingSummary sections={summarizeListings(listings, options)} />
+
+      <div className="form-actions">
+        <button type="button" className="primary-button" onClick={onStartOver}>
+          Create Another Listing
+        </button>
+        <Link to="/dashboard" className="secondary-button">Back to Dashboard</Link>
+      </div>
+    </section>
   );
 }
 
