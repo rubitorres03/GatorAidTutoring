@@ -55,9 +55,26 @@ async function findAllListings(search = "", course = "", filters = {}) {
                 OR EXISTS (
                     SELECT 1
                     FROM AVAILABILITY av
-                    WHERE av.tutor_listing_id = tl.tutor_listing_id
-                      AND av.available_date >= CURDATE()
-                      AND DAYNAME(av.available_date) = ?
+                    WHERE av.tutor_account_id = tl.tutor_account_id
+                    AND (
+                        av.tutor_listing_id = tl.tutor_listing_id
+                        OR av.tutor_listing_id IS NULL
+                    )
+                    AND DAYNAME(av.start_date) = ?
+                    AND (
+                        (
+                            av.recurrence IN ('Weekly', 'Biweekly', 'Daily')
+                            AND av.start_date <= CURDATE()
+                            AND (
+                                av.end_date IS NULL
+                                OR av.end_date >= CURDATE()
+                            )
+                        )
+                        OR (
+                            av.recurrence = 'Once'
+                            AND av.start_date >= CURDATE()
+                        )
+                    )
                 )
             )
 
