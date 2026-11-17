@@ -4,7 +4,7 @@ import "../stylesheet/MultiSelectDropdown.css";
 // A dropdown where you can pick one or more items.
 // - Click the button (or press Enter/Space) to open the list of checkboxes.
 // - Escape, clicking outside, or tabbing away closes it.
-// - Chosen items appear as chips under the button; × removes one.
+// - The button shows the chosen item, or "N selected" for several.
 //
 // items:    [{ id, label, group? }]  (items with a `group` are shown under a heading)
 // selected: array of ids
@@ -109,19 +109,6 @@ function MultiSelectDropdown({ items, selected, onToggle, labelId, placeholder =
             </div>
           ))}
         </div>
-      )}
-
-      {selectedItems.length > 0 && (
-        <ul className="multiselect-chips" aria-label="Selected">
-          {selectedItems.map((item) => (
-            <li key={item.id} className="multiselect-chip">
-              {item.label}
-              <button type="button" onClick={() => onToggle(item.id)} aria-label={`Remove ${item.label}`}>
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

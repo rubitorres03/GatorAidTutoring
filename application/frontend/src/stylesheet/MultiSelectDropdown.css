@@ -90,40 +90,6 @@
   margin: 0;
 }
 
-.multiselect-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-}
-
-.multiselect-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background-color: var(--purple);
-  color: white;
-  border-radius: 999px;
-  padding: 4px 6px 4px 12px;
-  font-size: 14px;
-}
-
-.multiselect-chip button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 16px;
-  line-height: 1;
-  padding: 2px 6px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.multiselect-chip button:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-}
 
 .multiselect :is(button, input):focus-visible {
   outline: 3px solid var(--gold);

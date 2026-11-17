@@ -85,6 +85,7 @@ function CreateListingPage() {
 
   const errorSummaryRef = useRef(null);
   const stepHeadingRef = useRef(null);
+  const formRef = useRef(null);
   const slotListRef = useRef(null);
   const focusHeadingNext = useRef(false);
   const scrollSlotsToEnd = useRef(false);
@@ -95,12 +96,23 @@ function CreateListingPage() {
     getListingFormOptions().then(setOptions);
   }, []);
 
-  // After moving to another step, put focus on its heading so keyboard and
-  // screen reader users start at the top of the new section
+  // After moving to another step: center the form in the window (so the user
+  // doesn't have to scroll down again), then focus its heading so keyboard and
+  // screen reader users start at the top of the new section.
   useEffect(() => {
     if (focusHeadingNext.current) {
       focusHeadingNext.current = false;
-      stepHeadingRef.current?.focus();
+
+      const formEl = formRef.current;
+      if (formEl) {
+        // A form taller than the window is lined up by its top instead,
+        // otherwise centering would hide the heading
+        const fits = formEl.offsetHeight <= window.innerHeight;
+        formEl.scrollIntoView({ behavior: "smooth", block: fits ? "center" : "start" });
+      }
+
+      // preventScroll: the scroll above already positioned the page
+      stepHeadingRef.current?.focus({ preventScroll: true });
     }
   }, [step]);
 
@@ -173,7 +185,6 @@ function CreateListingPage() {
     focusHeadingNext.current = true;
     setStep(nextStep);
     setSubmitError("");
-    window.scrollTo(0, 0);
   }
 
   function showErrorsFor(stepIndex) {
@@ -258,7 +269,7 @@ function CreateListingPage() {
 
         <StepIndicator current={step} />
 
-        <form className="create-listing-form" onSubmit={handleFormSubmit} noValidate>
+        <form className="create-listing-form" onSubmit={handleFormSubmit} noValidate ref={formRef}>
 
           {errorCount > 0 && (
             <div className="error-summary" role="alert" tabIndex={-1} ref={errorSummaryRef}>
