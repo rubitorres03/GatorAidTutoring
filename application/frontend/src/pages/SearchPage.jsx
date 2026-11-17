@@ -119,7 +119,7 @@ function SearchPage() {
         <p>Tutor: {listing.tutorName}</p>
 
         {listing.course && (
-          <p>Course: {listing.course} â€” {listing.courseName}</p>
+          <p>Course: {listing.course} {listing.courseName}</p>
         )}
       </fieldset>
     </Link>
