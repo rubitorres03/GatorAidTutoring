@@ -18,39 +18,41 @@ import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
 import TutorCreateTransition from "./components/TutorCreateTransition";
+import ParticleBackground from "./components/ParticleBackground";
 
 function App() {
-  return (
-    <BrowserRouter>
-      <TopBar />
+    return (
+        <BrowserRouter>
+            <ParticleBackground />
+            <TopBar />
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/team" element={<TeamPage />} />
-        <Route path="/about/:name" element={<AboutPage />} />
-        <Route path="/backend" element={<BackendTest />} />
-        <Route path="/listings" element={<SearchPage />} />
-        <Route path="/dashboard" element={<StudentDashboard />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit" element={<EditProfilePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/listings/:id" element={<TutorListingPage />} />
-        <Route path="/listings/new" element={<CreateListingPage />} />
-        <Route path="/messages/new/:recipientId" element={<MessagePage />} />
-        <Route path="/listings/:id/rate" element={<RateTutorPage />} />
+            <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/team" element={<TeamPage />} />
+                <Route path="/about/:name" element={<AboutPage />} />
+                <Route path="/backend" element={<BackendTest />} />
+                <Route path="/listings" element={<SearchPage />} />
+                <Route path="/dashboard" element={<StudentDashboard />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/profile/edit" element={<EditProfilePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/listings/:id" element={<TutorListingPage />} />
+                <Route path="/listings/new" element={<CreateListingPage />} />
+                <Route path="/messages/new/:recipientId" element={<MessagePage />} />
+                <Route path="/listings/:id/rate" element={<RateTutorPage />} />
 
-        <Route
-            path="/profile/tutor/create"
-            element={
-              <TutorCreateTransition>
-                <CreateTutorProfilePage />
-              </TutorCreateTransition>
-            }
-        />
-      </Routes>
-    </BrowserRouter>
-  );
+                <Route
+                    path="/profile/tutor/create"
+                    element={
+                        <TutorCreateTransition>
+                            <CreateTutorProfilePage />
+                        </TutorCreateTransition>
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;

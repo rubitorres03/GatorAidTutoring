@@ -1,20 +1,24 @@
 import { Link } from "react-router-dom";
+import "../stylesheet/AuthPages.css";
 
 function LoginPage() {
-  return (
-    <main>
-      <h1>Log In</h1>
-      <p>scaffolding, not finished</p>
+    return (
+        <main className="auth-page">
+            <section className="auth-panel">
+                <h1>Log In</h1>
+                <p>scaffolding, not finished</p>
 
-      <Link to="/dashboard">
-        <button>Log In</button>
-      </Link>
-
-      <Link to="/register">
-        <button>Register</button>
-      </Link>
-    </main>
-  );
+                <div className="auth-actions">
+                    <Link className="auth-action auth-action-primary" to="/dashboard">
+                        Log In
+                    </Link>
+                    <Link className="auth-action auth-action-secondary" to="/register">
+                        Register
+                    </Link>
+                </div>
+            </section>
+        </main>
+    );
 }
 
 export default LoginPage;

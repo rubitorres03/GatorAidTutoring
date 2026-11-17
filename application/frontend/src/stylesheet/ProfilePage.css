@@ -229,3 +229,66 @@
     outline: 3px solid var(--gold);
     outline-offset: 3px;
 }
+
+/* Profile layout refinements for narrow screens and lengthy user content. */
+.profile-container > div:first-child,
+.profile-name-row,
+.profile-name-row h1 {
+    min-width: 0;
+}
+
+.profile-name-row h1,
+.profile-container p,
+.profile-page section > p {
+    overflow-wrap: anywhere;
+}
+
+.edit-profile-icon {
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .profile-page header {
+        padding: 28px 16px;
+    }
+
+    .profile-container {
+        gap: 12px;
+        align-items: center;
+    }
+
+    .profile-container h1 {
+        font-size: clamp(20px, 6vw, 26px);
+    }
+
+    .profile-picture {
+        width: clamp(64px, 23vw, 90px);
+        height: clamp(64px, 23vw, 90px);
+    }
+
+    .profile-picture span {
+        font-size: clamp(26px, 9vw, 36px);
+    }
+
+    .profile-page section {
+        padding: 26px 16px;
+    }
+
+    .profile-view-toggle {
+        padding: 20px 16px;
+        gap: 10px;
+    }
+
+    .profile-view-toggle button {
+        min-width: 0;
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+
+    .create-tutor-profile-link {
+        max-width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}

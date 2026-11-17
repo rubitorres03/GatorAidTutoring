@@ -20,7 +20,7 @@ function WaveLegend({ text }) {
     );
 }
 
-// The actual outline path begins to the right of the legend and travels clockwise.
+// actual outline path begins to the right of the legend and goes clockwise... testing without speeds
 function TracedFieldset({ title, className, children }) {
     const ref = useRef(null);
     const [outline, setOutline] = useState(null);
@@ -141,7 +141,7 @@ function CreateTutorProfilePage() {
                                         }
                                         required
                                     />
-                                    {option}
+                                    <span className="create-tutor-option-text">{option}</span>
                                 </label>
                             ))}
                         </div>

@@ -1,30 +1,33 @@
 import { Link, useParams } from "react-router-dom";
+import "../stylesheet/MessagePage.css";
 
 function MessagePage() {
-  const { recipientId } = useParams();
+    const { recipientId } = useParams();
 
-  return (
-    <main>
-      <h1>Send a Message</h1>
-      <p>scaffolding, not finished</p>
-      <p>Sending message to... ID: {recipientId}</p>
+    return (
+        <main className="message-page">
+            <section className="message-panel" aria-labelledby="message-page-title">
+                <h1 id="message-page-title">Send a Message</h1>
+                <p className="message-page-note">scaffolding, not finished</p>
+                <p className="message-recipient">Sending message to... ID: {recipientId}</p>
 
-      <form>
-        <textarea
-          placeholder="Hmm..what to say..."
-          rows="6"
-        />
+                <form className="message-form" onSubmit={(event) => event.preventDefault()}>
+                    <label className="message-label" htmlFor="message-body">Message</label>
+                    <textarea
+                        id="message-body"
+                        name="message"
+                        placeholder="Hmm..what to say..."
+                        rows={6}
+                    />
 
-        <br />
-
-        <button type="submit">Send</button>
-      </form>
-
-      <Link to="/dashboard">
-        <button>Cancel</button>
-      </Link>
-    </main>
-  );
+                    <div className="message-actions">
+                        <button className="message-action message-action-primary" type="submit">Send</button>
+                        <Link className="message-action message-action-secondary" to="/dashboard">Cancel</Link>
+                    </div>
+                </form>
+            </section>
+        </main>
+    );
 }
 
 export default MessagePage;

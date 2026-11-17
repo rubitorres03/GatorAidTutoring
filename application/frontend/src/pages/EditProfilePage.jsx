@@ -1,34 +1,28 @@
 import { Link } from "react-router-dom";
+import "../stylesheet/ProfileActions.css";
 
 function EditProfilePage() {
-  return (
-    <main>
-      <h1>Edit Profile</h1>
-      <p>scaffolding, not finished</p>
+    return (
+        <main className="profile-action-page">
+            <section className="profile-action-panel">
+                <h1>Edit Profile</h1>
+                <p>scaffolding, not finished</p>
 
-      <form>
-        <label>
-          Name:
-          <input placeholder="John Smith" />
-        </label>
+                <form className="profile-action-form" onSubmit={(event) => event.preventDefault()}>
+                    <label htmlFor="edit-profile-name">Name:</label>
+                    <input id="edit-profile-name" type="text" placeholder="John Smith" />
 
-        <br />
+                    <label htmlFor="edit-profile-bio">Bio:</label>
+                    <textarea id="edit-profile-bio" placeholder="Say something about yourself!" rows={5} />
 
-        <label>
-          Bio:
-          <textarea placeholder="Say something about yourself!" />
-        </label>
-
-        <br />
-
-        <button type="submit">Save Changes</button>
-      </form>
-
-      <Link to="/profile">
-        <button>Cancel</button>
-      </Link>
-    </main>
-  );
+                    <div className="profile-action-buttons">
+                        <button type="submit" className="profile-action-primary">Save Changes</button>
+                        <Link className="profile-action-secondary" to="/profile">Cancel</Link>
+                    </div>
+                </form>
+            </section>
+        </main>
+    );
 }
 
 export default EditProfilePage;
