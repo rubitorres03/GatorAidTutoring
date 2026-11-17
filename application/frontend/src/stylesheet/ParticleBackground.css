@@ -1,26 +1,41 @@
-/* transparent animated accent. also site bg colors remain unchanged */
+/* particles are drawn... canvases transparent bg */
 .gator-particles {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    filter: blur(0);
-    opacity: 1;
-    transition: filter 180ms ease, opacity 180ms ease;
-}
-
-.gator-particles-blurred {
-    filter: blur(16px);
-    opacity: .24;
 }
 
 .gator-particles-canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     background: transparent;
+    opacity: 1;
+    filter: none;
+    transition: opacity 280ms ease, filter 280ms ease;
+    will-change: opacity, filter;
 }
 
-/* foreground pages remain sharp/clickable ;p */
+/* 1/2 dots stay present but become soft and other 1/2 fade out */
+.gator-particles-focused .gator-particles-steady {
+    filter: blur(7px);
+    opacity: 0.95;
+}
+
+.gator-particles-focused .gator-particles-fade {
+    opacity: 0;
+}
+
+.home-background,
+.course-grid > a,
+.listing-details-card {
+    position: relative;
+    z-index: 1;
+}
+
+/* keep existing site content above layer. */
 .gator-site-content {
     position: relative;
     z-index: 1;
@@ -28,5 +43,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .gator-particles { transition: none; }
+    .gator-particles-canvas { transition: none; }
 }
