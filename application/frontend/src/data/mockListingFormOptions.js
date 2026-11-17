@@ -9,6 +9,13 @@ export const mockTutor = {
     account_id: 2,
     session_modality: "Both",           // TUTOR_PROFILE.session_modality
     course_ids: [1, 2, 3, 4, 5],        // TUTOR_PROFILE_COURSE rows
+    // The tutor's general AVAILABILITY rows (tutor_listing_id = NULL),
+    // same as availability_id 1 and 2 in mockdata.sql. Each row has
+    // exactly one of available_day (recurring) or available_date.
+    general_availability: [
+        { available_day: "Monday", available_date: null, start_time: "14:00", end_time: "17:00" },
+        { available_day: "Wednesday", available_date: null, start_time: "14:00", end_time: "17:00" },
+    ],
 };
 
 // COURSE joined with DEPARTMENT

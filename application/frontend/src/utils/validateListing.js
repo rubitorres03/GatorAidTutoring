@@ -4,7 +4,7 @@
 //
 // Rules from the M2 document (Sections 2.2.3, 2.2.4, 5.1.7, 5.1.8):
 //   - title and description are nonempty
-//   - the listing covers a Course OR a Subject topic
+//   - the listing covers Courses (one listing per course) OR Subject topics
 //   - the Course is one on the tutor's profile; modality fits the profile's
 //   - session length is a positive number of minutes
 //   - at least one dated time range; end is after start; no overlaps on a date
@@ -12,6 +12,21 @@
 
 export const TITLE_MAX = 100;
 export const DESCRIPTION_MAX = 600;
+
+// Which error keys belong to which step of the Create Listing wizard
+// (0 = Listing Details, 1 = Services, 2 = Session Format, 3 = Availability)
+export const STEP_FIELDS = [
+    ["title", "description"],
+    ["course", "topic"],
+    ["sessionLength", "modality"],
+    ["times", "timeSlots"],
+];
+
+// Keeps only the errors for one step
+export function errorsForStep(errors, step) {
+    const fields = STEP_FIELDS[step] || [];
+    return Object.fromEntries(Object.entries(errors).filter(([key]) => fields.includes(key)));
+}
 
 // "14:30" -> 870 minutes after midnight
 function toMinutes(time) {
@@ -38,17 +53,18 @@ export function validateListing(form, tutor, today) {
         errors.description = `Keep the description to ${DESCRIPTION_MAX} characters or fewer.`;
     }
 
-    // Course or topic, depending on which one the tutor chose
+    // Courses or topics, depending on which one the tutor chose.
+    // Each selected course becomes its own listing when submitted.
     if (form.coverType === "course") {
-        if (!form.courseId) {
-            errors.course = "Choose the course this listing covers.";
-        } else if (!tutor.course_ids.includes(Number(form.courseId))) {
-            errors.course = "Choose a course from your tutor profile.";
+        if (form.courseIds.length === 0) {
+            errors.course = "Choose at least one course.";
+        } else if (form.courseIds.some((id) => !tutor.course_ids.includes(id))) {
+            errors.course = "Choose courses from your tutor profile.";
         }
     }
 
-    if (form.coverType === "topic" && !form.topicId) {
-        errors.topic = "Choose the topic this listing covers.";
+    if (form.coverType === "topic" && form.topicIds.length === 0) {
+        errors.topic = "Choose at least one topic.";
     }
 
     // Session details

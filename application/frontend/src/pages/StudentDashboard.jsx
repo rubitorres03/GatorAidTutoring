@@ -1,4 +1,3 @@
-import {useState} from "react";
 import "../stylesheet/StudentDashboard.css";
 import { Link } from "react-router-dom";
 
@@ -47,10 +46,6 @@ function StudentDashboard() {
                         
                     </div>
 
-                </div>
-
-                <div className="dashboard-bottom-grid">
-
                     <div className="dashboard-card find-tutor-card">
                         <h3>Looking for tutoring help?</h3>
                         <p>Find a tutor who can help you succeed 
@@ -63,7 +58,9 @@ function StudentDashboard() {
 
                     <div className="dashboard-card create-listing-card">
                         <h3>Want to become a tutor?</h3>
-                        <p>Create a listing and share your knowledge with other SFSU students.</p>
+                        <p>Share your knowledge and help fellow Gators
+                            in courses you've mastered.
+                        </p>
 
                         <Link to="/listings/new" className="dashboard-button">
                             Create Tutor Listing
