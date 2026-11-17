@@ -8,7 +8,7 @@ import TeamPage from "./pages/TeamPage";
 import AboutPage from "./pages/AboutPage";
 import BackendTest from "./pages/BackendTest";
 import SearchPage from "./pages/SearchPage";
-import StudentDashboard from "./pages/StudentDashboard";
+import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import LoginPage from "./pages/LoginPage";
@@ -34,7 +34,7 @@ function App() {
                 <Route path="/about/:name" element={<AboutPage />} />
                 <Route path="/backend" element={<BackendTest />} />
                 <Route path="/listings" element={<SearchPage />} />
-                <Route path="/dashboard" element={<StudentDashboard />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/edit" element={<EditProfilePage />} />
                 <Route path="/login" element={<LoginPage />} />

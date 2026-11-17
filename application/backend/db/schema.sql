@@ -34,18 +34,25 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 5.1.2 Account
 -- ---------------------------------------------------------------------
 CREATE TABLE ACCOUNT (
-    account_id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-    name                VARCHAR(50)   NOT NULL,
-    sfsu_email          VARCHAR(255)  NOT NULL,
-    password_hash       VARCHAR(255)  NOT NULL,
-    role                ENUM('Student', 'Administrator') NOT NULL DEFAULT 'Student',
-    profile_image_path  VARCHAR(255)  NULL,
-    major               VARCHAR(100)  NULL,
-    account_bio            VARCHAR(500)  NULL,
+    account_id            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    name                  VARCHAR(50)   NOT NULL,
+    sfsu_email            VARCHAR(255)  NOT NULL,
+    password_hash         VARCHAR(255)  NOT NULL,
+    role                  ENUM('Student', 'Administrator') NOT NULL DEFAULT 'Student',
+    account_status        ENUM('Active', 'Removed') NOT NULL DEFAULT 'Active',
+    profile_picture       MEDIUMBLOB    NULL,      -- JPEG or PNG, up to 10 MB
+    profile_picture_type  ENUM('image/jpeg', 'image/png') NULL,
+    major                 VARCHAR(100)  NULL,
+    account_bio           VARCHAR(500)  NULL,
 
     PRIMARY KEY (account_id),
     CONSTRAINT uq_account_email UNIQUE (sfsu_email),
-    CONSTRAINT chk_account_email CHECK (sfsu_email LIKE '%@sfsu.edu')
+    CONSTRAINT chk_account_email CHECK (sfsu_email LIKE '%@sfsu.edu'),
+    -- picture and its format are stored together or not at all
+    CONSTRAINT chk_account_picture_type
+        CHECK ((profile_picture IS NULL) = (profile_picture_type IS NULL)),
+    CONSTRAINT chk_account_picture_size
+        CHECK (profile_picture IS NULL OR OCTET_LENGTH(profile_picture) <= 10485760)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------

@@ -136,10 +136,6 @@
 }
 
 /* Find a Tutor section */
-.find-tutor-card {
-    background-color: #f8f7fc;
-}
-
 .dashboard-card a.dashboard-button {
     display: inline-block;
     background-color: var(--purple);
@@ -159,6 +155,79 @@
     filter: brightness(1.15);
 }
 
+.dashboard-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dashboard-card-title h3 {
+    margin: 0 0 16px;
+}
+
+.add-session-link {
+    position: relative;
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 16px;
+    border: 2px solid var(--purple);
+    border-radius: 50%;
+    background-color: transparent;
+    color: transparent;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.add-session-link::before,
+.add-session-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background-color: var(--purple);
+    border-radius: 2px;
+    transform: translate(-50%, -50%);
+}
+
+.add-session-link::before {
+    width: 12px;
+    height: 2px;
+}
+
+.add-session-link::after {
+    width: 2px;
+    height: 12px;
+}
+
+.add-session-link:hover {
+    background-color: rgba(75, 39, 116, 0.08);
+}
+
+.find-tutor-card,
 .create-listing-card {
-    background-color: #f8f7fc;
+    background-color: var(--purple);
+    border-color: var(--purple);
+}
+
+.dashboard-card.find-tutor-card h3,
+.dashboard-card.create-listing-card h3 {
+    color: white;
+}
+
+.dashboard-card.find-tutor-card p,
+.dashboard-card.create-listing-card p {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dashboard-card.find-tutor-card a.dashboard-button,
+.dashboard-card.create-listing-card a.dashboard-button {
+    background-color: var(--gold-2);
+    color: var(--purple) !important;
+}
+
+.dashboard-card.find-tutor-card a.dashboard-button:hover,
+.dashboard-card.create-listing-card a.dashboard-button:hover {
+    filter: brightness(1.08);
 }

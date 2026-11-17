@@ -1,103 +1,646 @@
+/* Layout follows EditProfilePage.css so the pages feel the same */
+
 .create-listing-page {
-    width: 100%;
-    padding: clamp(20px, 5vw, 56px) 20px;
+  min-height: 80vh;
+  padding: 50px 20px 80px;
+  box-sizing: border-box;
 }
 
-.create-listing-panel {
-    width: min(100%, 720px);
-    margin: 0 auto;
-    padding: clamp(22px, 5vw, 42px);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow-wrap: anywhere;
+.create-listing-container {
+  max-width: 760px;
+  margin: 0 auto;
 }
 
-.create-listing-panel h1 {
-    margin: 0 0 10px;
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
+.create-listing-page h1 {
+  color: var(--purple);
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 0 0 12px;
 }
 
-.create-listing-note {
-    margin: 0 0 28px;
-    color: var(--rock);
+.create-listing-intro {
+  color: var(--rock);
+  line-height: 1.6;
+  margin-bottom: 28px;
 }
 
 .create-listing-form {
-    display: grid;
-    gap: 22px;
-    min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
 }
 
-.create-listing-form label {
-    display: grid;
-    gap: 8px;
-    min-width: 0;
-    font-weight: 600;
+.create-listing-fieldset {
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+  padding: 25px;
+  margin: 0;
+  background-color: white;
+  min-width: 0; /* lets the fieldset shrink on narrow screens */
 }
 
-.create-listing-form input,
+.create-listing-fieldset legend {
+  color: var(--purple);
+  font-size: 20px;
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+/*====== Fields ======*/
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.field-row .field {
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}
+
+.field > label,
+.field .label {
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--rock);
+}
+
+.create-listing-form input[type="text"],
+.create-listing-form input[type="date"],
+.create-listing-form input[type="time"],
+.create-listing-form select,
 .create-listing-form textarea {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--purple-3);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--text);
-    font: inherit;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: var(--text);
+  font: inherit;
+  box-sizing: border-box;
 }
 
 .create-listing-form textarea {
-    min-height: 130px;
-    resize: vertical;
+  resize: vertical;
 }
 
-.create-listing-form input:focus-visible,
-.create-listing-form textarea:focus-visible,
-.create-listing-actions :focus-visible {
-    outline: 3px solid var(--gold);
-    outline-offset: 2px;
+.create-listing-form [aria-invalid="true"] {
+  border-color: var(--bridge);
 }
 
-.create-listing-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+.create-listing-page :is(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
-.create-listing-actions button,
-.create-listing-actions a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font: inherit;
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
+.hint {
+  color: var(--rock);
+  font-size: 14px;
+  margin: 0 0 8px;
 }
 
-.create-listing-primary {
-    border: 1px solid var(--purple);
-    background: var(--purple);
-    color: white;
+/*====== Radio buttons and tags ======*/
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 16px;
 }
 
-.create-listing-cancel {
-    border: 1px solid var(--purple-3);
-    background: white;
-    color: var(--purple);
+.field .choice-row {
+  margin-bottom: 0;
 }
 
-@media (max-width: 480px) {
-    .create-listing-page { padding: 18px 12px; }
-    .create-listing-panel { padding: 22px 16px; }
-    .create-listing-actions { flex-direction: column; }
-    .create-listing-actions button,
-    .create-listing-actions a { width: 100%; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--purple);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid var(--purple-3);
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The checkbox stays in the page for keyboards and screen readers, just hidden */
+.tag input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.tag.selected {
+  background-color: var(--purple);
+  border-color: var(--purple);
+  color: white;
+}
+
+.tag:has(input:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/*====== Wizard: step indicator, heading, navigation ======*/
+
+/* Hidden on screen but still read by screen readers */
+.create-listing-page .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.step-indicator {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 25px;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rock);
+  position: relative;
+}
+
+/* Line connecting each step to the one before it */
+.step-item + .step-item::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  /* from the previous dot's right edge to this dot's left edge (dots are 32px, gap 8px) */
+  right: calc(50% + 18px);
+  width: calc(100% - 28px);
+  height: 2px;
+  background-color: var(--purple-3);
+}
+
+.step-item.done + .step-item::before {
+  background-color: var(--purple-2);
+}
+
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--purple-3);
+  background-color: white;
+  color: var(--purple-3);
+  font-weight: 700;
+}
+
+.step-item.done .step-dot {
+  background-color: var(--purple-2);
+  border-color: var(--purple-2);
+  color: white;
+}
+
+.step-item.current .step-dot {
+  background-color: var(--purple);
+  border-color: var(--purple);
+  color: white;
+}
+
+.step-item.current {
+  color: var(--purple);
+}
+
+.step-heading {
+  color: var(--purple);
+  font-size: 22px;
+  margin: 0 0 18px;
+  outline: none;
+}
+
+.step-count {
+  display: block;
+  color: var(--rock);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-nav-back {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cancel-link {
+  color: var(--rock);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/*====== Review ======*/
+
+.review-note {
+  background-color: var(--gold-3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+}
+
+.review-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.review-section {
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+  background-color: white;
+  padding: 16px 20px;
+}
+
+.review-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.review-section-header h3 {
+  color: var(--purple);
+  font-size: 17px;
+  margin: 0;
+}
+
+.edit-link {
+  background: none;
+  border: none;
+  color: var(--purple-2);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Inside a review card the card already has the border */
+.review-section .summary {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Lets each dt/dd pair sit directly in the summary grid */
+.summary-row {
+  display: contents;
+}
+
+/*====== Availability ======*/
+
+.slot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.slot-count {
+  font-weight: 600;
+  color: var(--purple);
+}
+
+.import-slots {
+  background-color: var(--gold-2);
+  color: var(--purple);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.import-slots:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.import-slots:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.import-message {
+  color: var(--purple-2);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.import-message:empty {
+  display: none;
+}
+
+/* Long lists scroll inside this box so the page doesn't keep growing */
+.time-slot-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 12px;
+}
+
+.from-profile-badge {
+  background-color: var(--gold-3);
+  color: var(--purple);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  align-self: center;
+}
+
+/*====== Dates and times ======*/
+
+.time-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.time-slot.has-error {
+  border-color: var(--bridge);
+}
+
+.time-slot label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.slot-number {
+  color: var(--purple-2);
+  font-weight: 700;
+  align-self: center;
+}
+
+.slot-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.remove-slot,
+.add-slot {
+  background: none;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--purple);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-slot:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.add-slot {
+  width: 100%;
+  border-style: dashed;
+}
+
+.add-slot:hover,
+.remove-slot:not(:disabled):hover {
+  background-color: var(--page-bg);
+}
+
+/*====== Errors ======*/
+
+.field-error {
+  color: var(--bridge);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.error-summary {
+  background-color: #FDEDEA;
+  border: 1px solid var(--bridge);
+  border-radius: 12px;
+  color: var(--bridge);
+  font-weight: 600;
+  padding: 14px 18px;
+}
+
+/*====== Buttons ======*/
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 14px 26px;
+  border-radius: 8px;
+  border: 2px solid var(--purple);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.primary-button {
+  background-color: var(--purple);
+  color: white;
+}
+
+.secondary-button {
+  background: transparent;
+  color: var(--purple);
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+  opacity: 0.85;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/*====== Confirmation ======*/
+
+.pending-notice {
+  background-color: var(--fog);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+
+.pending-notice p {
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+
+.status-badge {
+  display: inline-block;
+  background-color: var(--gold-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 20px;
+  background-color: white;
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+  padding: 22px 25px;
+  margin: 0 0 24px;
+}
+
+.summary dt {
+  font-weight: 600;
+  color: var(--purple);
+}
+
+.summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.summary-description {
+  white-space: pre-wrap;
+}
+
+/*====== Phones ======*/
+
+@media (max-width: 600px) {
+  .create-listing-page {
+    padding: 32px 16px 60px;
+  }
+
+  .create-listing-fieldset {
+    padding: 18px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .summary dd {
+    margin-bottom: 10px;
+  }
+
+  .form-actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Only the numbers fit on small screens; the heading names the step */
+  .step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .step-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .step-nav-back {
+    justify-content: space-between;
+  }
 }

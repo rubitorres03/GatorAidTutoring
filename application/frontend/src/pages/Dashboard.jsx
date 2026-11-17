@@ -1,16 +1,36 @@
 import {useState} from "react";
-import "../stylesheet/StudentDashboard.css";
+import "../stylesheet/Dashboard.css";
 import { Link } from "react-router-dom";
 
-function StudentDashboard() {
+function Dashboard() {
+    const [activeView, setActiveView] = useState("student");
+
     return (
         <main className="student-dashboard">
 
             <section className="dashboard-header">
-            <h1>Student Dashboard</h1>
-            <p>Welcome to your GatorAid dashboard!
-                </p>
+            <h1>{activeView === "student" ? "Student Dashboard" : "Tutor Dashboard"}</h1>
+            
+            <p>Welcome to your GatorAid dashboard!</p>
             </section>
+
+            <div className="profile-view-toggle">
+                <button
+                    type="button"
+                    className={activeView === "student" ? "active" : ""}
+                    onClick={() => setActiveView("student")}
+                    aria-pressed={activeView === "student"}>
+                    Student Dashboard
+                </button>
+
+                <button
+                    type="button"
+                    className={activeView === "tutor" ? "active" : ""}
+                    onClick={() => setActiveView("tutor")}
+                    aria-pressed={activeView === "tutor"}>
+                    Tutor Dashboard
+                </button>
+            </div>
 
             <section className="dashboard-section">
                 <h2>My Dashboard</h2>
@@ -18,11 +38,23 @@ function StudentDashboard() {
                 <div className="dashboard-grid">
 
                     <div className="dashboard-card">
-                        <h3>My Sessions</h3>
+                        <div className="dashboard-card-title">
+                            <h3>My Sessions</h3>
+                            {activeView === "tutor" && (
+                                <Link
+                                    to="/listings/new"
+                                    className="add-session-link"
+                                    aria-label="Create tutor listing"
+                                    title="Create tutor listing">
+                                </Link>
+                            )}
+                        </div>
                     
                     <div className="session-info">
                         <p>Upcoming Sessions: 0</p>
-                        <p>Pending Requests: 0</p>
+                        <p>{activeView === "student" ? 
+                        "Pending requests: 0" : 
+                        "Pending student requests: 0"}</p>
                     </div>
 
                     <p>Your tutoring sessions will appear here.</p>
@@ -49,7 +81,7 @@ function StudentDashboard() {
 
                 </div>
 
-                <div className="dashboard-bottom-grid">
+                {activeView === "student" && (<div className="dashboard-bottom-grid">
 
                     <div className="dashboard-card find-tutor-card">
                         <h3>Looking for tutoring help?</h3>
@@ -71,8 +103,9 @@ function StudentDashboard() {
                     </div>
                     
                 </div>
+                )}
             </section>
         </main>
     );
 }
-export default StudentDashboard;
+export default Dashboard;
