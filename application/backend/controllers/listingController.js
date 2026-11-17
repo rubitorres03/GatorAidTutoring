@@ -1,13 +1,16 @@
 const { searchListings, getListingById } = require("../services/listingService");
 
 async function getListings(req, res) {
-    const { search = "", course = "" } = req.query; // extract data from query + set defaults
+    const { search = "", course = "", department = "", modality = "", availability = "" } = req.query; // extract data from query + set defaults
 
-    const results = await searchListings(search, course);
+    const results = await searchListings(search, course, { department, modality, availability });
 
     res.status(200).json({
         search,
         course,
+        department,
+        modality,
+        availability,
         count: results.length,
         results
     });

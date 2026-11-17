@@ -54,6 +54,9 @@ function SearchPage() {
         // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
           search: currentSearch.trim(),
+          department,
+          modality,
+          availability,
         });
 
         //It'll request the /api/listing based off parameters from
@@ -77,7 +80,7 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [currentSearch]);
+  }, [currentSearch, department, modality, availability]);
 
   const normalizedSearch = currentSearch.trim().toLowerCase();
 
@@ -90,10 +93,13 @@ function SearchPage() {
       ${tutor.department}
     `.toLowerCase();
 
-    return (
-      !normalizedSearch ||
-      tutorText.includes(normalizedSearch)
-    );
+    const matchesText = !normalizedSearch || tutorText.includes(normalizedSearch);
+    const matchesDepartment = !department || tutor.major === department;
+    const matchesModality = !modality || tutor.modality === modality ||
+      (modality !== "Both" && tutor.modality === "Both");
+    const matchesAvailability = !availability || tutor.availability?.includes(availability);
+
+    return matchesText && matchesDepartment && matchesModality && matchesAvailability;
   });
 
   let tutorList;
@@ -113,7 +119,7 @@ function SearchPage() {
         <p>Tutor: {listing.tutorName}</p>
 
         {listing.course && (
-          <p>Course: {listing.course} — {listing.courseName}</p>
+          <p>Course: {listing.course} â€” {listing.courseName}</p>
         )}
       </fieldset>
     </Link>
