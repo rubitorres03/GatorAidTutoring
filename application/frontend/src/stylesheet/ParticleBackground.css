@@ -60,6 +60,13 @@
   z-index: 10000;
   font-family: Helvetica, Arial, sans-serif;
   pointer-events: auto;
+  opacity: 15%;
+  transition: opacity 0.3s ease;
+}
+
+.rfc-wrapper:hover {
+  opacity: 100%;
+  transition: opacity 0.3s ease;
 }
 
 .rfc-flood-case {
