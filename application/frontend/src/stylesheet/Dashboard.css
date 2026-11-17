@@ -34,11 +34,9 @@
     margin: 0 0 30px;
 }
 
-/* One grid for every card: equal-width columns and equal-height rows */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
     gap: 24px;
 }
 
@@ -50,8 +48,6 @@
 }
 
 .dashboard-card {
-    display: flex;
-    flex-direction: column;
     background-color: white;
     border: 1px solid var(--purple-3);
     border-radius: 16px;
@@ -77,10 +73,8 @@
     text-decoration: none;
 }
 
-/* Push each card's link/button to the bottom so they line up across cards */
-.dashboard-card > a:last-child {
-    margin-top: auto;
-    align-self: flex-start;
+.dashboard-card a:hover {
+    text-decoration: none;
 }
 
 @media (max-width: 850px) {
@@ -121,6 +115,7 @@
     }
 }
 
+
 /* My Sessions information */
 .session-info {
     margin-bottom: 20px;
@@ -140,7 +135,7 @@
     font-weight: 700;
 }
 
-/* Call-to-action cards: Find a Tutor / Become a Tutor */
+/* Find a Tutor section */
 .find-tutor-card {
     background-color: #f8f7fc;
 }
@@ -148,22 +143,7 @@
 .dashboard-card a.dashboard-button {
     display: inline-block;
     background-color: var(--purple);
-    border-color: var(--purple);
-}
-
-.find-tutor-card h3,
-.create-listing-card h3 {
-    color: white;
-}
-
-.find-tutor-card p,
-.create-listing-card p {
-    color: rgba(255, 255, 255, 0.85);
-}
-
-.dashboard-card a.dashboard-button {
-    background-color: var(--gold-2);
-    color: var(--purple);
+    color: white !important;
     padding: 12px 20px;
     border-radius: 12px;
     text-decoration: none;
@@ -171,24 +151,64 @@
 }
 
 .dashboard-card a.dashboard-button:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.15);
+    text-decoration: none;
 }
 
-@media (max-width: 700px) {
-    .dashboard-header {
-        padding: 60px 20px;
-    }
+.dashboard-button:hover {
+    filter: brightness(1.15);
+}
 
-    .dashboard-section {
-        padding: 50px 20px;
-    }
+.create-listing-card {
+    background-color: #f8f7fc;
+}
 
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-        grid-auto-rows: auto;
-    }
+.dashboard-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
 
-    .find-tutor-card {
-        grid-column: auto;
-    }
+.dashboard-card-title h3 {
+    margin: 0 0 16px;
+}
+
+.add-session-link {
+    position: relative;
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 16px;
+    border: 2px solid var(--purple);
+    border-radius: 50%;
+    background-color: transparent;
+    color: transparent;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.add-session-link::before,
+.add-session-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background-color: var(--purple);
+    border-radius: 2px;
+    transform: translate(-50%, -50%);
+}
+
+.add-session-link::before {
+    width: 12px;
+    height: 2px;
+}
+
+.add-session-link::after {
+    width: 2px;
+    height: 12px;
+}
+
+.add-session-link:hover {
+    background-color: rgba(75, 39, 116, 0.08);
 }
