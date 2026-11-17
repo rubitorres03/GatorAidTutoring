@@ -359,3 +359,86 @@
         font-size: 13px;
     }
 }
+
+/* ===== Courses & Tags section, validation, and status screens ===== */
+
+.create-tutor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.create-tutor-field + .create-tutor-field {
+    margin-top: 20px;
+}
+
+.create-tutor-field .create-tutor-label {
+    margin-bottom: 0;
+}
+
+.create-tutor-hint {
+    display: block;
+    color: var(--rock);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+.create-tutor-error {
+    color: var(--bridge);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 8px 0 0;
+}
+
+.create-tutor-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    background: white;
+}
+
+.create-tutor-status p {
+    margin: 0;
+    color: var(--rock);
+    line-height: 1.6;
+}
+
+.create-tutor-status-badge {
+    flex-shrink: 0;
+    background-color: var(--gold-2);
+    color: var(--purple);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Link styled as the submit button on the status screens */
+a.create-tutor-submit {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+.create-tutor-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Reveal the new section after the modality section, then the buttons */
+.tutor-page-revealing .tutor-subjects-section .create-tutor-wave-title > span { animation-delay: 3.4s; animation-timing-function: steps(14,end); }
+.tutor-page-revealing .tutor-subjects-section .create-tutor-border-trace path { animation-delay: 3.6s; }
+.tutor-page-revealing .tutor-subjects-section .create-tutor-field { animation: tutor-stage-enter .3s 3.9s ease-out both; }
+.tutor-page-revealing .create-tutor-actions { animation-delay: 4.3s; }
+
+@media (max-width: 480px) {
+    .create-tutor-status {
+        flex-direction: column;
+    }
+}

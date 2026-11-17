@@ -2,13 +2,18 @@
 // Returns an object of error messages keyed by field name;
 // an empty object means the listing is valid.
 //
-// Rules from the M2 document (Sections 2.2.3, 2.2.4, 5.1.7, 5.1.8):
+// Rules from the M2 document (Sections 2.2.3, 2.2.4, 2.2.11, 5.1.7, 5.1.8):
 //   - title and description are nonempty
 //   - the listing covers Courses (one listing per course) OR Subject topics
 //   - the Course is one on the tutor's profile; modality fits the profile's
 //   - session length is a positive number of minutes
-//   - at least one dated time range; end is after start; no overlaps on a date
+//   - at least one time range, offered once or repeating daily, weekly, or
+//     every two weeks until an optional end date; end time after start time;
+//     ranges must not overlap on any date they share; blocked dates offer nothing
 // Max lengths match the TUTOR_LISTING columns in backend/db/schema.sql.
+
+import { formatDate, toMinutes } from "./formatDateTime";
+import { expandOccurrences, lastCheckedDate } from "./listingAvailability";
 
 export const TITLE_MAX = 100;
 export const DESCRIPTION_MAX = 600;
@@ -28,13 +33,8 @@ export function errorsForStep(errors, step) {
     return Object.fromEntries(Object.entries(errors).filter(([key]) => fields.includes(key)));
 }
 
-// "14:30" -> 870 minutes after midnight
-function toMinutes(time) {
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + minutes;
-}
-
-export function validateListing(form, tutor, today) {
+// blockedDates: [{ blocked_date, reason }] from BLOCKED_DATE
+export function validateListing(form, tutor, today, blockedDates = []) {
     const errors = {};
 
     // Title and description
@@ -80,17 +80,26 @@ export function validateListing(form, tutor, today) {
         errors.modality = `Your tutor profile is ${tutor.session_modality} only.`;
     }
 
-    // Availability: dated time ranges
+    // Availability: one-time or repeating time ranges
     if (form.times.length === 0) {
         errors.times = "Add at least one date and time.";
     }
 
+    const blockedReasons = new Map(blockedDates.map((row) => [row.blocked_date, row.reason]));
+    const blocked = new Set(blockedReasons.keys());
+
     const timeErrors = form.times.map((slot) => {
-        if (!slot.date || !slot.start || !slot.end) {
-            return "Fill in the date, start time, and end time.";
+        if (!slot.startDate || !slot.start || !slot.end) {
+            return "Fill in the start date, start time, and end time.";
         }
-        if (slot.date < today) {
-            return "Pick a date that hasn't passed.";
+        if (slot.startDate < today) {
+            return "Pick a start date that hasn't passed.";
+        }
+        if (slot.recurrence === "Once" && slot.endDate) {
+            return "A one-time date can't have an end date.";
+        }
+        if (slot.endDate && slot.endDate < slot.startDate) {
+            return "The end date can't be before the start date.";
         }
         if (toMinutes(slot.end) <= toMinutes(slot.start)) {
             return "End time must be after the start time.";
@@ -98,18 +107,39 @@ export function validateListing(form, tutor, today) {
         if (sessionLength > 0 && toMinutes(slot.end) - toMinutes(slot.start) < sessionLength) {
             return `This range is shorter than one ${sessionLength}-minute session.`;
         }
+        if (slot.recurrence === "Once" && blocked.has(slot.startDate)) {
+            return `${formatDate(slot.startDate)} is blocked (${blockedReasons.get(slot.startDate)}). Pick another date.`;
+        }
+        if (expandOccurrences(slot, slot.startDate, lastCheckedDate(slot, today), blocked).length === 0) {
+            return "Every date in this range is blocked. Pick other dates.";
+        }
         return "";
     });
 
-    // Two ranges on the same date overlap when each starts before the other ends
+    // Two ranges overlap when they share a date and, on that date, each starts
+    // before the other ends. Repeating ranges are expanded into their dates
+    // (open-ended ones about a semester ahead) to find a shared date.
     form.times.forEach((a, i) => {
         form.times.forEach((b, j) => {
-            if (j <= i || timeErrors[i] || timeErrors[j] || a.date !== b.date) {
+            if (j <= i || timeErrors[i] || timeErrors[j]) {
                 return;
             }
 
-            if (toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)) {
-                timeErrors[j] = `Overlaps with time #${i + 1} on the same date.`;
+            const timesOverlap = toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end);
+            if (!timesOverlap) {
+                return;
+            }
+
+            const from = a.startDate > b.startDate ? a.startDate : b.startDate;
+            const lastA = lastCheckedDate(a, today);
+            const lastB = lastCheckedDate(b, today);
+            const to = lastA < lastB ? lastA : lastB;
+
+            const datesA = new Set(expandOccurrences(a, from, to, blocked));
+            const shared = expandOccurrences(b, from, to, blocked).find((date) => datesA.has(date));
+
+            if (shared) {
+                timeErrors[j] = `Overlaps with time #${i + 1} on ${formatDate(shared)}.`;
             }
         });
     });
