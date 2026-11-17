@@ -37,6 +37,28 @@ export async function getMyTutorProfile() {
     };
 }
 
+// The logged-in account's basic profile (name, email, role, major, bio), or null.
+// Later: GET /api/me
+export async function getMyAccountProfile() {
+    await fakeNetworkDelay(200);
+
+    const account = findAccount(getCurrentAccountId());
+
+    if (!account) {
+        return null;
+    }
+
+    return {
+        account_id: account.account_id,
+        name: account.name,
+        sfsu_email: account.sfsu_email,
+        role: account.role,
+        major: account.major,
+        account_bio: account.account_bio,
+        profile_picture: account.profile_picture || null,
+    };
+}
+
 // Courses, tags, and modalities for the Create Tutor Profile form.
 export async function getTutorProfileFormOptions() {
     return {

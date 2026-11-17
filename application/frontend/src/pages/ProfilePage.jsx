@@ -1,30 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getMyAccountProfile, getMyTutorProfile } from "../services/profileService";
 import "../stylesheet/ProfilePage.css";
 
+// The logged-in user's own profile. Reads the same mock data as the
+// Create Tutor Profile page, so both agree on whether a tutor profile exists.
 function ProfilePage() {
-    const profile = {
-        account_id: 7,
-        name: "Stuart Dent",
-        sfsu_email: "student@sfsu.edu",
-        role: "Student",
-        profile_picture: null,
-        profile_picture_type: null,
-        major: "Economics",
-        account_bio: "I'm a Freshmen Economics Major student, I am seeking a tutor we can help me further my knowledge."
-    };
-
     const [activeView, setActiveView] = useState("student");
+    const [data, setData] = useState(null);
 
-    // mock tutor profile which i set to null to simulate a student w/o one
-    const tutorProfile = null;
+    useEffect(() => {
+        let active = true;
 
-    // ex. tutor profile for testing:
-    // const tutorProfile = {
-    //     tutor_profile_bio: "I tutor introductory economics and statistics courses.",
-    //     session_modality: "Both",
-    //     approval_status: "Pending"
-    // };
+        Promise.all([getMyAccountProfile(), getMyTutorProfile()]).then(([profile, tutorProfile]) => {
+            if (active) {
+                setData({ profile, tutorProfile });
+            }
+        });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    if (!data) {
+        return (
+            <main className="profile-page">
+                <p className="profile-loading" role="status">Loading your profile...</p>
+            </main>
+        );
+    }
+
+    const { profile, tutorProfile } = data;
+
+    if (!profile) {
+        return (
+            <main className="profile-page">
+                <p className="profile-loading">Your account could not be found.</p>
+            </main>
+        );
+    }
 
     let profileContent;
 

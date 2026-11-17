@@ -319,3 +319,10 @@
         overflow-wrap: anywhere;
     }
 }
+
+.profile-loading {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 25px;
+    color: var(--rock);
+}
