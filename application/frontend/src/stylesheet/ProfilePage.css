@@ -210,19 +210,40 @@
     }
 }
 
+/* "Become a Tutor" call to action: matches the purple dashboard cards.
+   "section.no-tutor-profile" is needed to beat ".profile-page section" rules. */
+.profile-page section.no-tutor-profile {
+    width: calc(100% - 50px);
+    margin: 10px auto 40px;
+    padding: 28px;
+    background-color: var(--purple);
+    border: 1px solid var(--purple);
+    border-radius: 16px;
+}
+
+.profile-page section.no-tutor-profile h2 {
+    color: white;
+    font-size: 1.17em;
+    margin: 0 0 16px;
+}
+
+.profile-page section.no-tutor-profile > p {
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0 0 16px;
+}
+
 .create-tutor-profile-link {
     display: inline-block;
-    margin-top: 20px;
-    padding: 12px 24px;
-    background-color: var(--purple);
-    color: white;
-    border-radius: 8px;
+    padding: 12px 20px;
+    background-color: var(--gold-2);
+    color: var(--purple);
+    border-radius: 12px;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .create-tutor-profile-link:hover {
-    opacity: 0.85;
+    filter: brightness(1.08);
 }
 
 .create-tutor-profile-link:focus-visible {
@@ -285,7 +306,13 @@
         font-size: 14px;
     }
 
+    .profile-page section.no-tutor-profile {
+        width: calc(100% - 32px);
+        padding: 20px;
+    }
+
     .create-tutor-profile-link {
+        display: block;
         max-width: 100%;
         box-sizing: border-box;
         text-align: center;
