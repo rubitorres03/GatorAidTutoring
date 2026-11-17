@@ -28,20 +28,23 @@ SET FOREIGN_KEY_CHECKS = 1;
 SET @pw = '$2b$10$K.ZyTtSSfcRqktGcZe/qReEzxY6sDYVxP7tDFJ500IcdNnS1N1tcW';
 
 -- ---------------------------------------------------------------------
--- ACCOUNT  (1 = administrator; 2–6 = tutors; 7–11 = students only)
+-- ACCOUNT  (1 = administrator; 2–6 = tutors; 7–11 = students only;
+--           12 = Removed account, cannot log in and is hidden)
+-- Profile pictures are left empty: they are uploaded through the app.
 -- ---------------------------------------------------------------------
-INSERT INTO ACCOUNT (account_id, name, sfsu_email, password_hash, role, profile_image_path, major, account_bio) VALUES
-(1,  'Admin Team',      'admin@sfsu.edu',     @pw, 'Administrator', NULL, NULL, NULL),
-(2,  'Maya Chen',       'mchen@sfsu.edu',     @pw, 'Student', 'uploads/profiles/2.jpg', 'Computer Science', 'Senior CS student who loves debugging and team projects.'),
-(3,  'Daniel Ortiz',    'dortiz@sfsu.edu',    @pw, 'Student', NULL, 'Mathematics', 'Math major focused on calculus and statistics.'),
-(4,  'Priya Patel',     'ppatel@sfsu.edu',    @pw, 'Student', 'uploads/profiles/4.jpg', 'Economics', 'Economics junior; happy to explain supply and demand with real examples.'),
-(5,  'Jordan Kim',      'jkim@sfsu.edu',      @pw, 'Student', NULL, 'English', 'Writing center volunteer who enjoys helping with essays.'),
-(6,  'Alex Rivera',     'arivera@sfsu.edu',   @pw, 'Student', NULL, 'Physics', 'Physics major; new to tutoring.'),
-(7,  'Sam Nguyen',      'snguyen@sfsu.edu',   @pw, 'Student', NULL, 'Computer Science', 'Sophomore looking for help with data structures.'),
-(8,  'Taylor Brooks',   'tbrooks@sfsu.edu',   @pw, 'Student', NULL, 'Business', NULL),
-(9,  'Chris Delgado',   'cdelgado@sfsu.edu',  @pw, 'Student', NULL, 'Biology', 'Pre-med student working through calculus.'),
-(10, 'Morgan Lee',      'mlee@sfsu.edu',      @pw, 'Student', NULL, 'Computer Science', NULL),
-(11, 'Riley Johnson',   'rjohnson@sfsu.edu',  @pw, 'Student', NULL, NULL, NULL);
+INSERT INTO ACCOUNT (account_id, name, sfsu_email, password_hash, role, account_status, profile_picture, profile_picture_type, major, account_bio) VALUES
+(1,  'Admin Team',      'admin@sfsu.edu',     @pw, 'Administrator', 'Active', NULL, NULL, NULL, NULL),
+(2,  'Maya Chen',       'mchen@sfsu.edu',     @pw, 'Student', 'Active', NULL, NULL, 'Computer Science', 'Senior CS student who loves debugging and team projects.'),
+(3,  'Daniel Ortiz',    'dortiz@sfsu.edu',    @pw, 'Student', 'Active', NULL, NULL, 'Mathematics', 'Math major focused on calculus and statistics.'),
+(4,  'Priya Patel',     'ppatel@sfsu.edu',    @pw, 'Student', 'Active', NULL, NULL, 'Economics', 'Economics junior; happy to explain supply and demand with real examples.'),
+(5,  'Jordan Kim',      'jkim@sfsu.edu',      @pw, 'Student', 'Active', NULL, NULL, 'English', 'Writing center volunteer who enjoys helping with essays.'),
+(6,  'Alex Rivera',     'arivera@sfsu.edu',   @pw, 'Student', 'Active', NULL, NULL, 'Physics', 'Physics major; new to tutoring.'),
+(7,  'Sam Nguyen',      'snguyen@sfsu.edu',   @pw, 'Student', 'Active', NULL, NULL, 'Computer Science', 'Sophomore looking for help with data structures.'),
+(8,  'Taylor Brooks',   'tbrooks@sfsu.edu',   @pw, 'Student', 'Active', NULL, NULL, 'Business', NULL),
+(9,  'Chris Delgado',   'cdelgado@sfsu.edu',  @pw, 'Student', 'Active', NULL, NULL, 'Biology', 'Pre-med student working through calculus.'),
+(10, 'Morgan Lee',      'mlee@sfsu.edu',      @pw, 'Student', 'Active', NULL, NULL, 'Computer Science', NULL),
+(11, 'Riley Johnson',   'rjohnson@sfsu.edu',  @pw, 'Student', 'Active', NULL, NULL, NULL, NULL),
+(12, 'Spam Account',    'spam@sfsu.edu',      @pw, 'Student', 'Removed', NULL, NULL, NULL, NULL);
 
 -- ---------------------------------------------------------------------
 -- TUTOR_PROFILE  (6 is Pending, so not public)
