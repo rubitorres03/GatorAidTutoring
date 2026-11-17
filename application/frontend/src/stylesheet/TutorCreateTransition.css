@@ -1,0 +1,110 @@
+/* The overlay covers the page only; the navbar stays in front. */
+.tutor-portal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    background: var(--purple);
+    pointer-events: auto;
+}
+
+.tutor-portal-ready {
+    background: transparent;
+    animation: tutor-portal-finish 3.2s linear both;
+}
+
+.tutor-portal-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Both the real text and its true glyph cutout use the exact same scale curve. */
+.tutor-portal-ready .tutor-portal-counter {
+    transform-box: view-box;
+    opacity: 0;
+    animation: tutor-portal-counter-zoom 3.2s cubic-bezier(.2, .7, .25, 1) both;
+}
+
+.tutor-portal-brand {
+    position: absolute;
+    z-index: 1;
+    left: calc(50% - var(--o-center-x, 100px));
+    top: calc(50% - var(--o-center-y, 50px));
+    display: flex;
+    white-space: nowrap;
+    color: white;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: clamp(54px, 9vw, 104px);
+    font-weight: 700;
+    line-height: 1.2;
+    transform-origin: var(--o-center-x, 100px) var(--o-center-y, 50px);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.tutor-portal-gold { color: var(--gold-2); }
+
+.tutor-portal-ready .tutor-portal-brand {
+    animation: tutor-portal-logo 3.2s cubic-bezier(.2, .7, .25, 1) both,
+    tutor-logo-ink 3.2s linear both;
+}
+
+.tutor-portal-ready .tutor-portal-gold {
+    animation: tutor-gold-ink 3.2s linear both;
+}
+
+.tutor-portal-ready .tutor-portal-white-wave {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: tutor-color-drain 3.2s ease-in-out both;
+}
+
+@keyframes tutor-portal-logo {
+    0% { opacity: 0; transform: scale(.78); }
+    14% { opacity: 1; transform: scale(1); }
+    25% { opacity: 1; transform: scale(.88); }
+    34% { opacity: 1; transform: scale(1.08); }
+    41%, 70% { opacity: 1; transform: scale(1); }
+    87% { opacity: 1; transform: scale(52); }
+    94%, 100% { opacity: 0; transform: scale(55); }
+}
+
+@keyframes tutor-portal-counter-zoom {
+    0%, 69.99% { opacity: 0; transform: scale(1); }
+    70% { opacity: 1; transform: scale(1); }
+    87%, 100% { opacity: 1; transform: scale(55); }
+}
+
+@keyframes tutor-color-drain {
+    0%, 40% { transform: scale(0); }
+    70%, 100% { transform: scale(5000); }
+}
+
+@keyframes tutor-logo-ink {
+    0%, 52% { color: white; }
+    66%, 100% { color: var(--purple); }
+}
+
+@keyframes tutor-gold-ink {
+    0%, 52% { color: var(--gold-2); }
+    66%, 100% { color: var(--purple); }
+}
+
+/* This is the only overlay animation completion we listen for in React. */
+@keyframes tutor-portal-finish {
+    0%, 99.99% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tutor-portal-overlay { display: none; }
+}
+
+/* The form is mounted from the beginning, but is invisible until the portal
+   unmounts. This prevents a one-frame flash of the completed form. */
+.tutor-page-pending .create-tutor-container {
+    visibility: hidden;
+}

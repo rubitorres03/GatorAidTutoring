@@ -49,3 +49,12 @@ GET /api/listings?search=CSC&category=Computer%20Science
 Unsupported query parameters return HTTP 400 with an
 `invalidParams` array.
 
+
+## GET /api/listings/:id
+
+Returns one tutoring listing by its numeric `TUTOR_LISTING_ID`.
+
+- **200**: Listing object containing `id`, `title`, `description`, `category`, `price`, and `imageUrl`.
+- **400**: `{ "error": "Invalid listing ID." }` for a non-positive or non-integer ID.
+- **404**: `{ "error": "Listing not found." }` if no matching record exists.
+- **500**: Standard generic error handler response when the database fails.

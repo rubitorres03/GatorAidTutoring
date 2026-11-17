@@ -44,6 +44,7 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 14px;
+    margin-top: 24px;
 }
 
 .dashboard-card {
@@ -51,6 +52,8 @@
     border: 1px solid var(--purple-3);
     border-radius: 16px;
     padding: 28px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .dashboard-card h3 {
@@ -74,7 +77,7 @@
     text-decoration: none;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 850px) {
     .dashboard-header {
         padding: 60px 20px;
     }
@@ -85,7 +88,31 @@
 
     .dashboard-grid {
         grid-template-columns: 1fr;
-    } 
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-header {
+        padding: 42px 16px;
+    }
+
+    .dashboard-header p {
+        font-size: 16px;
+    }
+
+    .dashboard-section {
+        padding: 36px 16px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .dashboard-card a.dashboard-button {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
 }
 
 
@@ -100,7 +127,7 @@
 
 /* My Profile section */
 .profile-card {
-    margin-top: 24px;
+    margin-top: 0;
 }
 
 .dashboard-link {
@@ -110,11 +137,10 @@
 
 /* Find a Tutor section */
 .find-tutor-card {
-    margin-top: 24px;
     background-color: #f8f7fc;
 }
 
-.dashboard-button a.dashboard-button {
+.dashboard-card a.dashboard-button {
     display: inline-block;
     background-color: var(--purple);
     color: white !important;

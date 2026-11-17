@@ -63,6 +63,39 @@ async function findAllListings(search = "", course = "") {
     return rows;
 }
 
+async function findListingById(id) {
+    const [rows] = await db.execute(`
+        SELECT
+            tl.tutor_listing_id AS id,
+            tl.title AS title,
+            tl.description AS description,
+            CONCAT(
+                d.department_abbreviation,
+                ' ',
+                c.course_number
+            ) AS course,
+            c.course_name AS courseName,
+            a.name AS tutorName,
+            tl.session_length AS sessionLength,
+            tl.session_modality AS sessionModality,
+            tl.approval_status AS approvalStatus
+        FROM TUTOR_LISTING tl
+        JOIN ACCOUNT a
+            ON a.account_id = tl.tutor_account_id
+        LEFT JOIN COURSE c
+            ON c.course_id = tl.course_id
+        LEFT JOIN DEPARTMENT d
+            ON d.department_id = c.department_id
+        WHERE
+            tl.tutor_listing_id = ?
+            AND tl.approval_status = 'Approved'
+        LIMIT 1;
+    `, [id]);
+
+    return rows[0] || null;
+}
+
 module.exports = {
-    findAllListings
+    findAllListings,
+    findListingById
 };
