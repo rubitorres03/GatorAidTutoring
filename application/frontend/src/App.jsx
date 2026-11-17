@@ -12,7 +12,6 @@ import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
 
 import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
@@ -38,7 +37,6 @@ function App() {
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/edit" element={<EditProfilePage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
                 <Route path="/listings/:id" element={<ListingDetailsPage />} />
                 <Route path="/listings/new" element={<CreateListingPage />} />
                 <Route path="/messages/new/:recipientId" element={<MessagePage />} />

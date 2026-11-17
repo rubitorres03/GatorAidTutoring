@@ -1,45 +1,97 @@
 import { Link } from "react-router-dom";
+import "../stylesheet/LoginPage.css";
 
 function LoginPage() {
   return (
-    <main>
-      <h1 style = {{textAlign: "center", color: "darkslateblue"}}>Login/Register</h1>
-      <p style = {{textAlign: "center" }}>Please enter your info to log into existing account, or register account</p>
-      
-      
-      {/*Login Block*/}
-      <form action="" style = {{textAlign: "center"}} > 
-        <label for="login" style= {{fontSize: 20, color: "darkslateblue"}}>LOGIN<br></br></label>
-        <label for="first">Username:</label>
-          <input type="text" id="first" name="first" 
-          placeholder="Enter your Username" required></input>
+    <main className="login-page">
+      <div className="login-container">
+        <h1>Welcome!</h1>
 
-        <p style = {{marginBottom: 16}}></p>
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" 
-        placeholder="Enter your Password" required></input>
-        <p style = {{marginBottom: 16}}></p>
-        <Link to="/dashboard"><button for="login button">Login</button></Link>
-        <p style = {{marginBottom: 16}}></p>
-      </form>
+        <p className="login-intro">
+          Enter your information to log into an existing account
+          or register a new account.
+        </p>
 
-      {/*Register Block*/}
-      <form action="" style = {{textAlign: "center"}}> 
-        <label for="register" style= {{fontSize: 20, color: "darkslateblue"}}>REGISTER<br></br></label>
-        <label for="first">Username:</label>
-          <input type="text" id="first" name="first" 
-          placeholder="Enter your Username" required></input>
-          <p style = {{marginBottom: 16}}></p>
+        <div className="auth-forms">
+          {/* Login Block */}
+          <form className="auth-form">
+            <h2>Login</h2>
 
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" 
-        placeholder="Enter your Password" required></input>
-        <p style = {{marginBottom: 16}}></p>
-        <Link to="/dashboard"><button for="register button">Register my account</button></Link>
-        <p style = {{marginBottom: 16}}></p>
+            <label htmlFor="login-email">Email</label>
 
-      </form>
-   
+            <input
+              type="text"
+              id="login-email"
+              name="login-email"
+              placeholder="Enter your SFSU email"
+              required
+            />
+
+            <label htmlFor="login-password">Password</label>
+
+            <input
+              type="password"
+              id="login-password"
+              name="login-password"
+              placeholder="Enter your password"
+              required
+            />
+
+            <Link to="/dashboard" className="auth-button">
+              Login
+            </Link>
+          </form>
+
+          {/* Register Block */}
+          <form className="auth-form">
+            <h2>Register</h2>
+
+            <label htmlFor="register-name">Name</label>
+
+            <input
+              type="text"
+              id="register-name"
+              name="register-name"
+              placeholder="Enter your full name"
+              required
+            />
+
+            <label htmlFor="register-major">Major</label>
+
+            <input
+              type="text"
+              id="register-major"
+              name="register-major"
+              placeholder="Enter your major"
+              required
+            />
+
+            <label htmlFor="register-email">Email</label>
+
+            <input
+              type="text"
+              id="register-email"
+              name="register-email"
+              placeholder="Enter your SFSU email"
+              required
+            />
+
+            <label htmlFor="register-password">Password</label>
+
+            <input
+              type="password"
+              id="register-password"
+              name="register-password"
+              placeholder="Enter your password"
+              required
+            />
+
+            <Link to="/dashboard" className="auth-button">
+              Create Account
+            </Link>
+          </form>
+        </div>
+      </div>
     </main>
   );
 }
