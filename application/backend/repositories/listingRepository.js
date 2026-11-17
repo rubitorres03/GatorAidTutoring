@@ -1,9 +1,12 @@
 const db = require("../db");
 
-async function findAllListings(search = "", course = "") {
+async function findAllListings(search = "", course = "", filters = {}) {
     // remove extra spaces from user input
     const cleanSearch = search.trim();
     const cleanCourse = course.trim();
+    const cleanDepartment = (filters.department || "").trim();
+    const cleanModality = (filters.modality || "").trim();
+    const cleanAvailability = (filters.availability || "").trim();
 
     // make it so search text can be found anywhere inside the searched fields
     const searchPattern = `%${cleanSearch}%`;
@@ -41,6 +44,22 @@ async function findAllListings(search = "", course = "") {
                 ? = ''
                 OR CONCAT(d.department_abbreviation, ' ', c.course_number) = ?
             )
+            AND (? = '' OR d.department_name = ?)
+            AND (
+                ? = ''
+                OR tl.session_modality = ?
+                OR (? <> 'Both' AND tl.session_modality = 'Both')
+            )
+            AND (
+                ? = ''
+                OR EXISTS (
+                    SELECT 1
+                    FROM AVAILABILITY av
+                    WHERE av.tutor_listing_id = tl.tutor_listing_id
+                      AND av.available_date >= CURDATE()
+                      AND DAYNAME(av.available_date) = ?
+                )
+            )
 
         ORDER BY tl.tutor_listing_id;
     `;
@@ -54,7 +73,14 @@ async function findAllListings(search = "", course = "") {
         searchPattern, // "CSC 648"
         searchPattern, // "648"
         cleanCourse,
-        cleanCourse
+        cleanCourse,
+        cleanDepartment,
+        cleanDepartment,
+        cleanModality,
+        cleanModality,
+        cleanModality,
+        cleanAvailability,
+        cleanAvailability
     ];
 
     // execute sql query
