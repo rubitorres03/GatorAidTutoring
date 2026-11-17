@@ -1,28 +1,149 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import "../stylesheet/ProfileActions.css";
+import "../stylesheet/EditProfilePage.css";
 
 function EditProfilePage() {
-    return (
-        <main className="profile-action-page">
-            <section className="profile-action-panel">
-                <h1>Edit Profile</h1>
-                <p>scaffolding, not finished</p>
+  const [activeView, setActiveView] = useState("student");
 
-                <form className="profile-action-form" onSubmit={(event) => event.preventDefault()}>
-                    <label htmlFor="edit-profile-name">Name:</label>
-                    <input id="edit-profile-name" type="text" placeholder="John Smith" />
+  const [name, setName] = useState("");
+  const [major, setMajor] = useState("");
+  const [bio, setBio] = useState("");
+  const [tutorBio, setTutorBio] = useState("");
+  const [modality, setModality] = useState("");
 
-                    <label htmlFor="edit-profile-bio">Bio:</label>
-                    <textarea id="edit-profile-bio" placeholder="Say something about yourself!" rows={5} />
+  // just previews the data in browser console for now
+  function handleSubmit(event) {
+    event.preventDefault();
+    if(activeView === "student") {
+      console.log({name, major, account_bio: bio});
+    } else {
+      console.log({name, tutor_profile_bio: tutorBio, session_modality: modality});
+    }
+  }
 
-                    <div className="profile-action-buttons">
-                        <button type="submit" className="profile-action-primary">Save Changes</button>
-                        <Link className="profile-action-secondary" to="/profile">Cancel</Link>
-                    </div>
-                </form>
-            </section>
-        </main>
-    );
+  return (
+    <main className="edit-profile-page">
+      <div className="edit-profile-container">
+        <h1>Edit Profile</h1>
+
+        <p className="edit-profile-intro">
+            Update your GatorAid profile information.
+        </p>
+
+        <div className="edit-profile-toggle">
+          <button
+            type="button"
+            className={activeView === "student" ? "active" : ""}
+            onClick={() => setActiveView("student")}
+            aria-pressed={activeView === "student"}>
+            Student Profile
+          </button>
+
+          <button
+            type="button"
+            className={activeView === "tutor" ? "active" : ""}
+            onClick={() => setActiveView("tutor")}
+            aria-pressed={activeView === "tutor"}>
+            Tutor Profile
+          </button>
+        </div>
+
+        <form className="edit-profile-form" onSubmit={handleSubmit}>
+          <fieldset className="edit-profile-fieldset">
+            <legend>Account Information</legend>
+
+            <label htmlFor="name">Full Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="John Smith"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+
+            <label htmlFor="email">SFSU Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="student@sfsu.edu"
+              disabled
+            />
+          </fieldset>
+
+          {activeView === "student" && (
+            <fieldset className="edit-profile-fieldset">
+              <legend>Student Information</legend>
+
+              <label htmlFor="major">Major</label>
+              <input
+                id="major"
+                name="major"
+                type="text"
+                placeholder="Computer Science"
+                value={major}
+                onChange={(event) => setMajor(event.target.value)}
+              />
+
+              <label htmlFor="student-bio">About Me</label>
+              <textarea
+                id="student-bio"
+                name="student-bio"
+                rows="6"
+                placeholder="Say something about yourself!"
+                value={bio}
+                onChange={(event) => setBio(event.target.value)}
+              />
+            </fieldset>
+          )}
+
+          {activeView === "tutor" && (
+            <fieldset className="edit-profile-fieldset">
+              <legend>Tutor Information</legend>
+
+              <label htmlFor="tutor-bio">Tutor Biography</label>
+              <textarea
+                id="tutor-bio"
+                name="tutor-bio"
+                rows="6"
+                placeholder="Describe your tutoring experience and subjects. How can you help?"
+                value={tutorBio}
+                onChange={(event) => setTutorBio(event.target.value)}
+              />
+
+              <label>Preferred Session Modality</label>
+                <div className="edit-profile-options">
+                  {["Online", "In Person", "Both"].map((option) => (
+                    <label key={option} className="edit-profile-option">
+                      <input
+                        type="radio"
+                        name="modality"
+                        value={option}
+                        checked={modality === option}
+                        onChange={(event) => setModality(event.target.value)}
+                        required
+                      />
+                      {option}
+                    </label>
+                  ))}
+                </div>
+            </fieldset>
+          )}
+
+          <div className="edit-profile-actions">
+            <button type="submit" className="edit-profile-submit">
+              Save Changes
+            </button>
+
+            <Link to="/profile" className="edit-profile-cancel">
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </div>
+    </main>
+  );
 }
 
 export default EditProfilePage;

@@ -184,3 +184,14 @@
         transform: none;
     }
 }
+
+.search-items input,
+.search-items select,
+.search-items button {
+    box-sizing: border-box;
+}
+
+.tutor-container h2,
+.tutor-container p {
+    overflow-wrap: anywhere;
+}

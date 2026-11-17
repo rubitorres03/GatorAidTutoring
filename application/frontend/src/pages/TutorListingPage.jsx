@@ -13,7 +13,7 @@ function TutorListingPage() {
                 <p>Tutor listing details will go here.</p>
 
                 <div className="tutor-listing-actions">
-                    <Link className="tutor-listing-action" to="/messages/new/1">
+                    <Link className="tutor-listing-action" to={`/messages/new/${id}`}>
                         Message Tutor
                     </Link>
 
