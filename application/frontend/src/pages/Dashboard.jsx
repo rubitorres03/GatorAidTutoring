@@ -64,8 +64,17 @@ function Dashboard() {
                         <h3>Recent Messages</h3>
 
                         <p>No new messages.</p>
-                        <Link to="/messages/new/1" className="dashboard-link">
-                            Send a Message
+                        <Link
+                            to={
+                                activeView === "student"
+                                    ? "/messages/new/1"
+                                    : "/messages/reply/1"
+                            }
+                            className="dashboard-link"
+                        >
+                            {activeView === "student"
+                                ? "Send a Message"
+                                : "View Message Inbox"}
                         </Link>
                     </div>
 
