@@ -1,24 +1,47 @@
 import { Link } from "react-router-dom";
-import "../stylesheet/AuthPages.css";
 
 function LoginPage() {
-    return (
-        <main className="auth-page">
-            <section className="auth-panel">
-                <h1>Log In</h1>
-                <p>scaffolding, not finished</p>
+  return (
+    <main>
+      <h1 style = {{textAlign: "center", color: "darkslateblue"}}>Login/Register</h1>
+      <p style = {{textAlign: "center" }}>Please enter your info to log into existing account, or register account</p>
+      
+      
+      {/*Login Block*/}
+      <form action="" style = {{textAlign: "center"}} > 
+        <label for="login" style= {{fontSize: 20, color: "darkslateblue"}}>LOGIN<br></br></label>
+        <label for="first">Username:</label>
+          <input type="text" id="first" name="first" 
+          placeholder="Enter your Username" required></input>
 
-                <div className="auth-actions">
-                    <Link className="auth-action auth-action-primary" to="/dashboard">
-                        Log In
-                    </Link>
-                    <Link className="auth-action auth-action-secondary" to="/register">
-                        Register
-                    </Link>
-                </div>
-            </section>
-        </main>
-    );
+        <p style = {{marginBottom: 16}}></p>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" 
+        placeholder="Enter your Password" required></input>
+        <p style = {{marginBottom: 16}}></p>
+        <Link to="/dashboard"><button for="login button">Login</button></Link>
+        <p style = {{marginBottom: 16}}></p>
+      </form>
+
+      {/*Register Block*/}
+      <form action="" style = {{textAlign: "center"}}> 
+        <label for="register" style= {{fontSize: 20, color: "darkslateblue"}}>REGISTER<br></br></label>
+        <label for="first">Username:</label>
+          <input type="text" id="first" name="first" 
+          placeholder="Enter your Username" required></input>
+          <p style = {{marginBottom: 16}}></p>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" 
+        placeholder="Enter your Password" required></input>
+        <p style = {{marginBottom: 16}}></p>
+        <Link to="/dashboard"><button for="register button">Register my account</button></Link>
+        <p style = {{marginBottom: 16}}></p>
+
+      </form>
+   
+    </main>
+  );
 }
 
 export default LoginPage;
