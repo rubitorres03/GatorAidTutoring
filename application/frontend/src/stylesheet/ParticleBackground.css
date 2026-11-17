@@ -1,0 +1,32 @@
+/* transparent animated accent. also site bg colors remain unchanged */
+.gator-particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    filter: blur(0);
+    opacity: 1;
+    transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.gator-particles-blurred {
+    filter: blur(16px);
+    opacity: .24;
+}
+
+.gator-particles-canvas {
+    display: block;
+    background: transparent;
+}
+
+/* foreground pages remain sharp/clickable ;p */
+.gator-site-content {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gator-particles { transition: none; }
+}

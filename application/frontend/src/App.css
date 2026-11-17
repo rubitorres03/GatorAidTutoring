@@ -126,3 +126,82 @@
         grid-template-columns: 1fr;
     }
 }
+/* responsive refinements/additions for team grid and member bios ;p */
+.team-background,
+.team-container,
+.about-page {
+    min-width: 0;
+}
+
+.team-background h1,
+.team-background p,
+.team-container h2,
+.team-members > a,
+.about-page h1,
+.about-page h2,
+.about-page p {
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+    .team-members {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .team-container {
+        padding-block: 48px;
+    }
+}
+
+@media (max-width: 700px) {
+    .team-background {
+        padding: 36px 18px;
+    }
+
+    .team-background h1 {
+        font-size: clamp(26px, 7vw, 36px);
+    }
+
+    .team-background p {
+        font-size: 15px;
+    }
+
+    .team-container {
+        padding: 40px 16px;
+    }
+
+    .team-members > a {
+        min-height: 76px;
+        padding: 16px;
+    }
+
+    .about-page {
+        margin: 24px 16px;
+        padding: 24px 18px;
+    }
+}
+
+@media (max-width: 380px) {
+    .team-background {
+        padding-inline: 14px;
+    }
+
+    .team-container {
+        padding-inline: 12px;
+    }
+
+    .team-members {
+        gap: 12px;
+    }
+
+    .about-page {
+        margin-inline: 12px;
+        padding-inline: 14px;
+    }
+
+    .about-page button {
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+    }
+}

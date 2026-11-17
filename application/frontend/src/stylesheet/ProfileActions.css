@@ -1,0 +1,118 @@
+.profile-action-page {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(20px, 5vw, 56px) 16px;
+}
+
+.profile-action-panel {
+    box-sizing: border-box;
+    width: min(100%, 680px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 40px);
+    border: 1px solid var(--purple-3);
+    border-radius: 16px;
+    background: white;
+}
+
+.profile-action-panel h1 {
+    margin: 0 0 16px;
+    color: var(--purple);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    overflow-wrap: anywhere;
+}
+
+.profile-action-panel p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.profile-action-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.profile-action-form label {
+    font-weight: 600;
+    color: var(--purple);
+}
+
+.profile-action-form input,
+.profile-action-form textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+
+.profile-action-form textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.profile-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.profile-action-primary,
+.profile-action-secondary {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 12px 20px;
+    border: 1px solid var(--purple);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.profile-action-primary {
+    background: var(--purple);
+    color: white;
+}
+
+.profile-action-secondary {
+    background: white;
+    color: var(--purple);
+}
+
+.profile-action-primary:hover,
+.profile-action-secondary:hover {
+    filter: brightness(0.93);
+}
+
+.profile-action-primary:focus-visible,
+.profile-action-secondary:focus-visible,
+.profile-action-form input:focus-visible,
+.profile-action-form textarea:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .profile-action-buttons {
+        flex-direction: column;
+    }
+
+    .profile-action-primary,
+    .profile-action-secondary {
+        width: 100%;
+    }
+}

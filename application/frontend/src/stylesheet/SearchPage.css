@@ -1,3 +1,7 @@
+@import url('https://googleapis.com');
+
+/*======================*/
+
 .search-container {
     background-color: var(--purple-2);
     padding: 50px 25px;
@@ -25,6 +29,7 @@
     align-items: center;
     gap: 12px;
     max-width: 900px;
+    width: 100%;
     margin: 0 auto;
 }
 
@@ -36,7 +41,6 @@
     border-radius: 12px;
     background-color: white;
     color: var(--text);
-    box-sizing: border-box;
 }
 
 .search-items button {
@@ -65,15 +69,13 @@
     background-color: white;
     color: var(--text);
     cursor: pointer;
-    box-sizing: border-box;
 }
 
 /*======================*/
 
 .tutor-card-link {
     display: block;
-    width: calc(100% - 40px);
-    max-width: 650px;
+    width: min(650px, calc(100% - 40px));
     margin: 0 auto;
     color: inherit;
     text-decoration: none;
@@ -97,7 +99,8 @@
     box-sizing: border-box;
 
     width: 100%;
-    margin: 20px 0;
+    margin: 20px auto;
+    overflow-wrap: anywhere;
 
     color: var(--text);
 
@@ -110,7 +113,6 @@
     font-size: 22px;
     font-weight: 600;
     margin: 0 0 12px;
-    overflow-wrap: anywhere;
 }
 
 .tutor-container p {
@@ -118,7 +120,6 @@
     font-size: 15px;
     line-height: 1.6;
     margin: 0 0 12px;
-    overflow-wrap: anywhere;
 }
 
 /*======================*/
@@ -129,11 +130,47 @@
         align-items: stretch;
     }
 
-    .search-items select, 
+    .search-items select,
     .search-items input,
     .search-items button {
         width: 100%;
-        box-sizing: border-box;
+    }
+
+    .search-container {
+        padding: 36px 20px;
+    }
+
+    .search-container p {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .search-container {
+        padding: 30px 16px;
+    }
+
+    .search-items {
+        gap: 10px;
+    }
+
+    .search-items select,
+    .search-items input,
+    .search-items button {
+        padding: 14px 16px;
+    }
+
+    .tutor-card-link {
+        width: calc(100% - 32px);
+    }
+
+    .tutor-container {
+        padding: 18px;
+        margin: 16px auto;
+    }
+
+    .tutor-container h2 {
+        font-size: 20px;
     }
 }
 
@@ -146,4 +183,15 @@
     .tutor-card-link:active .tutor-container {
         transform: none;
     }
+}
+
+.search-items input,
+.search-items select,
+.search-items button {
+    box-sizing: border-box;
+}
+
+.tutor-container h2,
+.tutor-container p {
+    overflow-wrap: anywhere;
 }
