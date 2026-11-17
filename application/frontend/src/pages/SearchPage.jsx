@@ -14,6 +14,14 @@ function SearchPage() {
   const course = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
+  // filters for tutoring preferences
+  const [modality, setModality] = useState("");
+  const [availability, setAvailability] = useState("");
+  const [department, setDepartment] = useState("");
+
+  const departmentOptions = ["", "Computer Science", "Economics", "Mathematics", "Nursing", "Physics", "Psychology"];
+  const modalityOptions = ["", "In Person", "Online", "Both"];
+  const availabilityOptions = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   // Current List
   const [listings, setListings] = useState([]);
@@ -127,12 +135,50 @@ function SearchPage() {
 
           <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
           <button onClick={() => updateSearch(search, course)}>Search</button>
+
         </div>
 
+        <div className="filter-section">
+          <h2>Filter Tutors</h2>
+        
+        <div className ="filter-items">    
+          <div className="filter-group">
+            <label htmlFor="department-filter">Department</label>
+            <select id="department-filter" value={department} onChange={(event) => setDepartment(event.target.value)}>
+              {departmentOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option || "All Departments"}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-group">
+            <label htmlFor="modality-filter">Modality</label>
+            <select id="modality-filter" value={modality} onChange={(event) => setModality(event.target.value)}>
+              {modalityOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option || "Any Modality"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="filter-group">
+            <label htmlFor="availability-filter">Availability</label>
+            <select id="availability-filter" value={availability} onChange={(event) => setAvailability(event.target.value)}>
+              {availabilityOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option || "Any Availability"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          </div>
+        </div>
       </div>
 
       {tutorList}
-            
     </div>
   );
 }
