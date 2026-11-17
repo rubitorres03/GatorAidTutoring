@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { courses } from "../data/courses";
+import { tutors } from "../data/mockTutors";
 import "../stylesheet/SearchPage.css";
 
 // NOTE: For adding Courses check /data/courses.js
@@ -11,9 +11,9 @@ function SearchPage() {
 
   // This is used to connect with 
   const currentSearch = searchParams.get("search") || "";
-  const course = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
+  const [searchType, setSearchType] = useState("all");
   // filters for tutoring preferences
   const [modality, setModality] = useState("");
   const [availability, setAvailability] = useState("");
@@ -28,15 +28,11 @@ function SearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function updateSearch(nextSearch, nextCourse) {
+  function updateSearch(nextSearch) {
     const params = new URLSearchParams();
 
     if (nextSearch.trim()) {
       params.set("search", nextSearch.trim());
-    }
-
-    if (nextCourse) {
-      params.set("course", nextCourse);
     }
 
     setSearchParams(params);
@@ -58,7 +54,6 @@ function SearchPage() {
         // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
           search: currentSearch.trim(),
-          course: course,
         });
 
         //It'll request the /api/listing based off parameters from
@@ -82,37 +77,82 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [currentSearch, course]);
+  }, [currentSearch]);
+
+  const normalizedSearch = currentSearch.trim().toLowerCase();
+
+  // searches anywhere in the tutor's name/major/bio/dept
+  const matchingTutors = tutors.filter((tutor) => {
+    const tutorText = `
+      ${tutor.name}
+      ${tutor.major}
+      ${tutor.bio}
+      ${tutor.department}
+    `.toLowerCase();
+
+    return (
+      !normalizedSearch ||
+      tutorText.includes(normalizedSearch)
+    );
+  });
 
   let tutorList;
 
-  // Messages
-  if (loading) {
-    tutorList = <p>Loading...</p>;
-  } else if (error) {
-    tutorList = <p>{error}</p>;
-  } else if (listings.length === 0) {
-    tutorList = <p>No listings found.</p>;
-  } else {
+  const listingCards = listings.map((listing) => (
+    <Link
+      to={`/listings/${listing.id}`}
+      className="tutor-card-link"
+      key={`listing-${listing.id}`}
+    >
+      <fieldset className="tutor-container">
+        <legend className="result-type">
+          Listing
+        </legend>
+        <h2>{listing.title}</h2>
+        <p>{listing.description}</p>
+        <p>Tutor: {listing.tutorName}</p>
 
-    // listings.map is used to show a list
-    // of the Tutor Listing
-    tutorList = listings.map((listing) => (
+        {listing.course && (
+          <p>Course: {listing.course} — {listing.courseName}</p>
+        )}
+      </fieldset>
+    </Link>
+  ));
+
+  const tutorCards = matchingTutors.map((tutor) => (
       <Link
-        to={`/listings/${listing.id}`}
-        className="tutor-card-link"
-        key={listing.id}
+          to={`/tutors/${tutor.id}`}
+          className="tutor-card-link"
+          key={`tutor-${tutor.id}`}
       >
-        <div className="tutor-container" key={listing.id}>
-          <h2>{listing.title}</h2>
-          <p>{listing.description}</p>
-          <p>Tutor: {listing.tutorName}</p>
-          {listing.course && (
-            <p>Course: {listing.course} – {listing.courseName}</p>
-          )}
-        </div>
+        <fieldset className="tutor-container">
+          <legend className="result-type">
+            Tutor
+          </legend>
+          <h2>{tutor.name} {" "}
+            <span className="tutor-major">
+              [{tutor.major}]
+            </span>
+          </h2>
+          <p>{tutor.bio}</p>
+        </fieldset>
       </Link>
-    ));
+  ));
+
+  const visibleCards = searchType === "tutors"
+    ? tutorCards
+    : searchType === "listings"
+      ? listingCards
+      : [...listingCards, ...tutorCards];
+
+  if(searchType !== "tutors" && loading) {
+    tutorList = <p>Loading...</p>;
+  } else if(searchType !== "tutors" && error) {
+    tutorList = <p>{error}</p>;
+  } else if(visibleCards.length === 0) {
+    tutorList = <p>No results found.</p>;
+  } else {
+    tutorList = visibleCards;
   }
 
   return (
@@ -123,18 +163,17 @@ function SearchPage() {
         <p>Search for SFSU students who can help you succeed.</p>
 
         <div className="search-items">
-          <select value={course} onChange={(event) => updateSearch(search, event.target.value)}>
-            <option value="">All Courses</option>
-
-            {courses.filter((item) => item !== "").map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
+          <select
+            value={searchType}
+            onChange={(event) => setSearchType(event.target.value)}
+          >
+            <option value="all">All</option>
+            <option value="listings">Active Listings</option>
+            <option value="tutors">Tutors</option>
           </select>
 
-          <input type="text" placeholder="Search by course number or Tutor Name" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <button onClick={() => updateSearch(search, course)}>Search</button>
+          <input type="text" placeholder="Search by course number or tutor name" value={search} onChange={(event) => setSearch(event.target.value)}/>
+          <button onClick={() => updateSearch(search)}>Search</button>
 
         </div>
 

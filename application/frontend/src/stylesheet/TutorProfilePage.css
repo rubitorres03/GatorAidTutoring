@@ -1,0 +1,46 @@
+.tutor-profile-page {
+  min-height: 80vh;
+  padding: 50px 20px 80px;
+}
+
+.tutor-profile-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.tutor-profile-container h1,
+.tutor-profile-container h2 {
+  color: var(--purple);
+}
+
+.tutor-profile-container p {
+  color: var(--rock);
+  line-height: 1.6;
+}
+
+.tutor-profile-container section {
+  margin-top: 30px;
+  padding: 25px;
+  border: 1px solid var(--purple-3);
+  border-radius: 12px;
+}
+
+.tutor-profile-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.tutor-profile-actions a {
+  padding: 13px 24px;
+  border-radius: 8px;
+  background-color: var(--purple);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tutor-profile-actions a:hover {
+  opacity: 0.85;
+}
