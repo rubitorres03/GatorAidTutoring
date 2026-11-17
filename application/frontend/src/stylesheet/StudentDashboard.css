@@ -34,9 +34,11 @@
     margin: 0 0 30px;
 }
 
+/* One grid for every card: equal-width columns and equal-height rows */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 24px;
 }
 
@@ -48,6 +50,8 @@
 }
 
 .dashboard-card {
+    display: flex;
+    flex-direction: column;
     background-color: white;
     border: 1px solid var(--purple-3);
     border-radius: 16px;
@@ -73,8 +77,10 @@
     text-decoration: none;
 }
 
-.dashboard-card a:hover {
-    text-decoration: none;
+/* Push each card's link/button to the bottom so they line up across cards */
+.dashboard-card > a:last-child {
+    margin-top: auto;
+    align-self: flex-start;
 }
 
 @media (max-width: 850px) {
@@ -115,7 +121,6 @@
     }
 }
 
-
 /* My Sessions information */
 .session-info {
     margin-bottom: 20px;
@@ -135,7 +140,7 @@
     font-weight: 700;
 }
 
-/* Find a Tutor section */
+/* Call-to-action cards: Find a Tutor / Become a Tutor */
 .find-tutor-card {
     background-color: #f8f7fc;
 }
@@ -143,7 +148,22 @@
 .dashboard-card a.dashboard-button {
     display: inline-block;
     background-color: var(--purple);
-    color: white !important;
+    border-color: var(--purple);
+}
+
+.find-tutor-card h3,
+.create-listing-card h3 {
+    color: white;
+}
+
+.find-tutor-card p,
+.create-listing-card p {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dashboard-card a.dashboard-button {
+    background-color: var(--gold-2);
+    color: var(--purple);
     padding: 12px 20px;
     border-radius: 12px;
     text-decoration: none;
@@ -151,14 +171,24 @@
 }
 
 .dashboard-card a.dashboard-button:hover {
-    filter: brightness(1.15);
-    text-decoration: none;
+    filter: brightness(1.08);
 }
 
-.dashboard-button:hover {
-    filter: brightness(1.15);
-}
+@media (max-width: 700px) {
+    .dashboard-header {
+        padding: 60px 20px;
+    }
 
-.create-listing-card {
-    background-color: #f8f7fc;
+    .dashboard-section {
+        padding: 50px 20px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+    }
+
+    .find-tutor-card {
+        grid-column: auto;
+    }
 }

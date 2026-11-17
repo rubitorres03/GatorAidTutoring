@@ -1,0 +1,97 @@
+/* Pick-one-or-more dropdown (components/MultiSelectDropdown.jsx).
+   Looks like the form's <select> fields so it fits in with them. */
+
+.multiselect {
+  position: relative;
+}
+
+.multiselect-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.multiselect-toggle.placeholder {
+  color: var(--rock);
+}
+
+.multiselect-toggle[aria-invalid="true"] {
+  border-color: var(--bridge);
+}
+
+.multiselect-toggle[aria-expanded="true"] .multiselect-arrow {
+  transform: rotate(180deg);
+}
+
+.multiselect-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multiselect-arrow {
+  color: var(--purple);
+  transition: transform 0.15s;
+}
+
+/* The open list floats over the content below and scrolls if it's long */
+.multiselect-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  background-color: white;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(48, 41, 74, 0.15);
+  padding: 6px 0;
+  outline: none; /* it only takes focus so clicks inside don't close it */
+}
+
+.multiselect-group-name {
+  padding: 8px 14px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rock);
+}
+
+.multiselect-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  user-select: none; /* quick repeated clicks shouldn't highlight the text */
+}
+
+.multiselect-option:hover {
+  background-color: var(--page-bg);
+}
+
+.multiselect-option input {
+  accent-color: var(--purple);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+
+.multiselect :is(button, input):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
