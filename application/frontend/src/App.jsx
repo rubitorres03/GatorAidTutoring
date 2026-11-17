@@ -12,7 +12,6 @@ import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import LoginPage from "./pages/LoginPage";
-
 import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
@@ -20,6 +19,7 @@ import TopBar from "./components/TopBar";
 import TutorCreateTransition from "./components/TutorCreateTransition";
 import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
+import TutorProfilePage from "./pages/TutorProfilePage";
 
 function App() {
     return (
@@ -32,16 +32,17 @@ function App() {
                 <Route path="/team" element={<TeamPage />} />
                 <Route path="/about/:name" element={<AboutPage />} />
                 <Route path="/backend" element={<BackendTest />} />
-                <Route path="/listings" element={<SearchPage />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/edit" element={<EditProfilePage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/listings" element={<SearchPage />} />
                 <Route path="/listings/:id" element={<ListingDetailsPage />} />
+                <Route path="/listings/:id/rate" element={<RateTutorPage />} />
                 <Route path="/listings/new" element={<CreateListingPage />} />
                 <Route path="/messages/new/:id" element={<MessagePage mode="student" />} />
                 <Route path="/messages/reply/:id" element={<MessagePage mode="tutor" />} />
-                <Route path="/listings/:id/rate" element={<RateTutorPage />} />
+                <Route path="/tutors/:id" element={<TutorProfilePage />} />
 
                 <Route
                     path="/profile/tutor/create"

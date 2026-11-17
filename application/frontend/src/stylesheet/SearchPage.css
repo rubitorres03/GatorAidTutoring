@@ -188,6 +188,7 @@
 
     cursor: pointer;
     transition: transform 0.2s ease, filter 0.2s ease;
+    min-width: 0;
 }
 
 .tutor-container h2 {
@@ -302,5 +303,18 @@
 
 .search-items button,
 .filter-group label {
+    font-weight: 600;
+}
+
+.result-type {
+    padding: 0 8px;
+    color: var(--purple-3);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tutor-major {
+    color: var(--purple-2);
+    font-size: 0.75em;
     font-weight: 600;
 }

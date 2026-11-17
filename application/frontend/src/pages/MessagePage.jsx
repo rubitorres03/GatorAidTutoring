@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import { tutors } from "../data/mockTutors";
 import "../stylesheet/MessagePage.css";
 
 // this is needed only for right now since we only have 3 mock tutors
@@ -27,25 +28,6 @@ function MessagePage({ mode }) {
     setSelectedTutor(validTutorId);
     setSelectedConversationId(id || "1");
   }, [validTutorId, id]);
-
-  // mock for now because m3 is only frontend
-  const tutors = [
-    {
-      id: "1",
-      name: "numba 1",
-      subject: "Computer Science"
-    },
-    {
-      id: "2",
-      name: "fake data 2",
-      subject: "Mathematics"
-    },
-    {
-      id: "3",
-      name: "just for show (3)",
-      subject: "Economics"
-    }
-  ];
 
   const conversations = [
     {
@@ -75,7 +57,7 @@ function MessagePage({ mode }) {
   ];
 
   const selectedTutorInfo = tutors.find(
-    (tutor) => tutor.id === selectedTutor
+    (tutor) => String(tutor.id) === String(selectedTutor)
   );
 
   const selectedConversation = conversations.find(
@@ -141,7 +123,7 @@ function MessagePage({ mode }) {
                   </strong>
 
                   <span>
-                    [Subject] {conversation.subject}
+                    [subject] {conversation.subject}
                   </span>
                 </button>
               ))}
@@ -218,9 +200,9 @@ function MessagePage({ mode }) {
                 }}
               >
                 {tutors.map((tutor) => (
-                  <option key={tutor.id} value={tutor.id}>
+                  <option key={tutor.id} value={String(tutor.id)}>
                     {tutor.name} —{" "}
-                    {tutor.subject}
+                    {tutor.major}
                   </option>
                 ))}
               </select>
@@ -228,7 +210,7 @@ function MessagePage({ mode }) {
               <div className="conversation-display">
                 <p>
                   New conversation with{" "}
-                  <strong>{selectedTutorInfo.name}</strong>
+                  <strong>{selectedTutorInfo?.name || "Selected Tutor"}</strong>
                   .
                 </p>
               </div>
