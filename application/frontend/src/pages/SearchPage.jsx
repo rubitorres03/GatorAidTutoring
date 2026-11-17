@@ -19,7 +19,8 @@ function SearchPage() {
   const [availability, setAvailability] = useState("");
   const [department, setDepartment] = useState("");
 
-  const departmentOptions = ["", "Computer Science", "Economics", "Mathematics", "Nursing", "Physics", "Psychology"];
+  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
+  const departmentOptions = ["", "Computer Science", "Economics", "English", "Mathematics", "Physics"];
   const modalityOptions = ["", "In Person", "Online", "Both"];
   const availabilityOptions = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 

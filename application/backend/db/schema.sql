@@ -12,7 +12,7 @@ USE team_app;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS MESSAGE;
-DROP TABLE IF EXISTS CONVERSATION;
+DROP TABLE IF EXISTS CONVERSATION;   -- removed design; dropped if left over
 DROP TABLE IF EXISTS REVIEW;
 DROP TABLE IF EXISTS APPOINTMENT;
 DROP TABLE IF EXISTS TUTOR_LISTING_TAG;
@@ -27,6 +27,7 @@ DROP TABLE IF EXISTS COURSE;
 DROP TABLE IF EXISTS DEPARTMENT;
 DROP TABLE IF EXISTS TUTOR_PROFILE;
 DROP TABLE IF EXISTS ACCOUNT;
+DROP TABLE IF EXISTS BLOCKED_DATE;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -42,6 +43,7 @@ CREATE TABLE ACCOUNT (
     account_status        ENUM('Active', 'Removed') NOT NULL DEFAULT 'Active',
     profile_picture       MEDIUMBLOB    NULL,      -- JPEG or PNG, up to 10 MB
     profile_picture_type  ENUM('image/jpeg', 'image/png') NULL,
+    profile_picture_thumbnail BLOB NULL,          -- small JPEG copy, max 200 px, for lists
     major                 VARCHAR(100)  NULL,
     account_bio           VARCHAR(500)  NULL,
 
@@ -51,6 +53,9 @@ CREATE TABLE ACCOUNT (
     -- picture and its format are stored together or not at all
     CONSTRAINT chk_account_picture_type
         CHECK ((profile_picture IS NULL) = (profile_picture_type IS NULL)),
+    -- thumbnail is stored exactly when a picture is
+    CONSTRAINT chk_account_picture_thumbnail
+        CHECK ((profile_picture IS NULL) = (profile_picture_thumbnail IS NULL)),
     CONSTRAINT chk_account_picture_size
         CHECK (profile_picture IS NULL OR OCTET_LENGTH(profile_picture) <= 10485760)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
@@ -146,27 +151,26 @@ CREATE TABLE TUTOR_LISTING (
 -- ---------------------------------------------------------------------
 CREATE TABLE AVAILABILITY (
     availability_id   INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-    tutor_account_id     INT UNSIGNED  NOT NULL,
+    tutor_account_id  INT UNSIGNED  NOT NULL,
     tutor_listing_id  INT UNSIGNED  NULL,   -- NULL = tutor's general availability
-    available_day     ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday',
-                           'Friday', 'Saturday', 'Sunday') NULL,
-    available_date    DATE          NULL,
+    start_date        DATE          NOT NULL,   -- first occurrence; its weekday repeats for Weekly/Biweekly
     start_time        TIME          NOT NULL,
     end_time          TIME          NOT NULL,
+    recurrence        ENUM('Once', 'Daily', 'Weekly', 'Biweekly') NOT NULL DEFAULT 'Once',
+    end_date          DATE          NULL,       -- last possible date; NULL = no end
 
     PRIMARY KEY (availability_id),
     CONSTRAINT fk_availability_tutor
         FOREIGN KEY (tutor_account_id) REFERENCES TUTOR_PROFILE (account_id),
     CONSTRAINT fk_availability_listing
         FOREIGN KEY (tutor_listing_id) REFERENCES TUTOR_LISTING (tutor_listing_id),
-    -- exactly one of day / date
-    CONSTRAINT chk_availability_day_xor_date
-        CHECK ((available_day IS NULL) <> (available_date IS NULL)),
-    -- listing rows must use dates
-    CONSTRAINT chk_availability_listing_uses_date
-        CHECK (tutor_listing_id IS NULL OR available_date IS NOT NULL),
     CONSTRAINT chk_availability_time_order
-        CHECK (end_time > start_time)
+        CHECK (end_time > start_time),
+    -- a one-time row has no end date
+    CONSTRAINT chk_availability_once_no_end
+        CHECK (recurrence <> 'Once' OR end_date IS NULL),
+    CONSTRAINT chk_availability_date_order
+        CHECK (end_date IS NULL OR end_date >= start_date)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
@@ -286,38 +290,34 @@ CREATE TABLE REVIEW (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.16 Conversation
+-- 5.1.16 Message  (one way: student -> tutor; no replies or chat)
 -- ---------------------------------------------------------------------
-CREATE TABLE CONVERSATION (
-    conversation_id  INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-    account_one_id      INT UNSIGNED  NOT NULL,   -- always the lower account_id
-    account_two_id      INT UNSIGNED  NOT NULL,
-    created_date     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE MESSAGE (
+    message_id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    student_account_id  INT UNSIGNED  NOT NULL,
+    tutor_account_id    INT UNSIGNED  NOT NULL,
+    tutor_listing_id    INT UNSIGNED  NULL,      -- NULL = sent from the tutor's profile
+    message_text        VARCHAR(600)  NOT NULL,
+    message_date        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    PRIMARY KEY (conversation_id),
-    CONSTRAINT uq_conversation_pair UNIQUE (account_one_id, account_two_id),
-    CONSTRAINT fk_conversation_account_one
-        FOREIGN KEY (account_one_id) REFERENCES ACCOUNT (account_id),
-    CONSTRAINT fk_conversation_account_two
-        FOREIGN KEY (account_two_id) REFERENCES ACCOUNT (account_id),
-    -- lower ID first; also guarantees two different accounts
-    CONSTRAINT chk_conversation_order CHECK (account_one_id < account_two_id)
+    PRIMARY KEY (message_id),
+    CONSTRAINT fk_message_student
+        FOREIGN KEY (student_account_id) REFERENCES ACCOUNT (account_id),
+    CONSTRAINT fk_message_tutor
+        FOREIGN KEY (tutor_account_id) REFERENCES TUTOR_PROFILE (account_id),
+    CONSTRAINT fk_message_listing
+        FOREIGN KEY (tutor_listing_id) REFERENCES TUTOR_LISTING (tutor_listing_id),
+    CONSTRAINT chk_message_different_accounts CHECK (student_account_id <> tutor_account_id),
+    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.17 Message
+-- 5.1.17 Blocked Date  (no relationships; set by administrators)
 -- ---------------------------------------------------------------------
-CREATE TABLE MESSAGE (
-    message_id       INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-    conversation_id  INT UNSIGNED  NOT NULL,
-    sender_account_id   INT UNSIGNED  NOT NULL,
-    message_text     VARCHAR(600)  NOT NULL,
-    message_date     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE BLOCKED_DATE (
+    blocked_date  DATE          NOT NULL,
+    reason        VARCHAR(100)  NOT NULL,
 
-    PRIMARY KEY (message_id),
-    CONSTRAINT fk_message_conversation
-        FOREIGN KEY (conversation_id) REFERENCES CONVERSATION (conversation_id),
-    CONSTRAINT fk_message_sender
-        FOREIGN KEY (sender_account_id) REFERENCES ACCOUNT (account_id),
-    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0)
+    PRIMARY KEY (blocked_date),
+    CONSTRAINT chk_blocked_date_reason CHECK (CHAR_LENGTH(TRIM(reason)) > 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
