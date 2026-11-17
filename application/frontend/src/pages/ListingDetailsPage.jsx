@@ -102,13 +102,7 @@ function ListingDetailsPage() {
                 >
                   Message Tutor
                 </Link>
-
-                <Link
-                    className="listing-details-action listing-details-action-secondary"
-                    to={`/listings/${id}/rate`}
-                >
-                  Rate Tutor
-                </Link>
+                {/* Rating happens per completed session, from the student dashboard (FR 10) */}
               </div>
             </article>
         ) : null}

@@ -40,7 +40,7 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/listings" element={<SearchPage />} />
                 <Route path="/listings/:id" element={<ListingDetailsPage />} />
-                <Route path="/listings/:id/rate" element={<RateTutorPage />} />
+                <Route path="/sessions/:appointmentId/rate" element={<RateTutorPage />} />
                 <Route path="/listings/new" element={<CreateListingPage />} />
                 <Route path="/messages/new/:id" element={<MessagePage mode="student" />} />
                 <Route path="/messages/reply/:id" element={<MessagePage mode="tutor" />} />
