@@ -50,20 +50,6 @@ function HomePage() {
                 <Link to="/listings">Explore Tutors</Link>
             </section>
 
-            <section className="home-section">
-                <h2>Explore Courses</h2>
-
-                <div className="course-grid">
-                    {courses.map((course) => (
-                    <Link key={course} to={`/listings?course=${encodeURIComponent(course)}`}>
-                        <h3>{course}</h3>
-                        <span>Browse Tutors →</span>
-                    </Link>
-                    ))}
-                </div>
-
-            </section>
-
             <section className="how-it-works">
                 <h2>How GatorAid Works</h2>
                 <p className="how-subtitle">
