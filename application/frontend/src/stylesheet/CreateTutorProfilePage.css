@@ -205,32 +205,6 @@
     transform-origin: center bottom;
 }
 
-.create-tutor-fieldset:hover .wave-letter {
-    animation: tutor-heading-wave 1.15s ease-in-out infinite;
-    animation-delay: calc(var(--letter-index, 0) * 42ms);
-}
-
-@keyframes tutor-heading-wave {
-    0%, 13%, 36%, 100% {
-        transform: translateY(0) scale(1);
-        color: var(--purple);
-    }
-
-    23% {
-        transform: translateY(-2px) scale(1.17);
-        color: var(--gold);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .create-tutor-fieldset:hover .wave-letter {
-        animation: none;
-    }
-
-    .create-tutor-fieldset:hover .create-tutor-wave-title {
-        color: var(--gold);
-    }
-}
 
 
 /* cinematic entrance (active only after logo portal exits) ... may adjust speed hmm */
@@ -270,7 +244,7 @@
 }
 
 .tutor-page-revealing .tutor-modality-section .create-tutor-option { animation: tutor-stage-enter .22s calc(3.18s + var(--option-index) * .15s) ease-out both; }
-.tutor-page-revealing .create-tutor-actions { animation: tutor-stage-enter .32s 3.76s ease-out both; }
+.tutor-page-revealing .create-tutor-actions { animation: tutor-stage-enter .32s 3.76s ease-out backwards; }
 
 @keyframes tutor-stage-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes tutor-type-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -357,5 +331,88 @@
         min-height: 48px;
         padding-inline: 3px;
         font-size: 13px;
+    }
+}
+
+/* ===== Courses & Tags section, validation, and status screens ===== */
+
+.create-tutor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.create-tutor-field + .create-tutor-field {
+    margin-top: 20px;
+}
+
+.create-tutor-field .create-tutor-label {
+    margin-bottom: 0;
+}
+
+.create-tutor-hint {
+    display: block;
+    color: var(--rock);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+.create-tutor-error {
+    color: var(--bridge);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 8px 0 0;
+}
+
+.create-tutor-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    background: white;
+}
+
+.create-tutor-status p {
+    margin: 0;
+    color: var(--rock);
+    line-height: 1.6;
+}
+
+.create-tutor-status-badge {
+    flex-shrink: 0;
+    background-color: var(--gold-2);
+    color: var(--purple);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Link styled as the submit button on the status screens */
+a.create-tutor-submit {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+.create-tutor-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Reveal the new section after the modality section, then the buttons */
+.tutor-page-revealing .tutor-subjects-section .create-tutor-wave-title > span { animation-delay: 3.4s; animation-timing-function: steps(14,end); }
+.tutor-page-revealing .tutor-subjects-section .create-tutor-border-trace path { animation-delay: 3.6s; }
+.tutor-page-revealing .tutor-subjects-section .create-tutor-field { animation: tutor-stage-enter .3s 3.9s ease-out backwards; /* backwards, not both: a kept transform would trap the dropdown panels under later elements */ }
+.tutor-page-revealing .create-tutor-actions { animation-delay: 4.3s; }
+
+@media (max-width: 480px) {
+    .create-tutor-status {
+        flex-direction: column;
     }
 }

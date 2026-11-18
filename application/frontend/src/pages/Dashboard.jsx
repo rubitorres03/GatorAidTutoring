@@ -102,15 +102,30 @@ function Dashboard() {
                         </Link>
                     </div>
 
-                    <div className="dashboard-card create-listing-card">
+                    {/* Students apply for a tutor profile first; listings come after. */}
+                    <div className="dashboard-card tutor-application-card">
                         <h3>Want to become a tutor?</h3>
+                        <p>Apply for a tutor profile and share your knowledge with other SFSU students.</p>
+
+                        <Link to="/profile/tutor/create" className="dashboard-button">
+                            Apply to Become a Tutor
+                        </Link>
+                    </div>
+
+                </div>
+                )}
+
+                {activeView === "tutor" && (<div className="dashboard-bottom-grid">
+
+                    <div className="dashboard-card create-listing-card">
+                        <h3>Create a tutoring session</h3>
                         <p>Create a listing and share your knowledge with other SFSU students.</p>
 
                         <Link to="/listings/new" className="dashboard-button">
                             Create Tutor Listing
                         </Link>
                     </div>
-                    
+
                 </div>
                 )}
             </section>

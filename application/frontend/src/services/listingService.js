@@ -1,29 +1,58 @@
 // Everything the Create Tutor Listing page needs from "the backend".
-// Right now both functions use mock data. When the backend is ready,
-// only the bodies of these two functions need to change; the page stays the same.
+// Right now these functions read and write the in-memory mock tables in
+// data/mockDb.js. When the backend is ready, only the bodies of these
+// functions need to change; the page stays the same.
 
 import {
-    mockTutor,
-    mockCourses,
-    mockSubjectTopics,
-    mockTags,
-    sessionLengths,
-    modalities,
-} from "../data/mockListingFormOptions";
+    AVAILABILITY,
+    TAG,
+    TUTOR_LISTING,
+    TUTOR_LISTING_TAG,
+    TUTOR_PROFILE_COURSE,
+    allCoursesWithCodes,
+    blockedDates,
+    courseWithCode,
+    findTutorProfile,
+    nextId,
+    tagOption,
+} from "../data/mockDb";
+import { sessionLengths, modalities } from "../data/mockListingFormOptions";
+import { getCurrentAccountId } from "./currentAccount";
+import { fakeNetworkDelay } from "./fakeNetwork";
 
-// Waits a little so the "Submitting..." state is visible like a real request
-function fakeNetworkDelay(ms = 600) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+// The logged-in tutor's profile details the form checks against, or null
+// when the account has no Tutor Profile yet.
+function currentTutor() {
+    const accountId = getCurrentAccountId();
+    const profile = findTutorProfile(accountId);
+
+    if (!profile) {
+        return null;
+    }
+
+    return {
+        account_id: accountId,
+        session_modality: profile.session_modality,   // TUTOR_PROFILE.session_modality
+        approval_status: profile.approval_status,
+        course_ids: TUTOR_PROFILE_COURSE                // TUTOR_PROFILE_COURSE rows
+            .filter((row) => row.tutor_account_id === accountId)
+            .map((row) => row.course_id),
+        // The tutor's general AVAILABILITY rows (tutor_listing_id = NULL)
+        general_availability: AVAILABILITY
+            .filter((row) => row.tutor_account_id === accountId && row.tutor_listing_id === null)
+            .map((row) => ({ ...row })),
+    };
 }
 
 // Options for the form's dropdowns and checkboxes.
 // Later: return (await fetch("/api/listings/form-options")).json();
 export async function getListingFormOptions() {
     return {
-        tutor: mockTutor,
-        courses: mockCourses,
-        subjectTopics: mockSubjectTopics,
-        tags: mockTags,
+        tutor: currentTutor(),
+        courses: allCoursesWithCodes(),
+        subjectTopics: TAG.filter((tag) => tag.tag_category === "Subject").map(tagOption),
+        tags: TAG.filter((tag) => tag.tag_category !== "Subject").map(tagOption),
+        blockedDates: blockedDates(),
         sessionLengths,
         modalities,
     };
@@ -36,7 +65,7 @@ export async function getListingFormOptions() {
 //   session_length,     // minutes
 //   session_modality,   // "Online" | "In Person" | "Both"
 //   tag_ids,            // TUTOR_LISTING_TAG rows (includes the Subject Tags of a topic-only listing)
-//   availability: [{ available_date, start_time, end_time }]  // AVAILABILITY rows
+//   availability: [{ start_date, start_time, end_time, recurrence, end_date }]  // AVAILABILITY rows
 // }
 // The server adds tutor_account_id (from the login) and approval_status = 'Pending'.
 //
@@ -47,14 +76,7 @@ export async function getListingFormOptions() {
 // nothing). A topic-only listing (course_ids = []) is one row with
 // course_id = NULL. The response is always an array of the created listings.
 //
-// Why the fetch below is commented out: the backend only has
-// GET /api/listings (search) so far. There is no POST route or controller to
-// save a listing yet, and no login to supply tutor_account_id, so calling
-// fetch now would just fail with a 404. Until then, the mock underneath
-// pretends to be the server so this page and its validation can be built and
-// tested. Once POST /api/listings exists, delete the mock and uncomment this;
-// the page itself won't need to change.
-//
+// Later, once POST /api/listings exists:
 //   const response = await fetch("/api/listings", {
 //       method: "POST",
 //       headers: { "Content-Type": "application/json" },
@@ -62,21 +84,62 @@ export async function getListingFormOptions() {
 //   });
 //   if (!response.ok) throw new Error("Unable to submit listing");
 //   return response.json();
-let nextMockListingId = 100;
-
 export async function createListing(listing) {
-    await fakeNetworkDelay();
+    await fakeNetworkDelay(600);
 
-    const { course_ids, ...shared } = listing;
+    const tutor = currentTutor();
+    if (!tutor) {
+        throw new Error("Create a tutor profile before submitting a listing.");
+    }
+
+    const { course_ids, tag_ids, availability, ...shared } = listing;
 
     // A topic-only listing is a single row with no course
     const courseIds = course_ids.length > 0 ? course_ids : [null];
 
-    return courseIds.map((courseId) => ({
-        ...shared,
-        course_id: courseId,
-        tutor_listing_id: nextMockListingId++,
-        tutor_account_id: mockTutor.account_id,
-        approval_status: "Pending",
-    }));
+    return courseIds.map((courseId) => {
+        const row = {
+            tutor_listing_id: nextId(TUTOR_LISTING, "tutor_listing_id"),
+            tutor_account_id: tutor.account_id,
+            title: shared.title,
+            description: shared.description,
+            course_id: courseId,
+            session_length: shared.session_length,
+            session_modality: shared.session_modality,
+            approval_status: "Pending",
+        };
+        TUTOR_LISTING.push(row);
+
+        tag_ids.forEach((tagId) => TUTOR_LISTING_TAG.push({ tutor_listing_id: row.tutor_listing_id, tag_id: tagId }));
+
+        availability.forEach((slot) => {
+            AVAILABILITY.push({
+                availability_id: nextId(AVAILABILITY, "availability_id"),
+                tutor_account_id: tutor.account_id,
+                tutor_listing_id: row.tutor_listing_id,
+                ...slot,
+            });
+        });
+
+        return { ...row, tag_ids: [...tag_ids], availability: availability.map((slot) => ({ ...slot })) };
+    });
+}
+
+// The logged-in tutor's listings, newest first, for the tutor dashboard.
+// Each has its course code and its schedule rows. Removed listings are left out.
+export async function getMyListings() {
+    await fakeNetworkDelay();
+
+    const accountId = getCurrentAccountId();
+
+    return TUTOR_LISTING
+        .filter((listing) => listing.tutor_account_id === accountId && listing.approval_status !== "Removed")
+        .sort((a, b) => b.tutor_listing_id - a.tutor_listing_id)
+        .map((listing) => ({
+            ...listing,
+            course: listing.course_id ? courseWithCode(listing.course_id) : null,
+            availability: AVAILABILITY
+                .filter((row) => row.tutor_listing_id === listing.tutor_listing_id)
+                .map((row) => ({ ...row })),
+        }));
 }

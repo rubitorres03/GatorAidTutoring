@@ -206,28 +206,33 @@
 }
 
 .find-tutor-card,
+.tutor-application-card,
 .create-listing-card {
     background-color: var(--purple);
     border-color: var(--purple);
 }
 
 .dashboard-card.find-tutor-card h3,
+.dashboard-card.tutor-application-card h3,
 .dashboard-card.create-listing-card h3 {
     color: white;
 }
 
 .dashboard-card.find-tutor-card p,
+.dashboard-card.tutor-application-card p,
 .dashboard-card.create-listing-card p {
     color: rgba(255, 255, 255, 0.85);
 }
 
 .dashboard-card.find-tutor-card a.dashboard-button,
+.dashboard-card.tutor-application-card a.dashboard-button,
 .dashboard-card.create-listing-card a.dashboard-button {
     background-color: var(--gold-2);
     color: var(--purple) !important;
 }
 
 .dashboard-card.find-tutor-card a.dashboard-button:hover,
+.dashboard-card.tutor-application-card a.dashboard-button:hover,
 .dashboard-card.create-listing-card a.dashboard-button:hover {
     filter: brightness(1.08);
 }
