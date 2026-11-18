@@ -50,20 +50,51 @@ function HomePage() {
                 <Link to="/listings">Explore Tutors</Link>
             </section>
 
-            <section className="home-section">
-                <h2>Explore Courses</h2>
+            <section className="how-it-works">
+                <h2>How GatorAid Works</h2>
+                <p className="how-subtitle">
+                    Finding a tutor is easy! Just follow these simple steps.
+                </p>
 
-                <div className="course-grid">
-                    {courses.map((course) => (
-                    <Link key={course} to={`/listings?course=${encodeURIComponent(course)}`}>
-                        <h3>{course}</h3>
-                        <span>Browse Tutors →</span>
-                    </Link>
-                    ))}
+                <div className="steps-grid">
+
+                    <div className="step-card">
+                        <div className="step-number">1</div>
+                        <h3>Find a Tutor</h3>
+                        <p>
+                            Search by SFSU course or browse available tutors.
+                        </p>
+                    </div>
+
+                    <div className="step-card">
+                        <div className="step-number">2</div>
+                        <h3>Explore Profiles</h3>
+                        <p>
+                            View tutor profiles, supported courses, and tutoring availability.
+                        </p>
+                    </div>
+
+                    <div className="step-card">
+                        <div className="step-number">3</div>
+                        <h3>Connect with a Tutor</h3>
+                        <p>
+                            Message tutors to discuss your academic needs and tutoring options.
+                        </p>
+                    </div>
+
                 </div>
+                </section>
 
-            </section>
-
+            
+            <section className="become-tutor-section">
+                <h2>Want to Become a Tutor?</h2>
+                <p> Share your knowledge and help fellow
+                    SFSU students succeed in their courses.
+                </p>
+                <Link to="/login" className="become-tutor-button">
+                Become a Tutor
+                </Link>
+                </section>
         </main>
     );
   
