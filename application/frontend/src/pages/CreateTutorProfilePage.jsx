@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import {
     TUTOR_BIO_MAX,
@@ -86,6 +86,11 @@ function TypedText({ text, className }) {
 }
 
 function CreateTutorProfilePage() {
+    // Demo mode (?demo=1): show the empty form even if this account already
+    // has a tutor profile, and don't save anything. For presentations only.
+    const [searchParams] = useSearchParams();
+    const demoMode = searchParams.get("demo") === "1";
+
     const [bio, setBio] = useState("");
     const [modality, setModality] = useState("");
     const [courseIds, setCourseIds] = useState([]);
@@ -102,9 +107,9 @@ function CreateTutorProfilePage() {
     useEffect(() => {
         Promise.all([getTutorProfileFormOptions(), getMyTutorProfile()]).then(([formOptions, profile]) => {
             setOptions(formOptions);
-            setExistingProfile(profile);
+            setExistingProfile(demoMode ? null : profile);
         });
-    }, []);
+    }, [demoMode]);
 
     const profile = { tutor_profile_bio: bio, session_modality: modality, course_ids: courseIds, tag_ids: tagIds };
     // Errors show only after the first submit attempt, then update as the user fixes them
@@ -121,7 +126,11 @@ function CreateTutorProfilePage() {
 
         setSubmitting(true);
         try {
-            await createTutorProfile(profile);
+            if (demoMode) {
+                await new Promise((resolve) => setTimeout(resolve, 400));
+            } else {
+                await createTutorProfile(profile);
+            }
             setSubmitted(true);
             window.scrollTo(0, 0);
         } catch (error) {
