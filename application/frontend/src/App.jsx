@@ -20,6 +20,7 @@ import TutorCreateTransition from "./components/TutorCreateTransition";
 import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
     return (
@@ -43,6 +44,7 @@ function App() {
                 <Route path="/messages/new/:id" element={<MessagePage mode="student" />} />
                 <Route path="/messages/reply/:id" element={<MessagePage mode="tutor" />} />
                 <Route path="/tutors/:id" element={<TutorProfilePage />} />
+                <Route path="/register" element={<RegisterPage/>} />
 
                 <Route
                     path="/profile/tutor/create"
