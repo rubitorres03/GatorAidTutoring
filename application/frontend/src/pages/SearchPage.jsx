@@ -15,19 +15,36 @@ function SearchPage() {
   const [search, setSearch] = useState(currentSearch);
   const [searchType, setSearchType] = useState("all");
   // filters for tutoring preferences
-  const [modality, setModality] = useState("");
-  const [availability, setAvailability] = useState("");
-  const [department, setDepartment] = useState("");
+  const [modality, setModality] = useState([]);
+  const [availability, setAvailability] = useState([]);
+  const [department, setDepartment] = useState([]);
 
   // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
-  const departmentOptions = ["", "Computer Science", "Economics", "English", "Mathematics", "Physics"];
-  const modalityOptions = ["", "In Person", "Online", "Both"];
-  const availabilityOptions = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
+  const modalityOptions = ["In Person", "Online"];
+  const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+
+  function toggleFilters(value, setter) {
+    setter((current) => {
+      if (current.includes(value)) {
+        return current.filter((item) => item !== value);
+      } else {
+        return [...current, value];
+      }
+    });
+  }
+
+  function clearFilters() {
+    setDepartment([]);
+    setModality([]);
+    setAvailability([]);
+  }
 
   function updateSearch(nextSearch) {
     const params = new URLSearchParams();
@@ -55,9 +72,9 @@ function SearchPage() {
         // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
           search: currentSearch.trim(),
-          department,
-          modality,
-          availability,
+          department: department[0] || "",
+          modality: modality[0] || "",
+          availability: availability[0] || "",
         });
 
         //It'll request the /api/listing based off parameters from
@@ -86,22 +103,18 @@ function SearchPage() {
   const normalizedSearch = currentSearch.trim().toLowerCase();
 
   // searches anywhere in the tutor's name/major/bio/dept
+
   const matchingTutors = tutors.filter((tutor) => {
-    const tutorText = `
-      ${tutor.name}
-      ${tutor.major}
-      ${tutor.bio}
-      ${tutor.department}
-    `.toLowerCase();
+    const tutorText = `${tutor.name} ${tutor.major} ${tutor.bio} ${tutor.department}`.toLowerCase();
 
     const matchesText = !normalizedSearch || tutorText.includes(normalizedSearch);
-    const matchesDepartment = !department || tutor.major === department;
-    const matchesModality = !modality || tutor.modality === modality ||
-      (modality !== "Both" && tutor.modality === "Both");
-    const matchesAvailability = !availability || tutor.availability?.includes(availability);
+    const matchesDepartment = department.length === 0 || department.includes(tutor.department || tutor.major);
+    const matchesModality = modality.length === 0 || modality.includes(tutor.modality) || tutor.modality === "Both";
+    const matchesAvailability = availability.length === 0 ||availability.some((day) => tutor.availability?.includes(day));
 
-    return matchesText && matchesDepartment && matchesModality && matchesAvailability;
+    return (matchesText && matchesDepartment && matchesModality && matchesAvailability);
   });
+
 
   let tutorList;
 
@@ -163,7 +176,7 @@ function SearchPage() {
   }
 
   return (
-    <div>
+    <main className="explore-page">
 
       <div className="search-container">
         <h1>Find a Tutor</h1>
@@ -179,54 +192,76 @@ function SearchPage() {
             <option value="tutors">Tutors</option>
           </select>
 
-          <input type="text" placeholder="Search by course number or tutor name" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <button onClick={() => updateSearch(search)}>Search</button>
+          <input
+            type="text"
+            placeholder="Search by course number or tutor name"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
 
-        </div>
-
-        <div className="filter-section">
-          <h2>Filter Tutors</h2>
-        
-        <div className ="filter-items">    
-          <div className="filter-group">
-            <label htmlFor="department-filter">Department</label>
-            <select id="department-filter" value={department} onChange={(event) => setDepartment(event.target.value)}>
-              {departmentOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option || "All Departments"}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filter-group">
-            <label htmlFor="modality-filter">Modality</label>
-            <select id="modality-filter" value={modality} onChange={(event) => setModality(event.target.value)}>
-              {modalityOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option || "Any Modality"}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label htmlFor="availability-filter">Availability</label>
-            <select id="availability-filter" value={availability} onChange={(event) => setAvailability(event.target.value)}>
-              {availabilityOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option || "Any Availability"}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          </div>
+          <button onClick={() => updateSearch(search)}>
+            Search
+          </button>
         </div>
       </div>
 
-      {tutorList}
-    </div>
+      <div className="explore-layout">
+
+        <aside className="filter-section">
+          <h2>Filter Tutors</h2>
+
+          <button type="button" onClick={clearFilters}>
+            Clear Filters
+          </button>
+
+          <div className="filter-items">
+
+            <div className="filter-group">
+              <h3>Department</h3>
+
+              {departmentOptions.map((option) => (
+                <label key={option}>
+                  <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>
+                  {option}
+                </label>
+              ))}
+            </div>
+
+            <div className="filter-group">
+              <h3>Modality</h3>
+
+              {modalityOptions.map((option) => (
+                <label key={option}>
+                  <input type="checkbox" checked={modality.includes(option)} onChange={() => toggleFilters(option, setModality)}/>
+                  {option}
+                </label>
+              ))}
+            </div>
+
+            <div className="filter-group">
+              <h3>Availability</h3>
+
+              {availabilityOptions.map((option) => (
+                <label key={option}>
+                  <input type="checkbox" checked={availability.includes(option)} onChange={() => toggleFilters(option, setAvailability)} />
+                  {option}
+                </label>
+              ))}
+            </div>
+
+          </div>
+        </aside>
+
+        <section className="explore-results">
+          <h2>Search Results</h2>
+          {tutorList}
+        </section>
+
+      </div>
+
+    </main>
   );
+
 }
 
 export default SearchPage
