@@ -129,7 +129,7 @@ function SearchPage() {
           <h2>{listing.title}</h2>
 
           {listing.course && (
-            <p>{listing.course} · {listing.courseName}</p>
+            <p>{listing.course} | {listing.courseName}</p>
           )}
         </div>
         
@@ -141,6 +141,7 @@ function SearchPage() {
             </div>
 
             <div className="tutor-details">
+              <p><strong>Department:</strong> {listing.department || "Not specified"}</p>
               <p><strong>Modality:</strong> {listing.modality || listing.session_modality || "Not specified"}</p>
 
               <div className="tutor-availability">
@@ -183,6 +184,7 @@ function SearchPage() {
             </div>
 
             <div className="tutor-details">
+              <p><strong>Department:</strong> {tutor.department || "Not specified"}</p>
               <p><strong>Modality:</strong> {tutor.modality || "Not specified"}</p>
 
               <div className="tutor-availability">
