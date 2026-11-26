@@ -23,12 +23,22 @@ function SearchPage() {
   const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
+  const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
+
+  function clearFilters() {
+    setDepartment([]);
+    setModality([]);
+    setAvailability([]);
+  }
+
+  function singleDay(day) {
+    return days[day] || day;
+  }
 
   // Current List
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
 
   function toggleFilters(value, setter) {
     setter((current) => {
@@ -38,12 +48,6 @@ function SearchPage() {
         return [...current, value];
       }
     });
-  }
-
-  function clearFilters() {
-    setDepartment([]);
-    setModality([]);
-    setAvailability([]);
   }
 
   function updateSearch(nextSearch) {
@@ -59,7 +63,6 @@ function SearchPage() {
   useEffect(() => {
     setSearch(currentSearch);
   }, [currentSearch]);
-
 
   useEffect(() => {
     async function loadListings() {
@@ -102,9 +105,9 @@ function SearchPage() {
 
   const normalizedSearch = currentSearch.trim().toLowerCase();
 
-  // searches anywhere in the tutor's name/major/bio/dept
+    // searches anywhere in the tutor's name/major/bio/dept
 
-  const matchingTutors = tutors.filter((tutor) => {
+    const matchingTutors = tutors.filter((tutor) => {
     const tutorText = `${tutor.name} ${tutor.major} ${tutor.bio} ${tutor.department}`.toLowerCase();
 
     const matchesText = !normalizedSearch || tutorText.includes(normalizedSearch);
@@ -115,49 +118,97 @@ function SearchPage() {
     return (matchesText && matchesDepartment && matchesModality && matchesAvailability);
   });
 
-
   let tutorList;
 
   const listingCards = listings.map((listing) => (
-    <Link
-      to={`/listings/${listing.id}`}
-      className="tutor-card-link"
-      key={`listing-${listing.id}`}
-    >
-      <fieldset className="tutor-container">
-        <legend className="result-type">
-          Listing
-        </legend>
-        <h2>{listing.title}</h2>
-        <p>{listing.description}</p>
-        <p>Tutor: {listing.tutorName}</p>
+    <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
+      <article className="tutor-container">
 
-        {listing.course && (
-          <p>Course: {listing.course} {listing.courseName}</p>
-        )}
-      </fieldset>
+        <div className="tutor-card-header">
+          <small>GATORAID | TUTOR LISTING</small>
+          <h2>{listing.title}</h2>
+
+          {listing.course && (
+            <p>{listing.course} · {listing.courseName}</p>
+          )}
+        </div>
+        
+        <div className="tutor-card-body">
+          <div className="tutor-card-content">
+            <div>
+              <p><strong>Tutor:</strong> {listing.tutorName}</p>
+              <p>{listing.description}</p>
+            </div>
+
+            <div className="tutor-details">
+              <p><strong>Modality:</strong> {listing.modality || listing.session_modality || "Not specified"}</p>
+
+              <div className="tutor-availability">
+                <strong>Available Days:</strong>
+
+                <div className="tutor-days">
+                  {Array.isArray(listing.availability) && listing.availability.length > 0 ? (
+                    listing.availability.map((day, index) => (
+                      <span key={index} className="tutor-day" title={day}>{singleDay(day)}</span>
+                    ))
+                  ) : (
+                    <span>Not specified</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <span className="tutor-card-action">Explore Listing →</span>
+        </div>
+      </article>
     </Link>
   ));
 
   const tutorCards = matchingTutors.map((tutor) => (
-      <Link
-          to={`/tutors/${tutor.id}`}
-          className="tutor-card-link"
-          key={`tutor-${tutor.id}`}
-      >
-        <fieldset className="tutor-container">
-          <legend className="result-type">
-            Tutor
-          </legend>
-          <h2>{tutor.name} {" "}
-            <span className="tutor-major">
-              [{tutor.major}]
-            </span>
-          </h2>
-          <p>{tutor.bio}</p>
-        </fieldset>
-      </Link>
+    <Link to={`/tutors/${tutor.id}`} className="tutor-card-link" key={`tutor-${tutor.id}`}>
+      <article className="tutor-container">
+
+        <div className="tutor-card-header">
+          <small>GATORAID | TUTOR PROFILE</small>
+          <h2>{tutor.name}</h2>
+          <p>{tutor.major}</p>
+        </div>
+
+        <div className="tutor-card-body">
+          <div className="tutor-card-content">
+            <div>
+              <p><strong>Tutor:</strong> {tutor.name}</p>
+              <p>{tutor.bio}</p>
+            </div>
+
+            <div className="tutor-details">
+              <p><strong>Modality:</strong> {tutor.modality || "Not specified"}</p>
+
+              <div className="tutor-availability">
+                <strong>Available Days:</strong>
+
+                <div className="tutor-days">
+                  {tutor.availability?.length > 0 ? (
+                    tutor.availability.map((day) => (
+                      <span key={day} className="tutor-day" title={day}>{singleDay(day)}</span>
+                    ))
+                  ) : (
+                    <span>Not specified</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <span className="tutor-card-action">View Tutor Profile →</span>
+        </div>
+
+
+      </article>
+    </Link>
   ));
+
 
   const visibleCards = searchType === "tutors"
     ? tutorCards
