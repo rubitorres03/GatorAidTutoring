@@ -210,7 +210,11 @@ function CreateTutorProfilePage() {
                             rows={5}
                             maxLength={TUTOR_BIO_MAX}
                             aria-invalid={Boolean(errors.bio)}
-                            aria-describedby={errors.bio ? "tutor-bio-count tutor-bio-error" : "tutor-bio-count"}
+                            aria-describedby={
+                                errors.bio
+                                    ? "tutor-bio-count tutor-bio-public-notice tutor-bio-error"
+                                    : "tutor-bio-count tutor-bio-public-notice"
+                            }
                             required
                         />
                             <svg className="tutor-bio-border-trace" aria-hidden="true" preserveAspectRatio="none">
@@ -223,6 +227,13 @@ function CreateTutorProfilePage() {
                         <span id="tutor-bio-count" className="create-tutor-hint">
                             {bio.length}/{TUTOR_BIO_MAX} characters
                         </span>
+                        <p id="tutor-bio-public-notice" className="tutor-bio-public-notice">
+                            <span aria-hidden="true">ⓘ </span>
+                            Your tutor biography will be publicly visible once your
+                            profile is approved and may be displayed on the GatorAid
+                            homepage. Avoid including private information.
+                        </p>
+
                         <FieldError id="tutor-bio-error" message={errors.bio} />
                     </TracedFieldset>
 

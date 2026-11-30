@@ -229,3 +229,16 @@
     flex: 1 1 150px;
   }
 }
+
+.tutor-bio-public-notice {
+  margin: 8px 0 16px;
+  color: var(--rock);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.tutor-bio-public-notice span {
+  color: var(--purple);
+  font-weight: 700;
+}
