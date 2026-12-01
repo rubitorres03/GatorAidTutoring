@@ -75,9 +75,6 @@ function SearchPage() {
         // course is an option we click similar to the figma example
         const parameters = new URLSearchParams({
           search: currentSearch.trim(),
-          department: department[0] || "",
-          modality: modality[0] || "",
-          availability: availability[0] || "",
         });
 
         //It'll request the /api/listing based off parameters from
@@ -101,7 +98,7 @@ function SearchPage() {
     }
 
     loadListings();
-  }, [currentSearch, department, modality, availability]);
+  }, [currentSearch]);
 
   const normalizedSearch = currentSearch.trim().toLowerCase();
 
@@ -120,7 +117,12 @@ function SearchPage() {
 
   let tutorList;
 
-  const listingCards = listings.map((listing) => (
+ const listingCards = listings.filter((listing) =>
+    (department.length === 0 || department.includes(listing.department)) &&
+    (modality.length === 0 || modality.includes(listing.modality || listing.session_modality) || (listing.modality || listing.session_modality) === "Both") &&
+    (availability.length === 0 || availability.some((day) => listing.availability?.includes(day))))
+    .map((listing) => (
+      
     <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
       <article className="tutor-container">
 
