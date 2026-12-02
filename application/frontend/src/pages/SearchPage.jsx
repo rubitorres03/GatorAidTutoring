@@ -186,7 +186,7 @@ function SearchPage() {
             </div>
 
             <div className="tutor-details">
-              <p><strong>Department:</strong> {tutor.department || "Not specified"}</p>
+              <p><strong>Department:</strong> {tutor.department || tutor.major || "Not specified"}</p>
               <p><strong>Modality:</strong> {tutor.modality || "Not specified"}</p>
 
               <div className="tutor-availability">
