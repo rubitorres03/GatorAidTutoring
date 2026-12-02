@@ -1,28 +1,30 @@
 .home-background {
     position: relative;
     z-index: 1;
-    background-color: var(--purple-2);
-    padding: 50px 25px;
+    background-color: #dfd9ec;
+    padding: 30px 25px;
     text-align: center;
 }
 
 .home-background h1 {
     color: white;
-    font-size: clamp(32px, 5vw, 48px);
-    margin: 0 0 20px;
+    font-size: clamp(28px, 4vw, 40px);
+    margin: 0 0 12px;
 }
 
 .home-background p {
-    color: var(--gold-2);
-    font-weight: 600;
-    font-size: 18px;
+    color: black;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
     max-width: 600px;
-    margin: 0 auto 32px;
+    margin: 0 auto 20px;
 }
 
 .home-background > a {
     display: inline-block;
-    margin-top: 24px;
+    margin-top: 16px;
     color: var(--gold-2);
     font-weight: 700;
     text-decoration: none;
@@ -43,7 +45,7 @@
 .home-search input {
     flex: 1;
     min-width: 0;
-    padding: 16px 20px;
+    padding: 12px 20px;
     border: 1px solid var(--purple-3);
     border-radius: 12px;
     background-color: white;
@@ -55,7 +57,7 @@
     color: white;
     border: none;
     border-radius: 12px;
-    padding: 16px 24px;
+    padding: 12px 24px;
     cursor: pointer;
     transition: filter 0.2s ease, transform 0.2s ease;
 }
@@ -117,7 +119,7 @@
 
 @media (max-width: 700px) {
     .home-background {
-        padding: 60px 20px;
+        padding: 35px 20px;
     }
 
     .home-search {
@@ -192,7 +194,7 @@
 
 @media (max-width: 380px) {
     .home-background {
-        padding: 44px 16px;
+        padding: 30px 16px;
     }
 
     .home-background h1 {
@@ -223,7 +225,7 @@
 .how-it-works {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 60px 24px 80px;
+    padding: 40px 24px 50px;
     text-align: center;
 }
 
@@ -236,7 +238,7 @@
 .how-subtitle {
     color: var(--text);
     font-size: 17px;
-    margin: 0 0 36px;
+    margin: 0 0 24px;
 }
 
 .steps-grid {
@@ -249,7 +251,7 @@
     background-color: white;
     border: 1px solid var(--purple-3);
     border-radius: 18px;
-    padding: 32px 24px;
+    padding: 24px 20px;
     text-align: center;
 }
 
@@ -258,15 +260,15 @@
     align-items: center;
     justify-content: center;
 
-    width: 54px;
-    height: 54px;
-    margin: 0 auto 20px;
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 16px;
 
     background-color: var(--purple);
     color: white;
     border-radius: 50%;
 
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
 }
 
@@ -298,23 +300,54 @@
 /* Become a Tutor Section */
 
 .become-tutor-section {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 30px auto;
     background-color: #f2eefa;
-    padding: 65px 24px;
-    text-align: center;
+    border-radius: 32px;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 30px 50px 0;
+}
+
+/* Decorative lavender shape */
+.become-tutor-section::before {
+    content: "";
+    position: absolute;
+    width: 65%;
+    height: 120%;
+    right: -12%;
+    bottom: -45%;
+    background-color: #dfcef6;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+    pointer-events: none;
+}
+
+.become-tutor-content {
+    text-align: left;
 }
 
 .become-tutor-section h2 {
     color: var(--purple);
-    font-size: 30px;
-    margin: 0 0 18px;
+    font-size: clamp (26px, 3vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 16px;
 }
 
 .become-tutor-section p {
     color: var(--text);
-    font-size: 17px;
-    line-height: 1.6;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
     max-width: 550px;
-    margin: 0 auto 28px;
+    margin: 0 0 24px;
 }
 
 .become-tutor-button {
@@ -332,15 +365,301 @@
     filter: brightness(1.15);
 }
 
+/*become a tutor photo on the right */
+.become-tutor-image {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+}
+.become-tutor-image img {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    height: 250px;
+    object-fit: contain;
+    object-position: contain;
+    margin: 0 auto;
+}
 /* Mobile responsiveness */
 @media (max-width: 700px) {
     .become-tutor-section {
-        padding: 50px 20px;
+        gap: 24px;
+        grid-template-columns: 1fr;
+        margin: 20px 16px;
+        padding: 30px 20px;
+    }
+
+    .become-tutor-content {
+        position: relative;
+        z-index: 1;
+        text-align: left;
+        padding-bottom: 30px;
+    }
+
+    .become-tutor-section p {
+        margin: 0 auto 24px;
+    }
+
+    .become-tutor-image img {
+        height: 300px;
     }
 
     .become-tutor-section h2 {
         font-size: 26px;
     }
 }
+
+
+/* featured tutors section */
+.featured-tutors-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 24px;
+    text-align: center;
+    background-color: var(--purple-2);
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.featured-tutors-section h2,
+.home-reviews-section h2 {
+    color: var(--purple);
+    font-size: 28px;
+    margin: 0 0 12px;
+}
+
+.featured-subtitle,
+.reviews-subtitle {
+    color: var(--text);
+    font-size: 16px;
+    margin: 0 0 28px;
+}
+
+.featured-tutors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.featured-tutor-card {
+    background: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 18px;
+    padding: 28px 20px;
+    text-align: center;
+}
+
+.featured-tutor-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #ede7f8;
+    color: var(--purple);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.featured-tutor-card h3 {
+    color: var(--purple);
+    margin: 0 0 12px;
+}
+
+.featured-tutor-card p {
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.featured-tutor-card a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--purple);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.featured-tutor-card a:hover {
+    text-decoration: underline;
+}
+
+/* student reviews section */
+.home-reviews-section {
+    background: #f2eefa;
+    padding: 45px 24px;
+    text-align: center;
+}
+
+.home-reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.home-review-card {
+    background: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 18px;
+    padding: 24px;
+    text-align: left;
+}
+
+.home-review-rating {
+    color: #b78317;
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.home-review-text {
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.home-review-tutor {
+    color: var(--purple);
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.featured-empty {
+    color: var(--text);
+    font-size: 15px;
+    padding: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .featured-tutors-grid,
+    .home-reviews-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .featured-tutors-section,
+    .home-reviews-section {
+        padding: 35px 20px;
+    }
+}
+
+
+/* Welcome Section - Two Photos */
+
+.home-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.home-hero-content {
+    min-width: 0;
+    text-align: center;
+}
+
+/* Yellow Aid text */
+.home-background .home-aid {
+    color: var(--gold-2);
+}
+
+/* Photos */
+.home-hero-image {
+    min-width: 0;
+}
+
+.home-hero-image img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 22px;
+
+    /* slanted image */
+    clip-path: polygon(
+        6% 0%,
+        100% 0%,
+        94% 100%,
+        0% 100%
+    );
+}
+
+/* Welcome heading */
+.home-hero-content h1 {
+    font-size: clamp(42px, 5vw, 65px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 28px;
+    color: var(--purple);
+}
+
+/* first line welcome to */
+.welcome-text {
+    display: block;
+    font-size: 1em;
+
+}
+
+/* second line GatorAid */
+.gator-text {
+    display: block;
+    font-size: 1.1em;
+}
+
+/* yellow Aid text */
+.home-background .home-aid {
+    color: var (--gold-2);
+}
+
+
+/* Search bar */
+.home-hero-content .home-search {
+    width: 100%;
+    max-width: 100%;
+}
+
+.home-hero-content .home-search input {
+    min-width: 0;
+}
+
+.home-explore-link:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .home-hero-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .home-hero-content {
+        grid-row: 1;
+    }
+
+    .home-hero-image:first-child {
+        grid-row: 2;
+    }
+
+    .home-hero-image img {
+        height: 220px;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-hero-content h1 {
+        font-size: clamp(36px, 9vw, 52px);
+    }
+
+    .gator-text {
+        font-size: 1.05em;
+    }
+}
+
 
 
