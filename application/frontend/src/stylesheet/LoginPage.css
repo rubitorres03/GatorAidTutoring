@@ -25,7 +25,6 @@
 
 .auth-forms {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 25px;
   align-items: start;
 }
@@ -123,6 +122,15 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: auth-title-shine 2.9s ease-in-out 1 forwards;
+}
+
+.register-link{
+  display: grid;
+  place-items: center;
+  height: 100px;
+  color: var(--purple-2);
+  text-align: center;
+  
 }
 
 @keyframes auth-title-shine {
