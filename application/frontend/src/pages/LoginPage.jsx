@@ -12,7 +12,7 @@ function LoginPage() {
           or register a new account.
         </p>
 
-        <div className="auth-forms">
+          <div className="auth-forms">
           {/* Login Block */}
           <form className="auth-form">
             <h2>Login</h2>
@@ -41,56 +41,8 @@ function LoginPage() {
               Login
             </Link>
           </form>
-
-          {/* Register Block */}
-          <form className="auth-form">
-            <h2>Register</h2>
-
-            <label htmlFor="register-name">Name</label>
-
-            <input
-              type="text"
-              id="register-name"
-              name="register-name"
-              placeholder="Enter your full name"
-              required
-            />
-
-            <label htmlFor="register-major">Major</label>
-
-            <input
-              type="text"
-              id="register-major"
-              name="register-major"
-              placeholder="Enter your major"
-              required
-            />
-
-            <label htmlFor="register-email">Email</label>
-
-            <input
-              type="text"
-              id="register-email"
-              name="register-email"
-              placeholder="Enter your SFSU email"
-              required
-            />
-
-            <label htmlFor="register-password">Password</label>
-
-            <input
-              type="password"
-              id="register-password"
-              name="register-password"
-              placeholder="Enter your password"
-              required
-            />
-
-            <Link to="/dashboard" className="auth-button">
-              Create Account
-            </Link>
-          </form>
         </div>
+        <Link to="/register" className="register-link"> Click here to create an account</Link>
       </div>
     </main>
   );
