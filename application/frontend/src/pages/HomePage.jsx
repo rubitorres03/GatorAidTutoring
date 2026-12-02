@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { tutors } from "../data/mockTutors";
 import { courses } from "../data/courses";
@@ -11,8 +11,23 @@ function HomePage() {
 
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
-    const featuredTutors = tutors.slice(0,3);
-    const [featuredReviews] = useState([]);
+    const featuredTutors = tutors;
+    // const [featuredReviews] = useState([]);
+    // Temporary sample data frontend testing 
+    const featuredReviews = [
+    {
+        id: 1,
+        rating: 5,
+        comment: "My tutor helped me understand difficult concepts and feel more confident before my exam.",
+        tutorName: "Demo Tutor 1"
+    },
+    {
+        id: 2,
+        rating: 4,
+        comment: "Finding a tutor who worked with my schedule made studying much easier.",
+        tutorName: "Demo Tutor 2"
+    }
+];
 
     // This is used to send it
     // to the Search page as when it gets the query from
@@ -36,6 +51,57 @@ function HomePage() {
             navigate("/listings");
         }
     }
+
+
+    const tutorScrollRef = useRef(null);
+    useEffect(() => {
+    const container = tutorScrollRef.current;
+
+    if (!container) return;
+
+    const interval = setInterval(() => {
+        // Only scroll if more cards can fit off-screen
+        if (container.scrollWidth <= container.clientWidth) {
+            return;
+        }
+
+        // Pause while the user interacts with the cards
+        if (container.matches(":hover, :focus-within")) {
+            return;
+        }
+
+        // Respect reduced motion preferences
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const card = container.querySelector(".featured-tutor-card");
+
+        if (!card) return;
+
+        const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+        const scrollAmount = card.offsetWidth + gap;
+
+        // Return to the beginning after reaching the end
+        if (
+            container.scrollLeft + container.clientWidth >=
+            container.scrollWidth - 5
+        ) {
+            container.scrollTo({
+                left: 0,
+                behavior: "smooth"
+            });
+        } else {
+            container.scrollBy({
+                left: scrollAmount,
+                behavior: "smooth"
+            });
+    } 
+}, 4000);
+
+    return () => clearInterval(interval);
+
+}, [featuredTutors.length]);
 
     return (
         <main>
@@ -61,7 +127,8 @@ function HomePage() {
                 </p>
 
                 <form onSubmit={handleSearch} className="home-search">
-                    <input type="search" placeholder="Search by Course # or Tutor" value={search} onChange={(event) => setSearch(event.target.value)}/>
+                    <input type="search" placeholder="Search by Course # or Tutor" value={search} onChange={(event) => setSearch(event.target.value)}
+                    autoFocus/>
                     <button type="submit">Find a Tutor</button>
                 </form>
             </div> 
@@ -95,7 +162,7 @@ function HomePage() {
                     Explore tutors at San Francisco State University.
                     </p>
                     {featuredTutors.length > 0 ? (
-                        <div className="featured-tutors-grid">
+                        <div className="featured-tutors-grid" ref={tutorScrollRef}>
                             {featuredTutors.map((tutor) => (
                                 <article className="featured-tutor-card" key={tutor.id}>
                                     <div className="featured-tutor-avatar">
@@ -120,6 +187,53 @@ function HomePage() {
                 )}
             </section>
 
+
+            {/* Tutor Reviews */}
+            <section className="home-reviews-section">
+                <h2>What Our Students Say</h2>
+                <p className="reviews-subtitle">
+                    Hear about the tutoring experiences of fellow Gators.
+                    </p>
+                    {featuredReviews.length > 0 ? (
+                        <div className="home-reviews-grid">
+                            {featuredReviews.slice(0, 2).map((review) => (
+                                <article className="home-review-card" key={review.id}>
+                                    <div className="review-quote">“</div>
+                                    <div
+                                    className="home-review-rating"
+                                    aria-label={`${review.rating} out of 5 stars`}
+                                    >
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                            <span key={star} aria-hidden="true">
+                                                {star <= review.rating ? "★" : "☆"}
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    <p className="home-review-text">
+                                        {review.comment || "No written review provided."}
+                                    </p>
+
+                                    <div className="home-review-author">
+                                        <div className="review-avatar">
+                                            S
+                                        </div>
+
+                                        <div>
+                                            <h3>SFSU Student</h3>
+                                            <p>Tutor: {review.tutorName}</p>
+                                        </div>
+                                    </div>
+
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="reviews-empty">
+                            No student reviews available yet.
+                        </p>
+                    )}
+            </section>
 
             <section className="how-it-works">
                 <h2>How GatorAid Works</h2>

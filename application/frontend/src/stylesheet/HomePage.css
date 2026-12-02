@@ -305,13 +305,15 @@
     grid-template-columns: 1.3fr 1fr;
     align-items: center;
     gap: 30px;
-    max-width: 1200px;
-    margin: 30px auto;
+
+    width: 100%;
+    max-width: none;
+    margin: 0;
     background-color: #f2eefa;
-    border-radius: 32px;
+    border-radius: 0;
     box-sizing: border-box;
     overflow: hidden;
-    padding: 30px 50px 0;
+    padding: 30px 8% 0;
 }
 
 /* Decorative lavender shape */
@@ -383,10 +385,10 @@
 /* Mobile responsiveness */
 @media (max-width: 700px) {
     .become-tutor-section {
-        gap: 24px;
+        gap: 12px;
         grid-template-columns: 1fr;
-        margin: 20px 16px;
-        padding: 30px 20px;
+        margin: 0;
+        padding: 30px 20px 0;
     }
 
     .become-tutor-content {
@@ -410,13 +412,13 @@
 }
 
 
-/* featured tutors section */
+/* meet our tutors section */
 .featured-tutors-section {
     max-width: 1100px;
     margin: 0 auto;
     padding: 45px 24px;
     text-align: center;
-    background-color: var(--purple-2);
+    background-color: #f2eefa;
     width: 100%;
     max-width: none;
     box-sizing: border-box;
@@ -437,9 +439,17 @@
 }
 
 .featured-tutors-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
     gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 0 16px;
+
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple-3) transparent;
 }
 
 .featured-tutor-card {
@@ -448,6 +458,11 @@
     border-radius: 18px;
     padding: 28px 20px;
     text-align: center;
+
+    flex: 0 0 calc((100% - 40px) / 3);
+    min-width: 0;
+    box-sizing: border-box;
+    scroll-snap-align: start;
 }
 
 .featured-tutor-avatar {
@@ -458,7 +473,7 @@
     height: 64px;
     margin: 0 auto 18px;
     border-radius: 50%;
-    background: #ede7f8;
+    background: #f2eefa;
     color: var(--purple);
     font-size: 26px;
     font-weight: 700;
@@ -486,44 +501,117 @@
     text-decoration: underline;
 }
 
-/* student reviews section */
+/* Tutor/Student Reviews section */
 .home-reviews-section {
+    width: 100%;
     background: #f2eefa;
-    padding: 45px 24px;
+    padding: 40px 24px;
     text-align: center;
+    box-sizing: border-box;
 }
 
+.home-reviews-section h2 {
+    color: var(--purple);
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.reviews-subtitle {
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    margin: 0 0 28px;
+}
+
+/* review cards side by side */
 .home-reviews-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    max-width: 900px;
+    gap: 24px;
+    max-width: 1000px;
     margin: 0 auto;
 }
 
 .home-review-card {
+    display: flex;
+    flex-direction: column;
     background: white;
     border: 1px solid var(--purple-3);
-    border-radius: 18px;
-    padding: 24px;
+    border-radius: 24px;
+    padding: 24px 28px;
     text-align: left;
+    min-width: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
+/* Decorative quotation mark */
+.review-quote {
+    color: var(--purple-2);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 0.8;
+    margin-bottom: 8px;
+}
+
+/* Gold rating stars */
 .home-review-rating {
     color: #b78317;
-    font-size: 20px;
-    margin: 0 0 12px;
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
 }
 
+/* Review description */
 .home-review-text {
     color: var(--text);
+    font-size: 16px;
+    font-weight: 400;
     line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin: 0 0 20px;
 }
 
-.home-review-tutor {
+/* Reviewer information */
+.home-review-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #ede5f8;
+    padding-top: 16px;
+    margin-top: auto;
+}
+
+.review-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #ede5f8;
     color: var(--purple);
-    font-weight: 600;
-    margin-top: 16px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.home-review-author h3 {
+    color: var(--purple);
+    font-size: 15px;
+    margin: 0 0 4px;
+}
+
+.home-review-author p {
+    color: var(--text);
+    font-size: 14px;
+    margin: 0;
+}
+
+.reviews-empty {
+    color: var(--text);
+    font-size: 16px;
 }
 
 .featured-empty {
@@ -532,19 +620,23 @@
     padding: 20px;
 }
 
-/* Responsive layout */
+/* Responsive layout for mobile */
 @media (max-width: 700px) {
-    .featured-tutors-grid,
     .home-reviews-grid {
         grid-template-columns: 1fr;
+        gap: 16px
     }
 
-    .featured-tutors-section,
-    .home-reviews-section {
+    .featured-tutors-section {
         padding: 35px 20px;
     }
+    .home-reviews-section {
+        padding: 30px 20px;
+    }
+    .home-review-card {
+        padding: 22px;
+    }
 }
-
 
 /* Welcome Section - Two Photos */
 

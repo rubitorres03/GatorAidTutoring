@@ -16,6 +16,7 @@ import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
+import Footer from "./components/Footer";
 import TutorCreateTransition from "./components/TutorCreateTransition";
 import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
@@ -55,6 +56,9 @@ function App() {
                     }
                 />
             </Routes>
+
+            <Footer />
+            
         </BrowserRouter>
     );
 }
