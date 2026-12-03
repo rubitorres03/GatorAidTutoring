@@ -42,12 +42,7 @@ function Footer() {
             <div className="footer-bottom">
                 <p>
                     © {new Date().getFullYear()} GatorAid |
-                    San Francisco State University |
-                    CSC 648 Team 04
-                </p>
-
-                <p>
-                    A student-developed software engineering project.
+                    San Francisco State University
                 </p>
             </div>
 

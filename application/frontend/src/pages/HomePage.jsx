@@ -26,6 +26,18 @@ function HomePage() {
         rating: 4,
         comment: "Finding a tutor who worked with my schedule made studying much easier.",
         tutorName: "Demo Tutor 2"
+    },
+    {
+        id: 3,
+        rating: 5,
+        comment: "The online sessions during weekends helped me understand my coursework.",
+        tutorName: "Demo Tutor 3"
+    },
+    {
+        id: 4,
+        rating: 5,
+        comment: "A great way to get extra help with my courses.",
+        tutorName: "Demo Tutor 4"
     }
 ];
 
@@ -108,37 +120,50 @@ function HomePage() {
 
             <section className="home-background">
                 <div className="home-hero-layout">
-                    {/* left tutoring photo */} 
-                    <div className="home-hero-image">
-                        <img src={librarytutoring} alt="Tutoring in library" />
-                    </div>
-                    {/*welcome message and search bar */}
-                <div className="home-hero-content">
-                <h1>
-                    <span className="welcome-text">Welcome to</span>
-                    <span className="gator-text">
-                        Gator<span className="home-aid">Aid!</span>
-                    </span>
-                </h1>
+                    {/* Welcome message and search on the left */}
+                    <div className="home-hero-content">
+                    <h1>
+                <span className="welcome-text">Welcome to</span>
+                <span className="gator-text">
+                    Gator<span className="home-aid">Aid!</span>
+                </span>
+            </h1>
 
-                <p>
-                    Find SFSU student tutors who can help
-                    you succeed in your classes.
-                </p>
+            <p>
+                Find SFSU student tutors who can help
+                you succeed in your classes.
+            </p>
 
-                <form onSubmit={handleSearch} className="home-search">
-                    <input type="search" placeholder="Search by Course # or Tutor" value={search} onChange={(event) => setSearch(event.target.value)}
-                    autoFocus/>
-                    <button type="submit">Find a Tutor</button>
-                </form>
-            </div> 
+            <form onSubmit={handleSearch} className="home-search">
+                <input
+                    type="search"
+                    placeholder="Search by Course # or Tutor"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    autoFocus
+                />
 
-            {/* right student photo */}
-            <div className="home-hero-image">
-                <img src={glassesstudent} alt="picture of boy student" />
-            </div>
-            </div>
-            </section>
+                <button type="submit">Find a Tutor</button>
+            </form>
+        </div>
+
+        {/* Both photos on the right */}
+        <div className="home-hero-photos">
+            <img
+                src={librarytutoring}
+                alt="Students studying together"
+                className="hero-photo-square"
+            />
+
+            <img
+                src={glassesstudent}
+                alt="Student holding books"
+                className="hero-photo-circle"
+            />
+        </div>
+
+    </div>
+</section> 
 
             <section className="become-tutor-section">
                 <div className="become-tutor-content">
@@ -196,7 +221,7 @@ function HomePage() {
                     </p>
                     {featuredReviews.length > 0 ? (
                         <div className="home-reviews-grid">
-                            {featuredReviews.slice(0, 2).map((review) => (
+                            {featuredReviews.slice(0, 4).map((review) => (
                                 <article className="home-review-card" key={review.id}>
                                     <div className="review-quote">“</div>
                                     <div
@@ -235,41 +260,66 @@ function HomePage() {
                     )}
             </section>
 
-            <section className="how-it-works">
-                <h2>How GatorAid Works</h2>
+            <section className="what-we-offer">
+                <h2>What We Offer</h2>
                 <p className="how-subtitle">
-                    Finding a tutor is easy! Just follow these simple steps.
-                </p>
+        Tutoring designed around you.
+    </p>
 
-                <div className="steps-grid">
+    <div className="steps-grid">
 
-                    <div className="step-card">
-                        <div className="step-number">1</div>
-                        <h3>Find a Tutor</h3>
-                        <p>
-                            Search by SFSU course or browse available tutors.
-                        </p>
-                    </div>
+        {/* Peer Tutoring */}
+        <div className="step-card">
+            <div className="service-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 10l10-5 10 5-10 5-10-5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                    <path d="M22 10v6" />
+                </svg>
+            </div>
 
-                    <div className="step-card">
-                        <div className="step-number">2</div>
-                        <h3>Explore Profiles</h3>
-                        <p>
-                            View tutor profiles, supported courses, and tutoring availability.
-                        </p>
-                    </div>
+            <h3>Peer Tutoring</h3>
+            <p>
+                Connect with fellow SFSU students who
+                understand your courses and academic needs.
+            </p>
+        </div>
 
-                    <div className="step-card">
-                        <div className="step-number">3</div>
-                        <h3>Connect with a Tutor</h3>
-                        <p>
-                            Message tutors to discuss your academic needs and tutoring options.
-                        </p>
-                    </div>
+        {/* Flexible Learning */}
+        <div className="step-card">
+            <div className="service-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="3" width="16" height="13" rx="2" />
+                    <path d="M4 16l-2 4h20l-2-4" />
+                    <path d="M10 18h4" />
+                </svg>
+            </div>
 
-                </div>
-                </section>
-        </main>
+            <h3>Flexible Learning</h3>
+            <p>
+                Choose between online and in-person tutoring.
+            </p>
+        </div>
+
+        {/* Easy Scheduling */}
+        <div className="step-card">
+            <div className="service-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                    <path d="M8 15h2M14 15h2M8 18h2M14 18h2" />
+                </svg>
+            </div>
+
+            <h3>Easy Scheduling</h3>
+            <p>
+                Explore tutor availability and request
+                sessions that fit your schedule.
+            </p>
+        </div>
+    </div>
+    </section>
+    </main>
     );
   
 }

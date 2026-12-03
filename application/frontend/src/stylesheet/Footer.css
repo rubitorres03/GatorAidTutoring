@@ -4,7 +4,7 @@
     width: 100%;
     background-color: var(--purple);
     color: white;
-    padding: 32px 24px 18px;
+    padding: 20px 24px 12px;
     box-sizing: border-box;
 }
 
@@ -21,10 +21,10 @@
 .footer-logo {
     display: inline-block;
     color: white;
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 800;
     text-decoration: none;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .footer-logo span {
@@ -36,7 +36,7 @@
     color: white;
     font-size: 17px;
     font-weight: 700;
-    margin: 0 0 14px;
+    margin: 0 0 6px;
 }
 
 /* Footer descriptions */
@@ -55,7 +55,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 6px;
 }
 
 .site-footer .footer-links a,
@@ -77,8 +77,8 @@
 /* Bottom copyright section */
 .footer-bottom {
     max-width: 1200px;
-    margin: 24px auto 0;
-    padding-top: 16px;
+    margin: 16px auto 0;
+    padding-top: 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.25);
     text-align: center;
 }

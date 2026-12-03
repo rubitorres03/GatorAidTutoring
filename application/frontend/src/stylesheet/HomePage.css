@@ -1,7 +1,7 @@
 .home-background {
     position: relative;
     z-index: 1;
-    background-color: #dfd9ec;
+    background-color: #f2eefa;
     padding: 30px 25px;
     text-align: center;
 }
@@ -16,10 +16,12 @@
     color: black;
     font-family: inherit;
     font-weight: 400;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
-    max-width: 600px;
-    margin: 0 auto 20px;
+    letter-spacing: -0.2px;
+    max-width: 450px;
+    margin: 0 0 24px;
+    text-align: left;
 }
 
 .home-background > a {
@@ -219,84 +221,6 @@
     }
 }
 
-
-/* How GatorAid Works section */
-
-.how-it-works {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 40px 24px 50px;
-    text-align: center;
-}
-
-.how-it-works h2 {
-    color: var(--purple);
-    font-size: 30px;
-    margin: 0 0 12px;
-}
-
-.how-subtitle {
-    color: var(--text);
-    font-size: 17px;
-    margin: 0 0 24px;
-}
-
-.steps-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-}
-
-.step-card {
-    background-color: white;
-    border: 1px solid var(--purple-3);
-    border-radius: 18px;
-    padding: 24px 20px;
-    text-align: center;
-}
-
-.step-number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 46px;
-    height: 46px;
-    margin: 0 auto 16px;
-
-    background-color: var(--purple);
-    color: white;
-    border-radius: 50%;
-
-    font-size: 20px;
-    font-weight: 700;
-}
-
-.step-card h3 {
-    color: var(--purple);
-    font-size: 20px;
-    margin: 0 0 14px;
-}
-
-.step-card p {
-    color: var(--text);
-    font-size: 16px;
-    line-height: 1.6;
-    margin: 0;
-}
-
-/* Responsive layout */
-@media (max-width: 700px) {
-    .how-it-works {
-        padding: 50px 20px;
-    }
-
-    .steps-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-}
-
 /* Become a Tutor Section */
 
 .become-tutor-section {
@@ -314,6 +238,8 @@
     box-sizing: border-box;
     overflow: hidden;
     padding: 30px 8% 0;
+    border-top: 2px solid rgba(255, 255, 255, 0.85);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.85); 
 }
 
 /* Decorative lavender shape */
@@ -411,7 +337,6 @@
     }
 }
 
-
 /* meet our tutors section */
 .featured-tutors-section {
     max-width: 1100px;
@@ -505,14 +430,14 @@
 .home-reviews-section {
     width: 100%;
     background: #f2eefa;
-    padding: 40px 24px;
+    padding: 30px 24px;
     text-align: center;
     box-sizing: border-box;
 }
 
 .home-reviews-section h2 {
     color: var(--purple);
-    font-size: 30px;
+    font-size: 26px;
     font-weight: 700;
     margin: 0 0 12px;
 }
@@ -528,9 +453,9 @@
 /* review cards side by side */
 .home-reviews-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    max-width: 1000px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 1200px;
     margin: 0 auto;
 }
 
@@ -539,8 +464,8 @@
     flex-direction: column;
     background: white;
     border: 1px solid var(--purple-3);
-    border-radius: 24px;
-    padding: 24px 28px;
+    border-radius: 18px;
+    padding: 16px 18px;
     text-align: left;
     min-width: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -549,37 +474,37 @@
 /* Decorative quotation mark */
 .review-quote {
     color: var(--purple-2);
-    font-size: 64px;
+    font-size: 40px;
     font-weight: 700;
     line-height: 0.8;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 /* Gold rating stars */
 .home-review-rating {
     color: #b78317;
-    font-size: 22px;
-    letter-spacing: 3px;
-    margin-bottom: 14px;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
 }
 
 /* Review description */
 .home-review-text {
     color: var(--text);
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.5;
     overflow-wrap: anywhere;
-    margin: 0 0 20px;
+    margin: 0 0 16px;
 }
 
 /* Reviewer information */
 .home-review-author {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     border-top: 1px solid #ede5f8;
-    padding-top: 16px;
+    padding-top: 12px;
     margin-top: auto;
 }
 
@@ -588,12 +513,12 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background-color: #ede5f8;
     color: var(--purple);
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -621,10 +546,13 @@
 }
 
 /* Responsive layout for mobile */
-@media (max-width: 700px) {
+@media (max-width: 600px) {
     .home-reviews-grid {
         grid-template-columns: 1fr;
-        gap: 16px
+    }
+
+    .home-review-card {
+        padding: 18px;
     }
 
     .featured-tutors-section {
@@ -638,21 +566,20 @@
     }
 }
 
-/* Welcome Section - Two Photos */
+/* Photos section */
 
 .home-hero-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: 1.1fr 1fr;
     align-items: center;
-    gap: 28px;
-
-    max-width: 1500px;
+    gap: 50px;
+    max-width: 1200px;
     margin: 0 auto;
 }
 
 .home-hero-content {
     min-width: 0;
-    text-align: center;
+    text-align: left;
 }
 
 /* Yellow Aid text */
@@ -661,46 +588,66 @@
 }
 
 /* Photos */
-.home-hero-image {
-    min-width: 0;
+/* Photo layout on the right */
+.home-hero-photos {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    height: 300px;
+    margin: 0 auto;
 }
 
-.home-hero-image img {
-    display: block;
-    width: 100%;
-    height: 280px;
+/* Rounded rectangular tutoring photo */
+.hero-photo-square {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 61%;
+    aspect-ratio: 1.5 / 1;
     object-fit: cover;
-    border-radius: 22px;
+    object-position: center;
+    border-radius: 24px;
+    border: 4px solid white;
+    box-sizing: border-box;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
 
-    /* slanted image */
-    clip-path: polygon(
-        6% 0%,
-        100% 0%,
-        94% 100%,
-        0% 100%
-    );
+/* Circular student portrait */
+.hero-photo-circle {
+    position: absolute;
+    right: 0;
+    bottom: 20px;
+    width: 43%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 79% center;
+    border-radius: 50%;
+    border: 4px solid white;
+    box-sizing: border-box;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
 /* Welcome heading */
 .home-hero-content h1 {
-    font-size: clamp(42px, 5vw, 65px);
-    font-weight: 800;
-    line-height: 1.15;
-    margin: 0 0 28px;
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -1.8px;
+    margin: 0 0 20px;
     color: var(--purple);
 }
 
 /* first line welcome to */
 .welcome-text {
     display: block;
-    font-size: 1em;
+    font-size: 0.85em;
 
 }
 
 /* second line GatorAid */
 .gator-text {
     display: block;
-    font-size: 1.1em;
+    font-size: 1.15em;
 }
 
 /* yellow Aid text */
@@ -752,6 +699,107 @@
         font-size: 1.05em;
     }
 }
+
+
+/* What We Offer Section */
+
+.what-we-offer {
+    width: 100%;
+    background-color: #eae4f8;
+    padding: 40px 24px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.what-we-offer h2 {
+    color: var(--purple);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    margin: 0 0 8px;
+}
+
+.how-subtitle {
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    margin: 0 0 28px;
+}
+
+/* Three service cards */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.step-card {
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 18px;
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Lavender circles behind icons */
+.service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 18px;
+    background-color: #e8dff7;
+    color: var(--purple);
+    border-radius: 50%;
+}
+
+/* SVG icon styling */
+.service-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.step-card h3 {
+    color: var(--purple);
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.step-card p {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 700px) {
+    .what-we-offer {
+        padding: 30px 20px;
+    }
+
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .step-card {
+        padding: 24px 20px;
+    }
+}
+
 
 
 
