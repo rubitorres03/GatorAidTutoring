@@ -1,6 +1,7 @@
 import {useState} from "react";
 import "../stylesheet/Dashboard.css";
 import { Link } from "react-router-dom";
+import AvailabilityManager from "../components/AvailabilityManager";
 
 function Dashboard() {
     const [activeView, setActiveView] = useState("student");
@@ -102,7 +103,7 @@ function Dashboard() {
                         </Link>
                     </div>
 
-                    {/* Students apply for a tutor profile first; listings come after. */}
+                    {/* students apply for tutor profile first... listings come after. */}
                     <div className="dashboard-card tutor-application-card">
                         <h3>Want to become a tutor?</h3>
                         <p>Apply for a tutor profile and share your knowledge with other SFSU students.</p>
@@ -115,7 +116,8 @@ function Dashboard() {
                 </div>
                 )}
 
-                {activeView === "tutor" && (<div className="dashboard-bottom-grid">
+                {activeView === "tutor" && (<>
+                <div className="dashboard-bottom-grid">
 
                     <div className="dashboard-card create-listing-card">
                         <h3>Create a tutoring session</h3>
@@ -127,7 +129,8 @@ function Dashboard() {
                     </div>
 
                 </div>
-                )}
+                <AvailabilityManager />
+                </>)}
             </section>
         </main>
     );
