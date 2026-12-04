@@ -1,0 +1,117 @@
+.site-footer {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    background-color: var(--purple);
+    color: white;
+    padding: 20px 24px 12px;
+    box-sizing: border-box;
+}
+
+/* Three columns */
+.footer-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* GatorAid logo */
+.footer-logo {
+    display: inline-block;
+    color: white;
+    font-size: 24px;
+    font-weight: 800;
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+
+.footer-logo span {
+    color: var(--gold-2);
+}
+
+/* Footer headings */
+.footer-content h3 {
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+/* Footer descriptions */
+.footer-content p {
+    color: #e5dff3;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0;
+}
+
+/* Navigation links */
+.site-footer .footer-links,
+.site-footer .footer-about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.site-footer .footer-links a,
+.site-footer .footer-about a {
+    display: block;
+    color: #e5dff3;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-footer .footer-links a:hover,
+.site-footer .footer-about a:hover {
+    color: var(--gold-2);
+    text-decoration: underline;
+}
+
+/* Bottom copyright section */
+.footer-bottom {
+    max-width: 1200px;
+    margin: 16px auto 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    text-align: center;
+}
+
+.footer-bottom p {
+    color: #e5dff3;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 4px 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 700px) {
+    .site-footer {
+        padding: 28px 20px 16px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        text-align: center;
+    }
+
+    .footer-content p {
+        margin: 0 auto;
+    }
+
+    .site-footer .footer-links,
+    .site-footer .footer-about {
+        align-items: center;
+    }
+
+    .footer-bottom {
+        margin-top: 20px;
+    }
+}
