@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { formatDate, formatTime } from "../utils/formatDateTime";
-import { setCurrentAccountId } from "../services/currentAccount";
 
 // Small pieces shared by the student and tutor dashboards.
 
@@ -110,33 +109,6 @@ export function TutorApplicationCard() {
             <Link to="/profile/tutor/create" className="dashboard-button">
                 Apply to Become a Tutor
             </Link>
-        </div>
-    );
-}
-
-// The accounts the demo switcher offers (ids from mockdata.sql)
-const DEMO_ACCOUNTS = [
-    { id: 2, label: "Maya Chen: tutor with requests" },
-    { id: 3, label: "Daniel Ortiz: tutor who also books sessions" },
-    { id: 7, label: "Sam Nguyen: student" },
-    { id: 10, label: "Morgan Lee: student, no tutor profile" },
-];
-
-// Lets testers switch accounts until there is a real login.
-// Remove together with services/currentAccount.js.
-export function DemoAccountSwitcher({ accountId }) {
-    return (
-        <div className="dashboard-demo-switcher">
-            <label htmlFor="demo-account">Demo: viewing as</label>
-            <select
-                id="demo-account"
-                value={accountId}
-                onChange={(event) => setCurrentAccountId(Number(event.target.value))}
-            >
-                {DEMO_ACCOUNTS.map((account) => (
-                    <option key={account.id} value={account.id}>{account.label}</option>
-                ))}
-            </select>
         </div>
     );
 }

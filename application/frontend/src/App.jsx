@@ -22,14 +22,18 @@ import TutorCreateTransition from "./components/TutorCreateTransition";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
+import { useCurrentAccountId } from "./services/useCurrentAccountId";
 
 function App() {
+    const accountId = useCurrentAccountId();
+
     return (
         <BrowserRouter>
             {/*<ParticleBackground />*/}
             <TopBar />
 
-            <Routes>
+            {/* Keyed by account so every page reloads its data when the demo view changes */}
+            <Routes key={accountId}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/team" element={<TeamPage />} />
                 <Route path="/about/:name" element={<AboutPage />} />

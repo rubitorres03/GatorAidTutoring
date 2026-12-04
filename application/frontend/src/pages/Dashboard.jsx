@@ -2,16 +2,12 @@ import { useEffect, useState } from "react";
 import "../stylesheet/Dashboard.css";
 import StudentDashboard from "../components/StudentDashboard";
 import TutorDashboard from "../components/TutorDashboard";
-import { DemoAccountSwitcher } from "../components/DashboardParts";
-import { getCurrentAccountId, onCurrentAccountChange } from "../services/currentAccount";
+import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import { getMyTutorProfile } from "../services/profileService";
 
 function Dashboard() {
     const [activeView, setActiveView] = useState("student");
-    const [accountId, setAccountId] = useState(getCurrentAccountId);
-
-    // Reload both views when the demo account changes
-    useEffect(() => onCurrentAccountChange(() => setAccountId(getCurrentAccountId())), []);
+    const accountId = useCurrentAccountId();
 
     // Only accounts with a tutor profile get the Tutor Dashboard.
     // `checked` remembers which account the answer belongs to, so a stale
@@ -41,8 +37,6 @@ function Dashboard() {
 
             <p>Welcome to your GatorAid dashboard!</p>
             </section>
-
-            <DemoAccountSwitcher accountId={accountId} />
 
             {isTutor && (
             <div className="profile-view-toggle">
