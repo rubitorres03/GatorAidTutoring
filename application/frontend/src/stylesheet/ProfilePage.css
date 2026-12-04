@@ -326,23 +326,3 @@
     padding: 60px 25px;
     color: var(--rock);
 }
-
-.profile-page section.demo-create-tutor {
-    text-align: center;
-}
-
-.demo-create-tutor-link {
-    display: inline-block;
-    padding: 10px 18px;
-    border: 2px dashed var(--purple);
-    border-radius: 12px;
-    color: var(--purple);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.demo-create-tutor-link:hover,
-.demo-create-tutor-link:focus-visible {
-    background: var(--purple);
-    color: #fff;
-}

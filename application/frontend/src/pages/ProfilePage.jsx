@@ -162,13 +162,6 @@ function ProfilePage() {
                                 </div>
                             </div>
                         </section>
-
-                        {/* Demo only: walk through the application form without changing this account */}
-                        <section className="demo-create-tutor">
-                            <Link to="/profile/tutor/create?demo=1" className="demo-create-tutor-link">
-                                Demo: Create Tutor Profile
-                            </Link>
-                        </section>
                     </>
                 ) : (
                     <section className="no-tutor-profile">
