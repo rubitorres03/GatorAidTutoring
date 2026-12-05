@@ -47,6 +47,7 @@ function Dashboard() {
                                     aria-label="Create tutor listing"
                                     title="Create tutor listing">
                                 </Link>
+                            
                             )}
                         </div>
                     
@@ -58,6 +59,7 @@ function Dashboard() {
                     </div>
 
                     <p>Your tutoring sessions will appear here.</p>
+                    <Link to="/calendarpage">View My Calendar </Link>
                 </div>
 
                     <div className="dashboard-card">

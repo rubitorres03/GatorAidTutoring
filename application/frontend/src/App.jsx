@@ -21,6 +21,7 @@ import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
+import CalendarPage from "./pages/CalendarPage";
 
 function App() {
     return (
@@ -45,6 +46,7 @@ function App() {
                 <Route path="/messages/reply/:id" element={<MessagePage mode="tutor" />} />
                 <Route path="/tutors/:id" element={<TutorProfilePage />} />
                 <Route path="/register" element={<RegisterPage/>} />
+                <Route path="/calendarpage" element={<CalendarPage/>} />
 
                 <Route
                     path="/profile/tutor/create"

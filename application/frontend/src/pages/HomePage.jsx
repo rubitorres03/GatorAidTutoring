@@ -47,7 +47,6 @@ function HomePage() {
                     <button type="submit">Find a Tutor</button>
                 </form>
 
-                <Link to="/listings">Explore Tutors</Link>
             </section>
 
             <section className="how-it-works">

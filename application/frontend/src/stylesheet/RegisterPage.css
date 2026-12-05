@@ -6,8 +6,14 @@
   box-sizing: border-box;
 }
 
+.register-header {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
 .register-container {
-  max-width: 500px;
+  max-width: 35%;
   margin: 0 auto;
 }
 
@@ -26,6 +32,11 @@
   color: var(--purple);
   margin: 0 0 24px;
   text-align: center;
+}
+
+.register-footer {
+  text-align: center;
+  color: var(--purple)
 }
 
 /* Mobile */
