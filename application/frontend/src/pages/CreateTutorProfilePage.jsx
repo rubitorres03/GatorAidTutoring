@@ -10,8 +10,8 @@ import {
 } from "../services/profileService";
 import "../stylesheet/CreateTutorProfilePage.css";
 
-// Students apply to tutor here (FR 7). Fields follow TUTOR_PROFILE plus its
-// TUTOR_PROFILE_COURSE and TUTOR_PROFILE_TAG rows (M2 §2.2.2). A new profile
+// Students apply to tutor here. Fields follow TUTOR_PROFILE plus its
+// TUTOR_PROFILE_COURSE and TUTOR_PROFILE_TAG rows. A new profile
 // starts Pending and becomes public once an administrator approves it.
 
 // Adds the id if it's missing, removes it if it's there
@@ -97,6 +97,7 @@ function CreateTutorProfilePage() {
     const [tagIds, setTagIds] = useState([]);
 
     const [options, setOptions] = useState(null);
+    const [loadError, setLoadError] = useState(false);
     const [existingProfile, setExistingProfile] = useState(null);
     const [triedSubmit, setTriedSubmit] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -105,10 +106,24 @@ function CreateTutorProfilePage() {
 
     // Load the course and tag choices, and check whether this account already has a profile
     useEffect(() => {
-        Promise.all([getTutorProfileFormOptions(), getMyTutorProfile()]).then(([formOptions, profile]) => {
-            setOptions(formOptions);
-            setExistingProfile(demoMode ? null : profile);
-        });
+        let active = true;
+
+        Promise.all([getTutorProfileFormOptions(), getMyTutorProfile()])
+            .then(([formOptions, profile]) => {
+                if (active) {
+                    setOptions(formOptions);
+                    setExistingProfile(demoMode ? null : profile);
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setLoadError(true);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
     }, [demoMode]);
 
     const profile = { tutor_profile_bio: bio, session_modality: modality, course_ids: courseIds, tag_ids: tagIds };
@@ -138,6 +153,16 @@ function CreateTutorProfilePage() {
         } finally {
             setSubmitting(false);
         }
+    }
+
+    if (loadError) {
+        return (
+            <main className="create-tutor-page">
+                <div className="create-tutor-container">
+                    <p role="alert">We could not load the application form. Please refresh the page or log in again.</p>
+                </div>
+            </main>
+        );
     }
 
     if (!options) {

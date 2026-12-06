@@ -11,27 +11,43 @@ import { useSessionActions } from "./useSessionActions";
 import { cancelAppointment, getStudentAppointments } from "../services/appointmentService";
 import { getMyTutorProfile } from "../services/profileService";
 
-// Student side of the dashboard (FR 9, 22.1, 10): the student's session
-// requests and booked sessions with their status, cancelling, and rating a
-// tutor after a completed session.
+// Student side of the dashboard: the student's session requests and booked
+// sessions with their status, cancelling, and rating a tutor after a
+// completed session.
 function StudentDashboard() {
     const [data, setData] = useState(null);
+    const [loadError, setLoadError] = useState(false);
     const [version, setVersion] = useState(0);
     const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
 
     useEffect(() => {
         let active = true;
 
-        Promise.all([getStudentAppointments(), getMyTutorProfile()]).then(([appointments, tutorProfile]) => {
-            if (active) {
-                setData({ appointments, tutorProfile });
-            }
-        });
+        // The tutor profile lookup is optional here: if it fails the sessions
+        // still show, and the tutor application card is simply left out.
+        const tutorProfileLookup = getMyTutorProfile().catch(() => undefined);
+
+        Promise.all([getStudentAppointments(), tutorProfileLookup])
+            .then(([appointments, tutorProfile]) => {
+                if (active) {
+                    setLoadError(false);
+                    setData({ appointments, tutorProfile });
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setLoadError(true);
+                }
+            });
 
         return () => {
             active = false;
         };
     }, [version]);
+
+    if (loadError && !data) {
+        return <p className="dashboard-loading" role="alert">We could not load your dashboard. Please refresh the page or log in again.</p>;
+    }
 
     if (!data) {
         return <p className="dashboard-loading" role="status">Loading your dashboard...</p>;
@@ -118,8 +134,8 @@ function StudentDashboard() {
                     </Link>
                 </div>
 
-                {/* Each account has at most one Tutor Profile */}
-                {!tutorProfile && <TutorApplicationCard />}
+                {/* Each account has at most one Tutor Profile. `undefined` means the lookup failed, so the card is hidden. */}
+                {tutorProfile === null && <TutorApplicationCard />}
             </div>
         </section>
     );

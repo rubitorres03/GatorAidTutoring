@@ -9,7 +9,7 @@ export function StatusBadge({ status }) {
 }
 
 // One tutoring session. `perspective` decides whose name is shown:
-// tutors see the student (linked to their profile, FR 15.1), students see the tutor.
+// tutors see the student (linked to their profile), students see the tutor.
 // `children` are the action buttons.
 export function SessionCard({ appointment, perspective, error, children }) {
     const isTutorView = perspective === "tutor";

@@ -2,10 +2,10 @@
 // Reads and writes the in-memory mock tables in data/mockDb.js; when the
 // backend is ready only these function bodies change.
 //
-// Status flow (M2 §5.1.14): a listing request starts Requested, the tutor
+// Status flow: a listing request starts Requested, the tutor
 // confirms it (Confirmed) or declines it (Cancelled), and a Confirmed
 // session becomes Completed after it takes place. Either side can cancel a
-// Requested or Confirmed session (FR 22.1).
+// Requested or Confirmed session.
 
 import {
     APPOINTMENT,
@@ -77,7 +77,7 @@ function findOwnAppointment(appointmentId, side) {
     return appointment;
 }
 
-// Two sessions overlap when each one starts before the other ends (M2 §5.5)
+// Two sessions overlap when each one starts before the other ends
 function overlaps(a, b) {
     if (a.appointment_date !== b.appointment_date) {
         return false;
@@ -88,7 +88,7 @@ function overlaps(a, b) {
     return aStart < bStart + b.session_length && bStart < aStart + a.session_length;
 }
 
-// Tutor accepts a request (FR 26). Rejected if it would overlap another of
+// Tutor accepts a request. Rejected if it would overlap another of
 // the tutor's Confirmed sessions or falls on a blocked date.
 // Later: POST /api/appointments/:id/confirm
 export async function confirmAppointment(appointmentId) {
@@ -123,7 +123,7 @@ export async function confirmAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
-// Tutor turns down a request (FR 26)
+// Tutor turns down a request
 // Later: POST /api/appointments/:id/decline
 export async function declineAppointment(appointmentId) {
     await fakeNetworkDelay();
@@ -137,7 +137,7 @@ export async function declineAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
-// Student or tutor cancels a requested or confirmed session (FR 22.1)
+// Student or tutor cancels a requested or confirmed session
 // Later: POST /api/appointments/:id/cancel
 export async function cancelAppointment(appointmentId) {
     await fakeNetworkDelay();
@@ -151,7 +151,7 @@ export async function cancelAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
-// Tutor marks a confirmed session as completed after it ends (FR 26.1)
+// Tutor marks a confirmed session as completed after it ends
 // Later: POST /api/appointments/:id/complete
 export async function completeAppointment(appointmentId) {
     await fakeNetworkDelay();

@@ -5,7 +5,7 @@ import { REVIEW_TEXT_MAX, reviewProblem, submitReview } from "../services/review
 import { formatShortDate } from "../utils/formatDateTime";
 import "../stylesheet/ProfileActions.css";
 
-// A student rates a tutor once per completed session (FR 10), reached from
+// A student rates a tutor once per completed session, reached from
 // "Rate Tutor" on the student dashboard. New reviews start Pending until an
 // administrator approves them.
 function RateTutorPage() {

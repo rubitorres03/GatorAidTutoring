@@ -11,22 +11,28 @@ function Dashboard() {
 
     // Only accounts with a tutor profile get the Tutor Dashboard.
     // `checked` remembers which account the answer belongs to, so a stale
-    // answer from the previous demo account is never used.
-    const [checked, setChecked] = useState({ accountId: null, isTutor: false });
+    // answer from the previous demo account is never used. `failed` is set
+    // when the lookup itself errored, in which case the student view is shown.
+    const [checked, setChecked] = useState({ accountId: null, isTutor: false, failed: false });
 
     useEffect(() => {
         let active = true;
-        getMyTutorProfile().then((profile) => {
-            if (active) {
-                setChecked({ accountId, isTutor: profile !== null });
-            }
-        });
+        getMyTutorProfile()
+            .then((profile) => ({ accountId, isTutor: profile !== null, failed: false }))
+            .catch(() => ({ accountId, isTutor: false, failed: true }))
+            .then((result) => {
+                if (active) {
+                    setChecked(result);
+                }
+            });
         return () => {
             active = false;
         };
     }, [accountId]);
 
-    const isTutor = checked.accountId === accountId && checked.isTutor;
+    const isCurrent = checked.accountId === accountId;
+    const isTutor = isCurrent && checked.isTutor;
+    const lookupFailed = isCurrent && checked.failed;
     const view = isTutor ? activeView : "student";
 
     return (
@@ -37,6 +43,13 @@ function Dashboard() {
 
             <p>Welcome to your GatorAid dashboard!</p>
             </section>
+
+            {lookupFailed && (
+                <p className="dashboard-loading" role="alert">
+                    We could not check your tutor profile, so only the student dashboard is shown.
+                    If you are a tutor, log in or refresh the page.
+                </p>
+            )}
 
             {isTutor && (
             <div className="profile-view-toggle">

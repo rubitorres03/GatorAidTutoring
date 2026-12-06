@@ -8,20 +8,35 @@ import "../stylesheet/ProfilePage.css";
 function ProfilePage() {
     const [activeView, setActiveView] = useState("student");
     const [data, setData] = useState(null);
+    const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
         let active = true;
 
-        Promise.all([getMyAccountProfile(), getMyTutorProfile()]).then(([profile, tutorProfile]) => {
-            if (active) {
-                setData({ profile, tutorProfile });
-            }
-        });
+        Promise.all([getMyAccountProfile(), getMyTutorProfile()])
+            .then(([profile, tutorProfile]) => {
+                if (active) {
+                    setData({ profile, tutorProfile });
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setLoadError(true);
+                }
+            });
 
         return () => {
             active = false;
         };
     }, []);
+
+    if (loadError) {
+        return (
+            <main className="profile-page">
+                <p className="profile-loading" role="alert">We could not load your profile. Please refresh the page or log in again.</p>
+            </main>
+        );
+    }
 
     if (!data) {
         return (

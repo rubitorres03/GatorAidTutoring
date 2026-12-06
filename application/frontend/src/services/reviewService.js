@@ -1,4 +1,4 @@
-// Reviews (REVIEW rows): a student rates a tutor once per Completed session (FR 10).
+// Reviews (REVIEW rows): a student rates a tutor once per Completed session.
 // Reads and writes the in-memory mock tables in data/mockDb.js; when the
 // backend is ready only these function bodies change.
 

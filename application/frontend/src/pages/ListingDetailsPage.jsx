@@ -102,7 +102,7 @@ function ListingDetailsPage() {
                 >
                   Message Tutor
                 </Link>
-                {/* Rating happens per completed session, from the student dashboard (FR 10) */}
+                {/* Rating happens per completed session, from the student dashboard */}
               </div>
             </article>
         ) : null}

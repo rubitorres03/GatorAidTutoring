@@ -23,29 +23,38 @@ import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
 
-// Tutor side of the dashboard (FR 25, 26, 26.1, 22.1): session requests to
-// accept or decline, upcoming sessions to cancel or mark completed, and the
-// tutor's listings.
+// Tutor side of the dashboard: session requests to accept or decline,
+// upcoming sessions to cancel or mark completed, and the tutor's listings.
 function TutorDashboard() {
     const [data, setData] = useState(null);
+    const [loadError, setLoadError] = useState(false);
     const [version, setVersion] = useState(0);
     const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
 
     useEffect(() => {
         let active = true;
 
-        Promise.all([getMyTutorProfile(), getTutorAppointments(), getMyListings()]).then(
-            ([profile, appointments, listings]) => {
+        Promise.all([getMyTutorProfile(), getTutorAppointments(), getMyListings()])
+            .then(([profile, appointments, listings]) => {
                 if (active) {
+                    setLoadError(false);
                     setData({ profile, appointments, listings });
                 }
-            }
-        );
+            })
+            .catch(() => {
+                if (active) {
+                    setLoadError(true);
+                }
+            });
 
         return () => {
             active = false;
         };
     }, [version]);
+
+    if (loadError && !data) {
+        return <p className="dashboard-loading" role="alert">We could not load your tutor dashboard. Please refresh the page or log in again.</p>;
+    }
 
     if (!data) {
         return <p className="dashboard-loading" role="status">Loading your tutor dashboard...</p>;
