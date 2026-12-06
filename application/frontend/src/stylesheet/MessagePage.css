@@ -35,7 +35,7 @@
   padding: 0 8px;
 }
 
-/* shine on hover */
+/* shine on hover 
 .message-fieldset:hover legend {
   color: transparent;
   background-color: var(--purple);
@@ -53,6 +53,7 @@
   -webkit-text-fill-color: transparent;
   animation: message-legend-shine 1.9s ease-in-out 1 forwards;
 }
+*/
 
 @keyframes message-legend-shine {
   from {
@@ -259,4 +260,58 @@
     text-align: center;
     box-sizing: border-box;
   }
+}
+
+/* Messaging inside Dashboard */
+
+.embedded-message-page {
+    min-height: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.embedded-message-page .message-container {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+}
+
+.embedded-message-page .message-fieldset {
+    margin: 0;
+    padding: 14px;
+}
+
+.embedded-message-page .message-form {
+    gap: 12px;
+}
+
+.embedded-message-page .conversation-display {
+    margin: 10px 0;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.embedded-message-page select {
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.embedded-message-page textarea {
+    padding: 10px;
+    height: 100px;
+    min-height: 80px;
+}
+
+.embedded-message-page .message-inbox {
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+.embedded-message-page .message-inbox-item {
+    padding: 10px;
+}
+
+.embedded-message-page .message-submit {
+    padding: 10px 18px;
+    font-size: 14px;
 }

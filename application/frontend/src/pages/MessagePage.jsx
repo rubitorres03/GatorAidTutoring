@@ -15,7 +15,7 @@ function getValidTutorId(id) {
   return String(Math.min(numberId, 3));
 }
 
-function MessagePage({ mode }) {
+function MessagePage({ mode, embedded = false }) {
   const { id } = useParams();
   const validTutorId = getValidTutorId(id);
   const [selectedTutor, setSelectedTutor] = useState(validTutorId);
@@ -90,10 +90,21 @@ function MessagePage({ mode }) {
     setMessage("");
   }
 
+  let pageClass = "message-page";
+  let pageTitle = "New Message";
+
+  if (embedded) {
+      pageClass += " embedded-message-page";
+  }
+
+  if (isTutor) {
+      pageTitle = "Message Inbox";
+  }
+
   return (
-    <main className="message-page">
-      <div className="message-container">
-        <h1>{isTutor ? "Message Inbox" : "New Message"}</h1>
+      <div className={pageClass}>
+        <div className="message-container">
+          <h2>{pageTitle}</h2>
 
         <p className="message-intro">
           {isTutor
@@ -246,13 +257,15 @@ function MessagePage({ mode }) {
                   : isTutor ? "Send Reply" : "Send Message"}
             </button>
 
-            <Link to="/dashboard" className="message-cancel">
-              Back to Dashboard
-            </Link>
+            {!embedded && (
+                <Link to="/dashboard" className="message-cancel">
+                    Back to Dashboard
+                </Link>
+            )}
           </div>
         </form>
       </div>
-    </main>
+    </div>
   );
 }
 
