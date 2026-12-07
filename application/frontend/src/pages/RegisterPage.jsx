@@ -5,6 +5,9 @@ import "../stylesheet/RegisterPage.css";
 function RegisterPage() {
   return (
     <main className="register-page">
+      <div className="register-header">
+        <h1>Register an Account</h1>
+      </div>
       <div className="register-container">
         {/* Register Block */}
         <form className="auth-form">
@@ -50,6 +53,7 @@ function RegisterPage() {
             Create Account
           </Link>
         </form>
+        <Link to="/login" className="register-footer">Already Have an Account?</Link>
       </div>
     </main>
   );
