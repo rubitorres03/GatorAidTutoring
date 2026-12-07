@@ -23,6 +23,7 @@ import TutorCreateTransition from "./components/TutorCreateTransition";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
+import CalendarPage from "./pages/CalendarPage";
 import { useCurrentAccountId } from "./services/useCurrentAccountId";
 import { syncCurrentAccount } from "./services/currentAccount";
 
@@ -57,6 +58,7 @@ function App() {
                 <Route path="/messages/reply/:id" element={<MessagePage mode="tutor" />} />
                 <Route path="/tutors/:id" element={<TutorProfilePage />} />
                 <Route path="/register" element={<RegisterPage/>} />
+                <Route path="/calendarpage" element={<CalendarPage/>} />
 
                 <Route
                     path="/profile/tutor/create"

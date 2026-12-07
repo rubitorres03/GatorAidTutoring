@@ -75,6 +75,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             </div>
 
             <p>Your tutoring sessions are listed below.</p>
+            <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
         </div>
     );
 }
