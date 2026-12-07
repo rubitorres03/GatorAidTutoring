@@ -1,40 +1,204 @@
-
-/* Register Page */
 .register-page {
   min-height: 80vh;
-  padding: 50px 20px 80px;
+  padding: 40px 20px 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   box-sizing: border-box;
 }
 
-.register-container {
-  max-width: 500px;
+.register-page .login-container,
+.register-page .register-container {
+  width: 100%;
+  max-width: 550px;
   margin: 0 auto;
 }
 
-/* Register Form */
-.auth-form {
+.register-page h1 {
+  color: var(--purple);
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.register-page .login-intro,
+.register-page .register-intro {
+  color: var(--rock);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 0 auto 30px;
+}
+
+.register-page .auth-forms {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.register-page .auth-form {
   display: flex;
   flex-direction: column;
-  padding: 28px;
+  padding: 0 28px 28px;
   border: 1px solid var(--purple-3);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.auth-form h2 {
-  color: var(--purple);
-  margin: 0 0 24px;
+.register-page .auth-form h2,
+.register-page .auth-form:hover h2 {
+  background: var(--purple);
+  color: white;
+  -webkit-text-fill-color: white;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  font-size: 26px;
+  font-weight: 700;
   text-align: center;
+  padding: 22px;
+  margin: 0 -28px 28px;
+  animation: none;
 }
 
-/* Mobile */
+.register-page .auth-form label {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.register-page .auth-form label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 0;
+  height: 2px;
+  background-color: var(--gold);
+  transition: width 0.25s ease;
+}
+
+.register-page .auth-form label:has(+ input:focus)::after,
+.register-page .auth-form label:has(+ select:focus)::after {
+  width: 100%;
+}
+
+.register-page .auth-form input,
+.register-page .auth-form select {
+  width: 100%;
+  margin-bottom: 22px;
+  padding: 15px;
+  border: 1px solid var(--purple-3);
+  border-radius: 8px;
+  background-color: white;
+  color: #222;
+  font: inherit;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.register-page .auth-form input::placeholder {
+  color: #888;
+  font-size: 14px;
+}
+
+.register-page .auth-form input:focus-visible,
+.register-page .auth-form select:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(75, 39, 116, 0.12);
+}
+
+.register-page .auth-button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--purple);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.register-page .auth-button:hover {
+  background-color: var(--gold);
+  color: var(--purple);
+  opacity: 1;
+}
+
+.register-page .auth-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.register-page .login-link,
+.register-page .register-link {
+  display: block;
+  width: fit-content;
+  margin: 25px auto 0;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.register-page .login-link:hover,
+.register-page .register-link:hover {
+  color: var(--purple-2);
+}
+
 @media (max-width: 700px) {
   .register-page {
-    padding: 30px 15px 50px;
+    min-height: 75vh;
+    padding: 35px 15px 50px;
   }
 
-  .auth-form {
-    padding: 22px;
+  .register-page .login-container,
+  .register-page .register-container {
+    max-width: 450px;
+  }
+
+  .register-page .auth-form {
+    padding: 0 20px 24px;
+  }
+
+  .register-page .auth-form h2,
+  .register-page .auth-form:hover h2 {
+    padding: 20px;
+    margin: 0 -20px 24px;
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-page .auth-form label::after,
+  .register-page .auth-form input,
+  .register-page .auth-form select,
+  .register-page .auth-button,
+  .register-page .login-link,
+  .register-page .register-link {
+    transition: none;
   }
 }

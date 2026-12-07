@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import MessagePage from "../pages/MessagePage";
 import { formatDate, formatTime } from "../utils/formatDateTime";
 
 // Small pieces shared by the student and tutor dashboards.
@@ -60,8 +61,17 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             </div>
 
             <div className="session-info">
-                <p>Upcoming Sessions: {upcoming}</p>
-                <p>{view === "student" ? "Pending requests" : "Pending student requests"}: {pending}</p>
+                <div className="session-stat">
+                    <span className="session-count">{upcoming}</span>
+                    <span className="session-label">Upcoming Sessions</span>
+                </div>
+
+                <div className="session-stat">
+                    <span className="session-count">{pending}</span>
+                    <span className="session-label">
+                        {view === "student" ? "Pending Requests" : "Pending Student Requests"}
+                    </span>
+                </div>
             </div>
 
             <p>Your tutoring sessions are listed below.</p>
@@ -69,31 +79,54 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
     );
 }
 
-// Messaging is out of scope for now, so this card is unchanged
-export function RecentMessagesCard({ view }) {
+// Messages shown inside the dashboard. The student view writes to tutors,
+// the tutor view reads and answers students.
+export function DashboardMessages({ view }) {
     return (
-        <div className="dashboard-card">
-            <h3>Recent Messages</h3>
-
-            <p>No new messages.</p>
-            <Link
-                to={view === "student" ? "/messages/new/1" : "/messages/reply/1"}
-                className="dashboard-link"
-            >
-                {view === "student" ? "Send a Message" : "View Message Inbox"}
-            </Link>
-        </div>
+        <section className="dashboard-card dashboard-messages">
+            <MessagePage key={view} mode={view} embedded={true} />
+        </section>
     );
 }
 
 export function MyProfileCard() {
     return (
         <div className="dashboard-card profile-card">
-            <h3>My Profile</h3>
-            <p>View and edit your student information.</p>
+            <div className="profile-card-heading">
+                <h3>My Profile</h3>
+            </div>
 
-            <Link to="/profile" className="dashboard-link">
-                View My Profile
+            <p>Manage your personal and academic information.</p>
+
+            <Link to="/profile" className="manage-profile-button">
+                <span>Manage Profile</span>
+                <span aria-hidden="true">→</span>
+            </Link>
+        </div>
+    );
+}
+
+export function FindTutorCard() {
+    return (
+        <div className="dashboard-card find-tutor-card">
+            <h3>Looking for tutoring help?</h3>
+            <p>Find a tutor who can help you succeed in your SFSU courses.</p>
+
+            <Link to="/listings" className="dashboard-button">
+                Find a Tutor
+            </Link>
+        </div>
+    );
+}
+
+export function CreateListingCard() {
+    return (
+        <div className="dashboard-card create-listing-card">
+            <h3>Create a tutoring session</h3>
+            <p>Create a listing and share your knowledge with other SFSU students.</p>
+
+            <Link to="/listings/new" className="dashboard-button">
+                Create Tutor Listing
             </Link>
         </div>
     );

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+    DashboardMessages,
+    FindTutorCard,
     MyProfileCard,
     MySessionsCard,
-    RecentMessagesCard,
     SessionCard,
     TutorApplicationCard,
 } from "./DashboardParts";
@@ -60,6 +61,13 @@ function StudentDashboard() {
 
     return (
         <section className="dashboard-section">
+            <div className="dashboard-action-grid">
+                <FindTutorCard />
+
+                {/* Each account has at most one Tutor Profile. `undefined` means the lookup failed, so the card is hidden. */}
+                {tutorProfile === null && <TutorApplicationCard />}
+            </div>
+
             <h2>My Dashboard</h2>
 
             <div className="dashboard-grid">
@@ -68,7 +76,6 @@ function StudentDashboard() {
                     upcoming={active.filter((row) => row.appointment_status === "Confirmed").length}
                     pending={active.filter((row) => row.appointment_status === "Requested").length}
                 />
-                <RecentMessagesCard view="student" />
                 <MyProfileCard />
             </div>
 
@@ -125,18 +132,7 @@ function StudentDashboard() {
                 )}
             </div>
 
-            <div className="dashboard-bottom-grid">
-                <div className="dashboard-card find-tutor-card">
-                    <h3>Looking for tutoring help?</h3>
-                    <p>Find a tutor who can help you succeed in your SFSU courses.</p>
-                    <Link to="/listings" className="dashboard-button">
-                        Find a Tutor
-                    </Link>
-                </div>
-
-                {/* Each account has at most one Tutor Profile. `undefined` means the lookup failed, so the card is hidden. */}
-                {tutorProfile === null && <TutorApplicationCard />}
-            </div>
+            <DashboardMessages view="student" />
         </section>
     );
 }

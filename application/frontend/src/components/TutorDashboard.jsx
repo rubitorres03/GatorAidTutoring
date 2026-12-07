@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AvailabilityManager from "./AvailabilityManager";
 import {
+    CreateListingCard,
+    DashboardMessages,
     MyProfileCard,
     MySessionsCard,
-    RecentMessagesCard,
     SessionCard,
     StatusBadge,
     TutorApplicationCard,
@@ -66,6 +67,12 @@ function TutorDashboard() {
 
     return (
         <section className="dashboard-section">
+            {profile && (
+                <div className="dashboard-action-grid">
+                    <CreateListingCard />
+                </div>
+            )}
+
             <h2>My Dashboard</h2>
 
             <div className="dashboard-grid">
@@ -75,7 +82,6 @@ function TutorDashboard() {
                     pending={requests.length}
                     showAddListing={Boolean(profile)}
                 />
-                <RecentMessagesCard view="tutor" />
                 <MyProfileCard />
             </div>
 
@@ -195,16 +201,7 @@ function TutorDashboard() {
                         )}
                     </div>
 
-                    <div className="dashboard-bottom-grid">
-                        <div className="dashboard-card create-listing-card">
-                            <h3>Create a tutoring session</h3>
-                            <p>Create a listing and share your knowledge with other SFSU students.</p>
-
-                            <Link to="/listings/new" className="dashboard-button">
-                                Create Tutor Listing
-                            </Link>
-                        </div>
-                    </div>
+                    <DashboardMessages view="tutor" />
 
                     <AvailabilityManager />
                 </>
