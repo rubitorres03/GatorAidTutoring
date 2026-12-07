@@ -148,7 +148,7 @@ function ListingDetailsPage() {
                 </p>
               </div>
               <div className="listing-messaging">
-                  <MessagePage key={id} mode="student" embedded={true} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
+                <MessagePage key={id} mode="student" embedded={true} listingMode={true} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
               </div>
             </div>
           </div>
