@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
+import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import {
     TUTOR_BIO_MAX,
     createTutorProfile,
@@ -90,6 +91,7 @@ function CreateTutorProfilePage() {
     // has a tutor profile, and don't save anything. For presentations only.
     const [searchParams] = useSearchParams();
     const demoMode = searchParams.get("demo") === "1";
+    const accountId = useCurrentAccountId();
 
     const [bio, setBio] = useState("");
     const [modality, setModality] = useState("");
@@ -106,6 +108,10 @@ function CreateTutorProfilePage() {
 
     // Load the course and tag choices, and check whether this account already has a profile
     useEffect(() => {
+        if (accountId === null) {
+            return undefined;
+        }
+
         let active = true;
 
         Promise.all([getTutorProfileFormOptions(), getMyTutorProfile()])
@@ -124,7 +130,7 @@ function CreateTutorProfilePage() {
         return () => {
             active = false;
         };
-    }, [demoMode]);
+    }, [demoMode, accountId]);
 
     const profile = { tutor_profile_bio: bio, session_modality: modality, course_ids: courseIds, tag_ids: tagIds };
     // Errors show only after the first submit attempt, then update as the user fixes them
@@ -153,6 +159,11 @@ function CreateTutorProfilePage() {
         } finally {
             setSubmitting(false);
         }
+    }
+
+    // Only a logged-in student can apply, so a logged-out visitor is sent to log in
+    if (accountId === null) {
+        return <Navigate to="/login" replace />;
     }
 
     if (loadError) {

@@ -1,16 +1,23 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { getMyAccountProfile, getMyTutorProfile } from "../services/profileService";
+import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import "../stylesheet/ProfilePage.css";
 
-// The logged-in user's own profile. Reads the same mock data as the
+// The logged-in user's profile page. The "Student Profile" tab shows the
+// account profile and the "Tutor Profile" tab shows the tutor profile. Uses the same tutor profile lookup as the
 // Create Tutor Profile page, so both agree on whether a tutor profile exists.
 function ProfilePage() {
+    const accountId = useCurrentAccountId();
     const [activeView, setActiveView] = useState("student");
     const [data, setData] = useState(null);
     const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
+        if (accountId === null) {
+            return undefined;
+        }
+
         let active = true;
 
         Promise.all([getMyAccountProfile(), getMyTutorProfile()])
@@ -28,7 +35,12 @@ function ProfilePage() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [accountId]);
+
+    // A logged-out visitor has no profile to show, so they are sent to log in
+    if (accountId === null) {
+        return <Navigate to="/login" replace />;
+    }
 
     if (loadError) {
         return (
@@ -58,10 +70,10 @@ function ProfilePage() {
 
     let profileContent;
 
-    if (profile.profile_picture) {
+    if (profile.profile_picture_url) {
         profileContent = (
             <img
-                src={profile.profile_picture}
+                src={profile.profile_picture_url}
                 alt={`${profile.name}'s profile`}
             />
         );

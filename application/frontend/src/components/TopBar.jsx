@@ -1,26 +1,29 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { setCurrentAccountId } from "../services/currentAccount";
+import { clearCurrentAccountId } from "../services/currentAccount";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import "../stylesheet/TopBar.css";
-
-// Demo only (until real login exists): switch between a new student
-// with no tutor profile and a tutor with sessions to manage. Ids are from mockdata.sql.
-const DEMO_VIEWS = [
-  { id: 10, label: "Student" },
-  { id: 2, label: "Tutor" },
-];
 
 function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
-  const accountId = useCurrentAccountId();
-  const isDemoView = DEMO_VIEWS.some((view) => view.id === accountId);
+  const loggedIn = useCurrentAccountId() !== null;
 
-  function handleDemoChange(event) {
-    setCurrentAccountId(Number(event.target.value));
+  // Ends the server session, then forgets the account on this page even if
+  // the server could not be reached, so the visitor is never stuck logged in
+  async function handleLogout() {
     closeMenu();
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // Server unreachable: still log out locally
+    }
+    clearCurrentAccountId();
+    // A full page load to the home page, so a page that needs an account
+    // cannot redirect to the login page first, and no data from the
+    // logged-out account stays in memory
+    window.location.assign("/");
   }
 
   return (
@@ -49,18 +52,17 @@ function TopBar() {
             <li><NavLink to="/listings" onClick={closeMenu}>Explore</NavLink></li>
             <li><NavLink to="/team" onClick={closeMenu}>About Us</NavLink></li>
             <li className="rightSide">
-              <label className="top-bar-demo">
-                <span>Demo view</span>
-                <select value={isDemoView ? accountId : ""} onChange={handleDemoChange}>
-                  {!isDemoView && <option value="" disabled>Choose…</option>}
-                  {DEMO_VIEWS.map((view) => (
-                    <option key={view.id} value={view.id}>{view.label}</option>
-                  ))}
-                </select>
-              </label>
-              <NavLink to="/dashboard" onClick={closeMenu}>Dashboard</NavLink>
-              <NavLink to="/profile" onClick={closeMenu}>Profile</NavLink>
-              <NavLink to="/login" onClick={closeMenu}>Log In</NavLink>
+              {loggedIn ? (
+                  <>
+                    <NavLink to="/dashboard" onClick={closeMenu}>Dashboard</NavLink>
+                    <NavLink to="/profile" onClick={closeMenu}>Profile</NavLink>
+                    <button type="button" className="top-bar-logout" onClick={handleLogout}>
+                      Log Out
+                    </button>
+                  </>
+              ) : (
+                  <NavLink to="/login" onClick={closeMenu}>Log In</NavLink>
+              )}
             </li>
           </ul>
         </div>

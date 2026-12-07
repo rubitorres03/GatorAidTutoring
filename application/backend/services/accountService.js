@@ -2,6 +2,8 @@ const bcrypt = require("bcryptjs");
 const {
     findAccountByEmail,
     createAccount,
+    findAccountProfile,
+    findAccountProfilePicture,
 } = require("../repositories/accountRepository");
 
 async function registerAccount(data) {
@@ -69,4 +71,8 @@ async function registerAccount(data) {
     }
 }
 
-module.exports = { registerAccount };
+module.exports = {
+    registerAccount,
+    findAccountProfile,
+    findAccountProfilePicture,
+};
