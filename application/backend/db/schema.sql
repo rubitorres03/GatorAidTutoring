@@ -1,5 +1,5 @@
 -- =====================================================================
--- team_app schema — built from M2 Section 5 (Database Organization)
+-- team_app schema
 -- 16 tables. Target: MySQL 8.0.16+ (CHECK constraints are enforced).
 -- Safe to rerun: drops and recreates every table (mock data only).
 -- =====================================================================
@@ -32,7 +32,7 @@ DROP TABLE IF EXISTS BLOCKED_DATE;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------------
--- 5.1.2 Account
+-- Account
 -- ---------------------------------------------------------------------
 CREATE TABLE ACCOUNT (
     account_id            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -61,7 +61,7 @@ CREATE TABLE ACCOUNT (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.3 Tutor Profile (shares its Account's ID)
+-- Tutor Profile (shares its Account's ID)
 -- ---------------------------------------------------------------------
 CREATE TABLE TUTOR_PROFILE (
     account_id              INT UNSIGNED  NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE TUTOR_PROFILE (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.4 Department
+-- Department
 -- ---------------------------------------------------------------------
 CREATE TABLE DEPARTMENT (
     department_id            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -92,7 +92,7 @@ CREATE TABLE DEPARTMENT (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.5 Course
+-- Course
 -- ---------------------------------------------------------------------
 CREATE TABLE COURSE (
     course_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -107,7 +107,7 @@ CREATE TABLE COURSE (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.6 Tag
+-- Tag
 -- ---------------------------------------------------------------------
 CREATE TABLE TAG (
     tag_id        INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -120,7 +120,7 @@ CREATE TABLE TAG (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.7 Tutor Listing
+-- Tutor Listing
 -- ---------------------------------------------------------------------
 CREATE TABLE TUTOR_LISTING (
     tutor_listing_id     INT UNSIGNED       NOT NULL AUTO_INCREMENT,
@@ -147,7 +147,7 @@ CREATE TABLE TUTOR_LISTING (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.8 Availability
+-- Availability
 -- ---------------------------------------------------------------------
 CREATE TABLE AVAILABILITY (
     availability_id   INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -174,7 +174,7 @@ CREATE TABLE AVAILABILITY (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.9 Account Course (junction)
+-- Account Course (junction)
 -- ---------------------------------------------------------------------
 CREATE TABLE ACCOUNT_COURSE (
     account_id    INT UNSIGNED  NOT NULL,
@@ -188,7 +188,7 @@ CREATE TABLE ACCOUNT_COURSE (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.10 Account Tag (junction)
+-- Account Tag (junction)
 -- ---------------------------------------------------------------------
 CREATE TABLE ACCOUNT_TAG (
     account_id  INT UNSIGNED  NOT NULL,
@@ -202,7 +202,7 @@ CREATE TABLE ACCOUNT_TAG (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.11 Tutor Profile Course (junction)
+-- Tutor Profile Course (junction)
 -- ---------------------------------------------------------------------
 CREATE TABLE TUTOR_PROFILE_COURSE (
     tutor_account_id  INT UNSIGNED  NOT NULL,
@@ -216,7 +216,7 @@ CREATE TABLE TUTOR_PROFILE_COURSE (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.12 Tutor Profile Tag (junction)
+-- Tutor Profile Tag (junction)
 -- ---------------------------------------------------------------------
 CREATE TABLE TUTOR_PROFILE_TAG (
     tutor_account_id  INT UNSIGNED  NOT NULL,
@@ -230,7 +230,7 @@ CREATE TABLE TUTOR_PROFILE_TAG (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.13 Tutor Listing Tag (junction)
+-- Tutor Listing Tag (junction)
 -- ---------------------------------------------------------------------
 CREATE TABLE TUTOR_LISTING_TAG (
     tutor_listing_id  INT UNSIGNED  NOT NULL,
@@ -244,7 +244,7 @@ CREATE TABLE TUTOR_LISTING_TAG (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.14 Appointment
+-- Appointment
 -- ---------------------------------------------------------------------
 CREATE TABLE APPOINTMENT (
     appointment_id      INT UNSIGNED       NOT NULL AUTO_INCREMENT,
@@ -268,7 +268,7 @@ CREATE TABLE APPOINTMENT (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.15 Review
+-- Review
 -- ---------------------------------------------------------------------
 CREATE TABLE REVIEW (
     review_id            INT UNSIGNED      NOT NULL AUTO_INCREMENT,
@@ -290,7 +290,7 @@ CREATE TABLE REVIEW (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.16 Message  (one way: student -> tutor; no replies or chat)
+-- Message  (one way: student -> tutor; no replies or chat)
 -- ---------------------------------------------------------------------
 CREATE TABLE MESSAGE (
     message_id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -312,7 +312,7 @@ CREATE TABLE MESSAGE (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 5.1.17 Blocked Date  (no relationships; set by administrators)
+-- Blocked Date  (no relationships; set by administrators)
 -- ---------------------------------------------------------------------
 CREATE TABLE BLOCKED_DATE (
     blocked_date  DATE          NOT NULL,

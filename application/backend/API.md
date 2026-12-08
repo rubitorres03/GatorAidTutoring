@@ -5,7 +5,7 @@
 
 Returns the public tutor listings that match all of the supplied filters.
 A listing is public when it is Approved, its tutor's Tutor Profile is
-Approved, and the tutor's Account is Active (M2 §5.4).
+Approved, and the tutor's Account is Active.
 
 ### Query Parameters
 

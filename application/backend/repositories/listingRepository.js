@@ -11,7 +11,7 @@ const WEEKDAY_INDEX = {
     Sunday: 6,
 };
 
-// Only listings the public may see (M2 §5.4): the listing is Approved, its
+// Only listings the public may see: the listing is Approved, its
 // Tutor Profile is Approved, and the tutor's Account is Active.
 const PUBLIC_LISTING_JOINS = `
         FROM TUTOR_LISTING tl

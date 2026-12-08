@@ -59,7 +59,7 @@ export async function getListingFormOptions() {
     };
 }
 
-// Submits a new Tutor Listing. `listing` uses the M2 column names:
+// Submits a new Tutor Listing. `listing` uses the database column names:
 // {
 //   title, description,
 //   course_ids,         // [] for a topic-only listing; otherwise one or more courses
@@ -70,8 +70,8 @@ export async function getListingFormOptions() {
 // }
 // The server adds tutor_account_id (from the login) and approval_status = 'Pending'.
 //
-// One listing per course: TUTOR_LISTING.course_id holds a single course
-// (M2 Â§2.2.3, Â§5.1.7), so when `course_ids` has several courses the server
+// One listing per course: TUTOR_LISTING.course_id holds a single course,
+// so when `course_ids` has several courses the server
 // inserts one TUTOR_LISTING row per course, each with its own copy of the
 // TUTOR_LISTING_TAG and AVAILABILITY rows, all in one transaction (all or
 // nothing). A topic-only listing (course_ids = []) is one row with

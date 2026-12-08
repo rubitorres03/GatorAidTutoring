@@ -1,4 +1,4 @@
-// Repeating availability, following AVAILABILITY in schema.sql and M2 §5.5:
+// Repeating availability, following AVAILABILITY in schema.sql:
 // each row is one time range on one date (Once) or a pattern repeating every
 // 1, 7, or 14 days (Daily, Weekly, Biweekly) from its start date until its
 // optional end date. Dates in BLOCKED_DATE are skipped.
