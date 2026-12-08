@@ -1,4 +1,5 @@
-// API tests for profile options, and registration with course and tag picks.
+// API tests for profile options, registration with course and tag picks,
+// and editing the account profile (the student side of an account).
 // Rows changed here are restored afterwards so the tests can be rerun.
 //
 // Run: npm test   (from application/backend)
@@ -98,4 +99,70 @@ test("POST /api/register with an unknown course creates no account", async () =>
     assert.equal(response.status, 400);
     const [rows] = await db.execute("SELECT 1 FROM ACCOUNT WHERE sfsu_email = ?", [email]);
     assert.equal(rows.length, 0);
+});
+
+test("PUT /api/me requires a login", async () => {
+    const response = await asGuest().put("/api/me").send({});
+
+    assert.equal(response.status, 401);
+});
+
+test("PUT /api/me saves the account profile and GET /api/me returns it", async () => {
+    const agent = await loginAs(7);
+    const saved = await agent.put("/api/me").send({
+        name: "  Sam N.  ",
+        major: "Data Science",
+        account_bio: "",
+        course_ids: [1],
+        tag_ids: [14, 12],
+    });
+
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.name, "Sam N.");
+    assert.equal(saved.body.major, "Data Science");
+    assert.equal(saved.body.account_bio, null);
+
+    const read = await agent.get("/api/me");
+    assert.equal(read.status, 200);
+    assert.deepEqual(read.body.courses.map(course => course.course_id), [1]);
+    assert.deepEqual(read.body.tags.map(tag => tag.tag_id).sort((a, b) => a - b), [12, 14]);
+});
+
+test("PUT /api/me with an unknown tag changes nothing", async () => {
+    const agent = await loginAs(7);
+    const before = (await agent.get("/api/me")).body;
+
+    const response = await agent.put("/api/me").send({
+        name: "Changed Name",
+        major: null,
+        account_bio: null,
+        course_ids: [],
+        tag_ids: [999999],
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual((await agent.get("/api/me")).body, before);
+});
+
+test("PUT /api/me refuses missing fields and a name that is too long", async () => {
+    const agent = await loginAs(7);
+
+    const missing = await agent.put("/api/me").send({ name: "Sam" });
+    assert.equal(missing.status, 400);
+
+    const tooLong = await agent.put("/api/me").send({
+        name: "x".repeat(51), major: null, account_bio: null, course_ids: [], tag_ids: [],
+    });
+    assert.equal(tooLong.status, 400);
+});
+
+test("runAsTransaction undoes every change when the work fails", async () => {
+    const beforeIds = await getSelectedIds("studentTags", 7);
+
+    await assert.rejects(runAsTransaction(async (connection) => {
+        await replaceSelections(connection, "studentTags", 7, [1, 2, 3]);
+        throw new Error("fail on purpose");
+    }), /fail on purpose/);
+
+    assert.deepEqual(await getSelectedIds("studentTags", 7), beforeIds);
 });

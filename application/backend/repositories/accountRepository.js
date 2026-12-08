@@ -104,10 +104,24 @@ async function findAccountProfilePicture(accountId) {
     return rows[0] || null;
 }
 
+// Updates the editable account profile fields of an active account. Returns
+// false when no active account has this ID.
+async function updateAccountProfileFields(connection, accountId, { name, major, account_bio }) {
+    const [result] = await connection.execute(
+        `UPDATE ACCOUNT
+         SET name = ?, major = ?, account_bio = ?
+         WHERE account_id = ? AND account_status = 'Active'`,
+        [name, major, account_bio, accountId]
+    );
+
+    return result.affectedRows > 0;
+}
+
 module.exports = {
     findAccountByEmail,
     createAccount,
     findAccountForLogin,
     findAccountProfile,
     findAccountProfilePicture,
+    updateAccountProfileFields,
 };

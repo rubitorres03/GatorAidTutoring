@@ -4,6 +4,7 @@ const {
     createAccount,
     findAccountProfile,
     findAccountProfilePicture,
+    updateAccountProfileFields,
 } = require("../repositories/accountRepository");
 const { replaceSelections } = require("../repositories/courseTagSelectionRepository");
 const { runAsTransaction } = require("../repositories/runAsTransaction");
@@ -106,9 +107,72 @@ async function registerAccount(data) {
     }
 }
 
+// Trims an optional text field. null or blank text clears the field.
+function cleanOptionalText(value, fieldLabel, maxLength) {
+    if (value === null) return null;
+
+    if (typeof value !== "string") {
+        throw badRequest(`${fieldLabel} must be text or null.`);
+    }
+
+    const clean = value.trim();
+
+    if (clean.length > maxLength) {
+        throw badRequest(`${fieldLabel} must be at most ${maxLength} characters.`);
+    }
+
+    return clean || null;
+}
+
+// Replaces the editable fields of the logged-in account's account profile
+// (the student side of the account): name, major, bio, and its picked
+// courses and tags. Every field must be sent, as the form shows them all;
+// major and account_bio may be null or blank to clear them, and the course
+// and tag lists may be empty. Returns the updated account profile.
+async function updateMyAccountProfile(accountId, data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw badRequest("Invalid account profile information.");
+    }
+
+    const { name, major, account_bio, course_ids, tag_ids } = data;
+
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 50) {
+        throw badRequest("Name must be between 1 and 50 characters.");
+    }
+
+    if (major === undefined || account_bio === undefined ||
+        course_ids === undefined || tag_ids === undefined) {
+        throw badRequest("Send name, major, account_bio, course_ids and tag_ids.");
+    }
+
+    const fields = {
+        name: name.trim(),
+        major: cleanOptionalText(major, "Major", 100),
+        account_bio: cleanOptionalText(account_bio, "Bio", 500),
+    };
+
+    const { courseIds, tagIds } = await cleanOptionalPicks(course_ids, tag_ids);
+
+    await runAsTransaction(async (connection) => {
+        const updated = await updateAccountProfileFields(connection, accountId, fields);
+
+        if (!updated) {
+            const error = new Error("Account not found.");
+            error.status = 404;
+            throw error;
+        }
+
+        await replaceSelections(connection, "studentCourses", accountId, courseIds);
+        await replaceSelections(connection, "studentTags", accountId, tagIds);
+    });
+
+    return findAccountProfile(accountId);
+}
+
 module.exports = {
     registerAccount,
     findAccountProfile,
     findAccountProfilePicture,
+    updateMyAccountProfile,
     getProfileOptions,
 };

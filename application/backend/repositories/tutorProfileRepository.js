@@ -80,7 +80,64 @@ async function insertTutorProfile(accountId, profile) {
     };
 }
 
+function errorWithStatus(message, status) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
+
+// Locks an account's tutor profile row until the transaction ends, so two
+// saves cannot interleave, and checks that it is Approved. A tutor profile
+// is approved once, at creation, so only an Approved tutor profile may be
+// changed afterwards. Throws 404 when there is no tutor profile and 403 with
+// notApprovedMessage when it is Pending, Rejected or Removed.
+async function lockApprovedTutorProfile(connection, accountId, notApprovedMessage) {
+    const [rows] = await connection.execute(
+        `SELECT approval_status
+         FROM TUTOR_PROFILE
+         WHERE account_id = ?
+         FOR UPDATE`,
+        [accountId]
+    );
+
+    if (!rows.length) {
+        throw errorWithStatus("You do not have a tutor profile.", 404);
+    }
+
+    if (rows[0].approval_status !== "Approved") {
+        throw errorWithStatus(notApprovedMessage, 403);
+    }
+}
+
+// Replaces the editable fields of an Approved tutor profile: bio, session
+// modality, and its picked courses and tags. The changes are public at once;
+// the approval status and reviewer fields are left as they are. Returns the
+// updated tutor profile.
+async function updateTutorProfile(accountId, profile) {
+    await runAsTransaction(async (connection) => {
+        await lockApprovedTutorProfile(
+            connection,
+            accountId,
+            "Only an approved tutor profile can be edited."
+        );
+
+        await connection.execute(
+            `UPDATE TUTOR_PROFILE
+             SET tutor_profile_bio = ?, session_modality = ?
+             WHERE account_id = ?`,
+            [profile.tutor_profile_bio, profile.session_modality, accountId]
+        );
+
+        await replaceSelections(connection, "tutorCourses", accountId, profile.course_ids);
+        await replaceSelections(connection, "tutorTags", accountId, profile.tag_ids);
+    });
+
+    return findMyTutorProfile(accountId);
+}
+
 module.exports = {
     findMyTutorProfile,
     insertTutorProfile,
+    lockApprovedTutorProfile,
+    updateTutorProfile,
 };

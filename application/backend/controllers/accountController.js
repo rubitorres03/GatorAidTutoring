@@ -2,6 +2,7 @@ const {
     registerAccount,
     findAccountProfile,
     findAccountProfilePicture,
+    updateMyAccountProfile,
     getProfileOptions,
 } = require("../services/accountService");
 
@@ -52,6 +53,16 @@ async function getMyProfile(req, res, next) {
     }
 }
 
+// Saves the logged-in account's account profile and answers with the
+// updated account profile, in the same shape as GET /api/me.
+async function updateMyProfile(req, res, next) {
+    try {
+        res.json(await updateMyAccountProfile(req.account.account_id, req.body));
+    } catch (error) {
+        sendError(error, res, next);
+    }
+}
+
 // The logged-in account's profile picture as an image, or 404 when none is stored
 async function getMyProfilePicture(req, res, next) {
     try {
@@ -74,5 +85,6 @@ module.exports = {
     register,
     getOptions,
     getMyProfile,
+    updateMyProfile,
     getMyProfilePicture,
 };

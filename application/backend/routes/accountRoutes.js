@@ -3,6 +3,7 @@ const {
     register,
     getOptions,
     getMyProfile,
+    updateMyProfile,
     getMyProfilePicture,
 } = require("../controllers/accountController");
 const { requireAuth } = require("../middleware/requireAuth");
@@ -13,6 +14,7 @@ router.post("/register", register);
 router.get("/profile-options", getOptions);
 
 router.get("/me", requireAuth, getMyProfile);
+router.put("/me", requireAuth, updateMyProfile);
 
 router.get("/me/profile-picture", requireAuth, getMyProfilePicture);
 

@@ -99,3 +99,33 @@ account (if either is invalid, no account is created):
 
 - **201**: `{ "message", "account": { "account_id", "name", "sfsu_email", "major", "role", "course_ids", "tag_ids" } }`
 - **400**: an ID that is not a positive whole number, appears twice, or does not exist.
+
+## PUT /api/me
+
+Replaces the logged-in account's account profile (the student side of the
+account). Send every field: the form shows them all.
+
+| Field | Type | Rule |
+|---|---|---|
+| name | string | 1-50 characters after trimming |
+| major | string or null | Up to 100 characters; null or blank clears it |
+| account_bio | string or null | Up to 500 characters; null or blank clears it |
+| course_ids | number[] | May be empty |
+| tag_ids | number[] | May be empty |
+
+- **200**: the updated account profile, in the same shape as `GET /api/me`.
+- **400**: a missing or invalid field, or an unknown course or tag. Nothing is saved.
+
+## PUT /api/me/tutor-profile
+
+Edits the logged-in account's tutor profile. Same body and rules as creating
+it (`POST /api/me/tutor-profile`): `tutor_profile_bio` (1-500 characters),
+`session_modality`, `course_ids`, `tag_ids` (at least one tag, and at least
+one course or Subject tag). A tutor profile is approved once, at creation, so
+only an Approved tutor profile can be edited; changes are public at once and
+it stays Approved.
+
+- **200**: the updated tutor profile, in the same shape as `GET /api/me/tutor-profile`.
+- **400**: invalid fields. Nothing is saved.
+- **403**: the tutor profile is Pending, Rejected or Removed.
+- **404**: the account has no tutor profile.
