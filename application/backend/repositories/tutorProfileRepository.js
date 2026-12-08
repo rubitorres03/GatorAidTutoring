@@ -1,4 +1,9 @@
 const db = require("../db");
+const { runAsTransaction } = require("./runAsTransaction");
+const {
+    getSelectedIds,
+    replaceSelections,
+} = require("./courseTagSelectionRepository");
 
 async function findMyTutorProfile(accountId) {
     const [rows] = await db.execute(
@@ -11,56 +16,20 @@ async function findMyTutorProfile(accountId) {
 
     if (!rows.length) return null;
 
-    const [courses] = await db.execute(
-        `SELECT course_id
-         FROM TUTOR_PROFILE_COURSE
-         WHERE tutor_account_id = ?`,
-        [accountId]
-    );
-
-    const [tags] = await db.execute(
-        `SELECT tag_id
-         FROM TUTOR_PROFILE_TAG
-         WHERE tutor_account_id = ?`,
-        [accountId]
-    );
+    const [courseIds, tagIds] = await Promise.all([
+        getSelectedIds("tutorCourses", accountId),
+        getSelectedIds("tutorTags", accountId),
+    ]);
 
     return {
         ...rows[0],
-        course_ids: courses.map(row => row.course_id),
-        tag_ids: tags.map(row => row.tag_id),
-    };
-}
-
-async function getTutorProfileOptions() {
-    const [courses] = await db.execute(
-        `SELECT c.course_id,
-                CONCAT(d.department_abbreviation, ' ', c.course_number) AS code,
-                c.course_name AS name
-         FROM COURSE c
-         JOIN DEPARTMENT d ON d.department_id = c.department_id
-         ORDER BY d.department_abbreviation, c.course_number`
-    );
-
-    const [tags] = await db.execute(
-        `SELECT tag_id, tag_name AS name, tag_category AS category
-         FROM TAG
-         ORDER BY tag_category, tag_name`
-    );
-
-    return {
-        courses,
-        tags,
-        modalities: ["Online", "In Person", "Both"],
+        course_ids: courseIds,
+        tag_ids: tagIds,
     };
 }
 
 async function insertTutorProfile(accountId, profile) {
-    const connection = await db.getConnection();
-
-    try {
-        await connection.beginTransaction();
-
+    await runAsTransaction(async (connection) => {
         const [accounts] = await connection.execute(
             `SELECT role
              FROM ACCOUNT
@@ -97,44 +66,21 @@ async function insertTutorProfile(accountId, profile) {
             ]
         );
 
-        for (const courseId of profile.course_ids) {
-            await connection.execute(
-                `INSERT INTO TUTOR_PROFILE_COURSE
-                 (tutor_account_id, course_id)
-                 VALUES (?, ?)`,
-                [accountId, courseId]
-            );
-        }
+        await replaceSelections(connection, "tutorCourses", accountId, profile.course_ids);
+        await replaceSelections(connection, "tutorTags", accountId, profile.tag_ids);
+    });
 
-        for (const tagId of profile.tag_ids) {
-            await connection.execute(
-                `INSERT INTO TUTOR_PROFILE_TAG
-                 (tutor_account_id, tag_id)
-                 VALUES (?, ?)`,
-                [accountId, tagId]
-            );
-        }
-
-        await connection.commit();
-
-        return {
-            account_id: accountId,
-            tutor_profile_bio: profile.tutor_profile_bio,
-            session_modality: profile.session_modality,
-            approval_status: "Pending",
-            course_ids: profile.course_ids,
-            tag_ids: profile.tag_ids,
-        };
-    } catch (error) {
-        await connection.rollback();
-        throw error;
-    } finally {
-        connection.release();
-    }
+    return {
+        account_id: accountId,
+        tutor_profile_bio: profile.tutor_profile_bio,
+        session_modality: profile.session_modality,
+        approval_status: "Pending",
+        course_ids: profile.course_ids,
+        tag_ids: profile.tag_ids,
+    };
 }
 
 module.exports = {
     findMyTutorProfile,
-    getTutorProfileOptions,
     insertTutorProfile,
 };
