@@ -1,5 +1,7 @@
 
-# GatorAid: Listing Search API
+# GatorAid API
+
+# Listing Search
 
 ## GET /api/listings
 
@@ -68,3 +70,32 @@ Returns one public tutoring listing by its numeric `tutor_listing_id`.
 - **400**: `{ "error": "Invalid listing ID." }` for a non-positive or non-integer ID.
 - **404**: `{ "error": "Listing not found." }` if no public listing has that ID.
 - **500**: Standard generic error handler response when the database fails.
+
+# Account Profiles and Tutor Profiles
+
+`/api/me/...` always means the logged-in account: the account ID comes from
+the session cookie, never from the URL or the request body. These routes
+answer **401** `{ "error": "Please log in to continue." }` (or a similar
+message) without a valid session.
+
+Errors the user can fix answer with a status and `{ "error": "<message to show>" }`.
+
+## GET /api/profile-options
+
+No login needed. Every course, tag and session modality, for the
+registration, account profile and tutor profile forms.
+
+- **200**: `{ "courses": [{ "course_id", "code", "name" }], "tags": [{ "tag_id", "name", "category" }], "modalities": ["Online", "In Person", "Both"] }`
+
+## POST /api/register (course and tag picks)
+
+Registration also accepts two optional fields, saved together with the
+account (if either is invalid, no account is created):
+
+| Field | Type | Description |
+|---|---|---|
+| course_ids | number[] | Courses the student wants help with. Left out = none |
+| tag_ids | number[] | Tags the student picked, including accommodation tags. Left out = none |
+
+- **201**: `{ "message", "account": { "account_id", "name", "sfsu_email", "major", "role", "course_ids", "tag_ids" } }`
+- **400**: an ID that is not a positive whole number, appears twice, or does not exist.

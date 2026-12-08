@@ -9,8 +9,10 @@ async function findAccountByEmail(email) {
     return rows[0] || null;
 }
 
-async function createAccount({ name, email, passwordHash, major }) {
-    const [result] = await db.execute(
+// Pass a transaction's connection to create the account inside that
+// transaction, so its picked courses and tags are saved together with it.
+async function createAccount({ name, email, passwordHash, major }, connection = db) {
+    const [result] = await connection.execute(
         `INSERT INTO ACCOUNT
          (name, sfsu_email, password_hash, major)
          VALUES (?, ?, ?, ?)`,

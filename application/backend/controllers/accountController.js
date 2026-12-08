@@ -2,7 +2,18 @@ const {
     registerAccount,
     findAccountProfile,
     findAccountProfilePicture,
+    getProfileOptions,
 } = require("../services/accountService");
+
+// Errors the services raise on purpose carry an HTTP status and a message
+// meant for the user. Anything else is passed on to the error handler.
+function sendError(error, res, next) {
+    if (error.status) {
+        return res.status(error.status).json({ error: error.message });
+    }
+
+    next(error);
+}
 
 async function register(req, res, next) {
     try {
@@ -12,12 +23,16 @@ async function register(req, res, next) {
             account,
         });
     } catch (error) {
-        if (error.status) {
-            return res.status(error.status).json({
-                error: error.message,
-            });
-        }
+        sendError(error, res, next);
+    }
+}
 
+// Every course, tag and session modality, for the registration and
+// account profile forms.
+async function getOptions(req, res, next) {
+    try {
+        res.json(await getProfileOptions());
+    } catch (error) {
         next(error);
     }
 }
@@ -55,4 +70,9 @@ async function getMyProfilePicture(req, res, next) {
     }
 }
 
-module.exports = { register, getMyProfile, getMyProfilePicture };
+module.exports = {
+    register,
+    getOptions,
+    getMyProfile,
+    getMyProfilePicture,
+};
