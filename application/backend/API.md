@@ -174,3 +174,65 @@ profile, because student account profiles are private.
 
 - **200**: the image (the thumbnail is always `image/jpeg`).
 - **404**: no picture, a picture this viewer may not see, or an invalid ID.
+
+# Tutor Availability and Public Tutor Profiles
+
+A tutor's general availability is a list of time ranges not tied to a
+listing. A listing's own schedule is separate and never changed here.
+
+Each time range:
+
+| Field | Format | Rule |
+|---|---|---|
+| start_date | `MM/DD/YYYY` | A real calendar date: the first (or only) day |
+| start_time, end_time | `HH:MM`, 24-hour | `end_time` after `start_time` |
+| recurrence | `Once`, `Daily`, `Weekly`, `Biweekly` | Weekly and Biweekly repeat on `start_date`'s weekday |
+| end_date | `MM/DD/YYYY` or null | Last possible day of a repeating range; null = no end. Ignored (saved as null) for `Once` |
+
+Responses add `availability_id`, and dates and times use the same formats.
+
+## GET /api/me/availability
+
+Login required. The logged-in tutor's general availability, past ranges included.
+
+- **200**: `{ "availability": [ ...time ranges, earliest first ] }`
+- **404**: the account has no tutor profile.
+
+## PUT /api/me/availability
+
+Login required. Replaces all of the tutor's general availability with
+`{ "availability": [ ...time ranges ] }` (an empty list removes it all).
+Time ranges may not overlap each other, including repeating ranges that land
+on the same day at overlapping times; ranges that only touch (10:00-11:00 and
+11:00-12:00) are allowed. Nothing is saved unless the whole list is valid.
+
+- **200**: `{ "availability": [ ...saved time ranges ] }`
+- **400**: an invalid time range, naming its position (`Time range 2: ...`), or `Time ranges 1 and 3 overlap.`
+- **403**: the tutor profile is not Approved.
+- **404**: the account has no tutor profile.
+
+## GET /api/tutors/:id
+
+No login needed. The public tutor profile of the account with this ID.
+
+- **200**:
+
+```json
+{
+    "account_id": 2,
+    "name": "Maya Chen",
+    "major": "Computer Science",
+    "tutor_profile_bio": "...",
+    "session_modality": "Both",
+    "courses": [{ "course_id": 1, "code": "CSC 210", "name": "Introduction to Computer Programming" }],
+    "tags": [{ "tag_id": 3, "name": "Project Guidance", "category": "Academic Preference" }],
+    "profile_picture_url": "/api/accounts/2/picture",
+    "profile_thumbnail_url": "/api/accounts/2/thumbnail",
+    "availability": [ ...time ranges that have not ended yet ]
+}
+```
+
+The email address, the account profile bio, and the courses and tags picked
+on the account profile are private and never included.
+
+- **404**: `{ "error": "Tutor not found." }` unless the tutor profile is Approved and the account is Active.

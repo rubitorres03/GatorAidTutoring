@@ -135,9 +135,61 @@ async function updateTutorProfile(accountId, profile) {
     return findMyTutorProfile(accountId);
 }
 
+// The public part of a tutor profile, or null unless the tutor profile is
+// Approved and its account is Active. Only tutor fields are selected: the
+// email address, the account profile bio and the courses and tags picked on
+// the account profile (the student side) stay private.
+async function findPublicTutorProfile(accountId) {
+    const [rows] = await db.execute(
+        `SELECT a.account_id, a.name, a.major,
+                tp.tutor_profile_bio, tp.session_modality,
+                a.profile_picture IS NOT NULL AS has_profile_picture
+         FROM TUTOR_PROFILE tp
+         JOIN ACCOUNT a ON a.account_id = tp.account_id
+         WHERE tp.account_id = ?
+           AND tp.approval_status = 'Approved'
+           AND a.account_status = 'Active'
+         LIMIT 1`,
+        [accountId]
+    );
+
+    if (!rows.length) return null;
+
+    const [courses] = await db.execute(
+        `SELECT c.course_id,
+                CONCAT(d.department_abbreviation, ' ', c.course_number) AS code,
+                c.course_name AS name
+         FROM TUTOR_PROFILE_COURSE tpc
+         JOIN COURSE c ON c.course_id = tpc.course_id
+         JOIN DEPARTMENT d ON d.department_id = c.department_id
+         WHERE tpc.tutor_account_id = ?
+         ORDER BY d.department_abbreviation, c.course_number`,
+        [accountId]
+    );
+
+    const [tags] = await db.execute(
+        `SELECT t.tag_id, t.tag_name AS name, t.tag_category AS category
+         FROM TUTOR_PROFILE_TAG tpt
+         JOIN TAG t ON t.tag_id = tpt.tag_id
+         WHERE tpt.tutor_account_id = ?
+         ORDER BY t.tag_category, t.tag_name`,
+        [accountId]
+    );
+
+    const { has_profile_picture: hasPicture, ...tutor } = rows[0];
+
+    return {
+        ...tutor,
+        has_profile_picture: Boolean(hasPicture),
+        courses,
+        tags,
+    };
+}
+
 module.exports = {
     findMyTutorProfile,
     insertTutorProfile,
     lockApprovedTutorProfile,
     updateTutorProfile,
+    findPublicTutorProfile,
 };
