@@ -1,24 +1,33 @@
 const express = require("express");
 const cors = require("cors");
-const listingRoutes = require("./routes/listingRoutes"); // import router from listingRoutes.js
+const cookieParser = require("cookie-parser");
+const authRoutes = require("./routes/authRoutes");
+const tutorProfileRoutes = require("./routes/tutorProfileRoutes");
+const listingRoutes = require("./routes/listingRoutes");
+const accountRoutes = require("./routes/accountRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use("/api/listings", listingRoutes); // mounting the router
+app.use(cookieParser());
+
+app.use("/api/listings", listingRoutes);
+app.use("/api", accountRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/api/test", (req, res) => {
     res.json({ message: "Backend is connected!" });
 });
 
+app.use("/api/me/tutor-profile", tutorProfileRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
 const PORT = 3000;
 
-if (require.main === module) { // checks if server.js is being executed directly
+if (require.main === module) {
     app.listen(PORT, () => {
         console.log(`Server running on http://localhost:${PORT}`);
     });
