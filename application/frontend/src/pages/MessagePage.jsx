@@ -1,258 +1,257 @@
-import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { tutors } from "../data/mockTutors";
 import "../stylesheet/MessagePage.css";
 
-// this is needed only for right now since we only have 3 mock tutors
-// but >3 on the db/search results page
-function getValidTutorId(id) {
-  const numberId = Number(id);
+const mockConversations = [
+  {
+    id: "1",
+    name: "Stuart Dent",
+    subject: "Economics",
+    message: "Hi, I need help for my upcoming economics exam.",
+    reply: ""
+  },
+  {
+    id: "2",
+    name: "Alex Rivera",
+    subject: "Computer Science",
+    message: "Could you help me prepare for my exam?",
+    reply: ""
+  }
+];
 
-  if(!Number.isInteger(numberId) || numberId < 1) {
-    return "1";
+const mockMessages = [
+  {
+    id: "1",
+    name: "Maya Chen",
+    subject: "Data Structures",
+    message: "Could you help me understand binary search trees?",
+    reply: "Of course! We can review them on Wednesday."
+  },
+  {
+    id: "2",
+    name: "Daniel Ortiz",
+    subject: "Calculus",
+    message: "Could you help me review derivatives?",
+    reply: ""
+  }
+];
+
+function MessagePage({ mode, embedded = false, listingMode = false, tutorId, tutorName }) {
+  const [selectedTutor, setSelectedTutor] = useState("");
+  const [selectedId, setSelectedId] = useState("1");
+  const [message, setMessage] = useState("");
+  const [tab, setTab] = useState("new");
+  const [listingSent, setListingSent] = useState(false);
+
+  const [conversations, setConversations] = useState(() => {
+    if (mode === "tutor") {
+      return mockConversations;
+    }
+    return mockMessages;
+  });
+
+  const isTutor = mode === "tutor";
+  const showHistory = !isTutor && !listingMode && tab === "history";
+  const showConversations = isTutor || showHistory;
+  const selectedConversation = conversations.find((item) => item.id === selectedId);
+
+  let recipient = tutors.find((tutor) => String(tutor.id) === selectedTutor);
+  let tableRows = tutors;
+  let pageClass = "message-page";
+
+  if (embedded) {
+    pageClass += " embedded-message-page";
   }
 
-  return String(Math.min(numberId, 3));
-}
+  if (showConversations) {
+    tableRows = conversations;
+  }
 
-function MessagePage({ mode }) {
-  const { id } = useParams();
-  const validTutorId = getValidTutorId(id);
-  const [selectedTutor, setSelectedTutor] = useState(validTutorId);
-  const [message, setMessage] = useState("");
-  const [selectedConversationId, setSelectedConversationId] = useState(id || "1");
-  const [sent, setSent] = useState(false);
-  const isTutor = mode === "tutor";
+  if (isTutor) {
+    recipient = selectedConversation;
+  }
 
-  useEffect(() => {
-    setSelectedTutor(validTutorId);
-    setSelectedConversationId(id || "1");
-  }, [validTutorId, id]);
+  if (listingMode) {
+    recipient = null;
 
-  const conversations = [
-    {
-      id: "1",
-      studentName: "Stuart Dent",
-      studentId: "1",
-      subject: "Economics",
-      messages: [
-        {
-          sender: "student",
-          text: "Hi, I need help for my upcoming economics exam."
-        }
-      ]
-    },
-    {
-      id: "2",
-      studentName: "boo boo the fool",
-      studentId: "7",
-      subject: "bierman",
-      messages: [
-          {
-            sender: "student",
-            text: "omg i cant do it"
-          }
-      ]
+    if (Number.isSafeInteger(Number(tutorId)) && Number(tutorId) > 0) {
+      recipient = { id: tutorId, name: tutorName || "Tutor" };
     }
-  ];
+  }
 
-  const selectedTutorInfo = tutors.find(
-    (tutor) => String(tutor.id) === String(selectedTutor)
-  );
+  const sent = listingSent || Boolean(isTutor && selectedConversation && selectedConversation.reply);
 
-  const selectedConversation = conversations.find(
-    (conversation) => conversation.id === selectedConversationId
-  );
+  function selectRecipient(id) {
+    if (showConversations) {
+      setSelectedId(id);
+    } else {
+      setSelectedTutor(id);
+    }
+
+    if (!showHistory) {
+      setMessage("");
+    }
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
-    if(isTutor) {
-      console.log({
-        type: "tutor_reply",
-        conversation_id: selectedConversationId,
-        reply: message
-      });
-    } else {
-      console.log({
-        type: "student_message",
-        recipient_id: selectedTutor,
-        message
-      });
+
+    if (!recipient || !message.trim() || sent || showHistory) {
+      return;
     }
 
-    setMessage("");
-    setSent(true);
-  }
+    if (isTutor) {
+      setConversations((current) => current.map((item) => {
+        if (item.id === selectedId) {
+          return { ...item, reply: message.trim() };
+        }
+        return item;
+      }));
+    } else if (listingMode) {
+      setListingSent(true);
+    } else {
+      const newMessage = {
+        id: String(conversations.length + 1),
+        name: recipient.name,
+        subject: "Tutoring Inquiry",
+        message: message.trim(),
+        reply: ""
+      };
 
-  function selectConversation(conversationId) {
-    setSelectedConversationId(conversationId);
-    setSent(false);
+      setConversations([...conversations, newMessage]);
+      setSelectedId(newMessage.id);
+      setTab("history");
+    }
+
     setMessage("");
   }
 
   return (
-    <main className="message-page">
+    <div className={pageClass}>
       <div className="message-container">
-        <h1>{isTutor ? "Message Inbox" : "New Message"}</h1>
+        <header>
+          <h2>
+            {isTutor && "Message Inbox"}
+            {listingMode && "Message Tutor"}
+            {!isTutor && !listingMode && "Messages"}
+          </h2>
+          <p>
+            {isTutor && "View and respond to student inquiries."}
+            {!isTutor && "Contact tutors about their services."}
+          </p>
+        </header>
 
-        <p className="message-intro">
-          {isTutor
-              ? "View messages from students and respond to tutoring requests."
-              : "Contact a tutor about their tutoring services."}
-        </p>
-
-        {isTutor && (
-          <section className="message-inbox">
-            <h2>Received Messages</h2>
-
-            <div className="message-inbox-list">
-              {conversations.map((conversation) => (
-                <button
-                  type="button"
-                  key={conversation.id}
-                  className={
-                    selectedConversationId === conversation.id 
-                      ? "message-inbox-item active"
-                      : "message-inbox-item"
-                  }
-                  onClick={() =>
-                    selectConversation(conversation.id)
-                  }>
-                  <strong>
-                    {conversation.studentName}
-                  </strong>
-
-                  <span>
-                    [subject] {conversation.subject}
-                  </span>
-                </button>
-              ))}
+        <div className="message-fieldset">
+          {!isTutor && !listingMode && (
+            <div className="message-actions">
+              <button type="button" aria-pressed={tab === "new"} onClick={() => setTab("new")}>
+                New Message
+              </button>
+              <button type="button" aria-pressed={tab === "history"} onClick={() => setTab("history")}>
+                My Messages ({conversations.length})
+              </button>
             </div>
-          </section>
-        )}
+          )}
 
-        <form className="message-form" onSubmit={handleSubmit}>
-          <fieldset className="message-fieldset">
-            <legend>
-              {isTutor ? "Conversation" : "Message Details"}
-            </legend>
+          {!listingMode && (
+            <div className="message-inbox">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{isTutor && "From"}{!isTutor && "Tutor"}</th>
+                    <th>{showConversations && "Subject"}{!showConversations && "Department"}</th>
+                    {showConversations && <th>Status</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableRows.map((item) => {
+                    const selected = (showConversations && selectedId === String(item.id)) ||
+                      (!showConversations && selectedTutor === String(item.id));
 
-            {isTutor ? (<>
+                    return (
+                      <tr key={item.id} data-selected={selected}>
+                        <td>
+                          <label>
+                            <input type="radio" name="recipient" checked={selected}
+                              onChange={() => selectRecipient(String(item.id))}/>
+                            {item.name}
+                          </label>
+                        </td>
+                        <td>{item.subject || item.major}</td>
+                        {showConversations && (
+                          <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {showConversations && selectedConversation && (
+            <div className="conversation-display">
+              <h3>{selectedConversation.subject}</h3>
               <p>
-                <strong>Student:</strong>{" "}
-                {selectedConversation.studentName}
+                {isTutor && "From: "}
+                {!isTutor && "Tutor: "}
+                {selectedConversation.name}
               </p>
 
-              <p>
-                <strong>Student ID:</strong>{" "}
-                {selectedConversation.studentId}
-              </p>
-
-              <div className="conversation-display">
-                {selectedConversation.messages.map(
-                  (item, index) => (
-                    <div key={index} className="conversation-message">
-                      <strong>Message</strong>
-                      <p>{item.text}</p>
-                    </div>
-                  )
-                )}
-
-                {sent && (
-                  <div className="conversation-message tutor-message">
-                    <strong>You</strong>
-                    <p>Reply sent.</p>
-                  </div>
-                )}
+              <div className="conversation-message">
+                <strong>{isTutor && "Student Message"}{!isTutor && "Your Message"}</strong>
+                <p>{selectedConversation.message}</p>
               </div>
 
-              <label htmlFor="message">
-                Your Reply
-              </label>
+              {(showHistory || selectedConversation.reply) && (
+                <div className="conversation-message tutor-message">
+                  <strong>{isTutor && "Your Reply"}{!isTutor && "Tutor Reply"}</strong>
+                  <p>{selectedConversation.reply || "Awaiting tutor response."}</p>
+                </div>
+              )}
 
-              <textarea
-                id="message"
-                name="message"
-                rows="7"
-                maxLength="1000"
-                placeholder={"Write one reply to the student. Be complete — they cannot reply" +
-                  " back and will have to send a new message if they have further questions!"}
+              {selectedConversation.reply && <small>Conversation Completed</small>}
+            </div>
+          )}
+
+          {!showHistory && !sent && (
+            <form className="message-form" onSubmit={handleSubmit}>
+              {!isTutor && (
+                <div className="message-recipient">
+                  <strong>To: </strong>
+                  {recipient && recipient.name}
+                  {!recipient && "No recipient selected"}
+                </div>
+              )}
+
+              <label htmlFor="message">{isTutor && "Your Reply"}{!isTutor && "Your Message"}</label>
+
+              <textarea id="message" rows="5" maxLength={1000}
+                placeholder="Write your message here..."
                 value={message}
-                onChange={(event) =>
-                  setMessage(event.target.value)
-                }
-                disabled={sent}
-                required
-              />
-              </>
-            ) : (<>
-              <label htmlFor="tutor">
-                Select Tutor
-              </label>
+                onChange={(event) => setMessage(event.target.value)}
+                disabled={!recipient}
+                required/>
 
-              <select
-                id="tutor"
-                name="tutor"
-                value={selectedTutor}
-                onChange={(event) => {
-                  setSelectedTutor(event.target.value);
-                  setSent(false);
-                }}
-              >
-                {tutors.map((tutor) => (
-                  <option key={tutor.id} value={String(tutor.id)}>
-                    {tutor.name} —{" "}
-                    {tutor.major}
-                  </option>
-                ))}
-              </select>
-
-              <div className="conversation-display">
-                <p>
-                  New conversation with{" "}
-                  <strong>{selectedTutorInfo?.name || "Selected Tutor"}</strong>
-                  .
-                </p>
+              <div className="message-actions">
+                <small>{message.length} / 1000 characters</small>
+                <button type="submit" className="message-submit" disabled={!recipient || !message.trim()}>
+                  {isTutor && "Send Reply"}{!isTutor && "Send Message"}
+                </button>
               </div>
+            </form>
+          )}
 
-              <label htmlFor="message">
-                Your Message
-              </label>
+          {listingSent && <p role="status">Demo message submitted successfully.</p>}
+          {listingMode && !recipient && <p>Messaging is currently unavailable for this tutor.</p>}
 
-              <textarea
-                id="message"
-                name="message"
-                rows="7"
-                maxLength="1000"
-                placeholder="Introduce yourself and explain what help you are looking for."
-                value={message}
-                onChange={(event) =>
-                  setMessage(event.target.value)
-                }
-                disabled={sent}
-                required
-              />
-             </>
-            )}
-          </fieldset>
-
-          <div className="message-actions">
-            <button
-              type="submit"
-              className="message-submit"
-              disabled={sent}
-            >
-              {sent ? isTutor ? "Reply Sent" : "Message Sent"
-                  : isTutor ? "Send Reply" : "Send Message"}
-            </button>
-
-            <Link to="/dashboard" className="message-cancel">
-              Back to Dashboard
-            </Link>
-          </div>
-        </form>
+          {!embedded && (
+            <Link to="/dashboard" className="message-cancel">Back to Dashboard</Link>
+          )}
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
 
