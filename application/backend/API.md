@@ -129,3 +129,48 @@ it stays Approved.
 - **400**: invalid fields. Nothing is saved.
 - **403**: the tutor profile is Pending, Rejected or Removed.
 - **404**: the account has no tutor profile.
+
+# Profile Pictures
+
+Pictures are stored in the database. The browser makes the thumbnail and
+uploads both files. Only the routes below send image data; everything else
+sends a link (`profile_picture_url`, `profile_thumbnail_url`) or null.
+
+## PUT /api/me/profile-picture
+
+Login required. `multipart/form-data` with two files:
+
+| Field | Rule |
+|---|---|
+| picture | JPEG or PNG, up to 10 MB |
+| thumbnail | JPEG, up to 65,535 bytes |
+
+The type is read from the file's content, not from its name or the type the
+browser reports. Replaces any earlier picture.
+
+- **200**: the updated account profile, in the same shape as `GET /api/me`.
+- **400**: a missing file, an extra field, or a file that is not the right image type.
+- **413**: a file that is too large.
+
+## DELETE /api/me/profile-picture
+
+Login required. Removes the picture and its thumbnail.
+
+- **200**: the updated account profile (`profile_picture_url` is null).
+
+## GET /api/me/profile-picture
+
+Login required. The logged-in account's own picture.
+
+- **200**: the image, with its `Content-Type`.
+- **404**: no picture is stored.
+
+## GET /api/accounts/:id/picture and GET /api/accounts/:id/thumbnail
+
+No login needed. The picture or thumbnail of an account. The owner (when
+logged in) always gets their own. Anyone else, including a guest (a visitor
+with no account), only gets the picture of an account with an Approved tutor
+profile, because student account profiles are private.
+
+- **200**: the image (the thumbnail is always `image/jpeg`).
+- **404**: no picture, a picture this viewer may not see, or an invalid ID.

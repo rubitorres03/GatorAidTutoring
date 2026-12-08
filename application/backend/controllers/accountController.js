@@ -5,6 +5,11 @@ const {
     updateMyAccountProfile,
     getProfileOptions,
 } = require("../services/accountService");
+const {
+    saveMyProfilePicture,
+    removeMyProfilePicture,
+    findPictureForViewer,
+} = require("../services/profilePictureService");
 
 // Errors the services raise on purpose carry an HTTP status and a message
 // meant for the user. Anything else is passed on to the error handler.
@@ -63,6 +68,17 @@ async function updateMyProfile(req, res, next) {
     }
 }
 
+// Sends a stored image. Pictures are only cached privately (by the viewer's
+// own browser) and checked again on each use, so a removed or replaced
+// picture is not shown from a cache. nosniff makes browsers trust the type
+// sent here rather than guess one from the uploaded bytes.
+function sendImage(res, data, type) {
+    res.set("Cache-Control", "private, no-cache");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.type(type);
+    res.send(data);
+}
+
 // The logged-in account's profile picture as an image, or 404 when none is stored
 async function getMyProfilePicture(req, res, next) {
     try {
@@ -72,13 +88,48 @@ async function getMyProfilePicture(req, res, next) {
             return res.status(404).json({ error: "No profile picture." });
         }
 
-        // Private to this account, so shared caches must not keep it
-        res.set("Cache-Control", "private, no-cache");
-        res.type(picture.profile_picture_type);
-        res.send(picture.profile_picture);
+        sendImage(res, picture.profile_picture, picture.profile_picture_type);
     } catch (error) {
         next(error);
     }
+}
+
+async function uploadMyProfilePicture(req, res, next) {
+    try {
+        res.json(await saveMyProfilePicture(req.account.account_id, req.files));
+    } catch (error) {
+        sendError(error, res, next);
+    }
+}
+
+async function deleteMyProfilePicture(req, res, next) {
+    try {
+        res.json(await removeMyProfilePicture(req.account.account_id));
+    } catch (error) {
+        sendError(error, res, next);
+    }
+}
+
+// GET /api/accounts/:id/picture and /thumbnail. A picture the viewer may not
+// see answers 404, the same as a missing one, so private student account
+// profiles cannot be detected.
+function getAccountPicture(size) {
+    return async function (req, res, next) {
+        try {
+            const accountId = Number(req.params.id);
+            const picture = Number.isSafeInteger(accountId) && accountId > 0
+                ? await findPictureForViewer(req.account?.account_id, accountId, size)
+                : null;
+
+            if (!picture) {
+                return res.status(404).json({ error: "No profile picture." });
+            }
+
+            sendImage(res, picture.data, picture.type);
+        } catch (error) {
+            next(error);
+        }
+    };
 }
 
 module.exports = {
@@ -87,4 +138,7 @@ module.exports = {
     getMyProfile,
     updateMyProfile,
     getMyProfilePicture,
+    uploadMyProfilePicture,
+    deleteMyProfilePicture,
+    getAccountPicture,
 };
