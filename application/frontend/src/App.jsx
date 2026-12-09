@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import CreateTutorProfilePage from "./pages/CreateTutorProfilePage";
@@ -24,16 +25,22 @@ import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 import CalendarPage from "./pages/CalendarPage";
 import { useCurrentAccountId } from "./services/useCurrentAccountId";
+import { syncCurrentAccount } from "./services/currentAccount";
 
 function App() {
     const accountId = useCurrentAccountId();
+
+    // Match the stored account id to the server session once on load
+    useEffect(() => {
+        syncCurrentAccount();
+    }, []);
 
     return (
         <BrowserRouter>
             {/*<ParticleBackground />*/}
             <TopBar />
 
-            {/* Keyed by account so every page reloads its data when the demo view changes */}
+            {/* Keyed by account so every page reloads its data on login and logout */}
             <Routes key={accountId}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/team" element={<TeamPage />} />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import "../stylesheet/Dashboard.css";
 import StudentDashboard from "../components/StudentDashboard";
 import TutorDashboard from "../components/TutorDashboard";
@@ -11,11 +12,15 @@ function Dashboard() {
 
     // Only accounts with a tutor profile get the Tutor Dashboard.
     // `checked` remembers which account the answer belongs to, so a stale
-    // answer from the previous demo account is never used. `failed` is set
+    // answer from a previously logged-in account is never used. `failed` is set
     // when the lookup itself errored, in which case the student view is shown.
     const [checked, setChecked] = useState({ accountId: null, isTutor: false, failed: false });
 
     useEffect(() => {
+        if (accountId === null) {
+            return undefined;
+        }
+
         let active = true;
         getMyTutorProfile()
             .then((profile) => ({ accountId, isTutor: profile !== null, failed: false }))
@@ -29,6 +34,11 @@ function Dashboard() {
             active = false;
         };
     }, [accountId]);
+
+    // The dashboard belongs to an account, so a logged-out visitor is sent to log in
+    if (accountId === null) {
+        return <Navigate to="/login" replace />;
+    }
 
     const isCurrent = checked.accountId === accountId;
     const isTutor = isCurrent && checked.isTutor;
@@ -71,7 +81,7 @@ function Dashboard() {
             </div>
             )}
 
-            {/* `key` remounts the view so it reloads for a newly selected account */}
+            {/* `key` remounts the view so it reloads when a different account logs in */}
             {view === "student"
                 ? <StudentDashboard key={accountId} />
                 : <TutorDashboard key={accountId} />}

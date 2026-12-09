@@ -1,10 +1,14 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { setCurrentAccountId } from "../services/currentAccount";
 import "../stylesheet/LoginPage.css";
 
 function LoginPage() {
   const navigate = useNavigate();
+  // RegisterPage sends this flag after an account is created, because
+  // registering does not log the new account in
+  const registrationSuccess = useLocation().state?.registrationSuccess === true;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +40,8 @@ function LoginPage() {
         throw new Error(result.error || "Unable to log in.");
       }
 
+      // The session cookie is httpOnly, so keep the account id for the pages that need it
+      setCurrentAccountId(result.account.account_id);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
@@ -53,6 +59,12 @@ function LoginPage() {
             Enter your information to log into an existing account
             or register a new account.
           </p>
+
+          {registrationSuccess && (
+              <p className="login-success" role="status">
+                Your account was created. Log in with your SFSU email and password.
+              </p>
+          )}
 
           <div className="auth-forms">
             <form className="auth-form" onSubmit={handleSubmit}>

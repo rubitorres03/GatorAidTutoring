@@ -1,29 +1,21 @@
-// Account and Tutor Profile data for the logged-in user.
-// Reads and writes the in-memory mock tables in data/mockDb.js; when the
-// backend is ready only these function bodies change.
+// Account and Tutor Profile data for the logged-in user, from the backend API.
+// validateTutorProfile() still reads the tag categories from data/mockDb.js.
 
-import {
-    TAG,
-    TUTOR_PROFILE,
-    TUTOR_PROFILE_COURSE,
-    TUTOR_PROFILE_TAG,
-    allCoursesWithCodes,
-    findAccount,
-    findTutorProfile,
-    tagOption,
-} from "../data/mockDb";
-import { modalities } from "../data/mockListingFormOptions";
-import { getCurrentAccountId } from "./currentAccount";
-import { fakeNetworkDelay } from "./fakeNetwork";
+import { TAG } from "../data/mockDb";
 
 export const TUTOR_BIO_MAX = 500;
 
 // The logged-in account's Tutor Profile with its course and tag ids, or null.
-// Later: GET /api/me/tutor-profile
+// A logged-out visitor (401) has no tutor profile, so that also returns null.
+// Any other failure throws, so an outage is not mistaken for "no profile".
 export async function getMyTutorProfile() {
     const response = await fetch("/api/me/tutor-profile", {
         credentials: "include",
     });
+
+    if (response.status === 401) {
+        return null;
+    }
 
     if (!response.ok) {
         throw new Error("Unable to load your tutor profile.");
@@ -33,26 +25,22 @@ export async function getMyTutorProfile() {
 }
 
 
-// The logged-in account's basic profile (name, email, role, major, bio), or null.
-// Later: GET /api/me
+// The logged-in account's full account profile: name, email, role, major,
+// bio, picture URL, and its courses and tags. Null for a logged-out visitor (401).
 export async function getMyAccountProfile() {
-    await fakeNetworkDelay(200);
+    const response = await fetch("/api/me", {
+        credentials: "include",
+    });
 
-    const account = findAccount(getCurrentAccountId());
-
-    if (!account) {
+    if (response.status === 401) {
         return null;
     }
 
-    return {
-        account_id: account.account_id,
-        name: account.name,
-        sfsu_email: account.sfsu_email,
-        role: account.role,
-        major: account.major,
-        account_bio: account.account_bio,
-        profile_picture: account.profile_picture || null,
-    };
+    if (!response.ok) {
+        throw new Error("Unable to load your profile.");
+    }
+
+    return response.json();
 }
 
 // Courses, tags, and modalities for the Create Tutor Profile form.
@@ -69,7 +57,8 @@ export async function getTutorProfileFormOptions() {
 }
 
 
-// Checks a Tutor Profile before it is submitted (M2 §2.2.2).
+// Checks a Tutor Profile before it is submitted: a bio of 1 to 500 characters,
+// a modality, at least one tag, and at least one course or Subject tag.
 // Returns { field: message }; empty means valid.
 export function validateTutorProfile({ tutor_profile_bio, session_modality, course_ids, tag_ids }) {
     const errors = {};
@@ -97,9 +86,8 @@ export function validateTutorProfile({ tutor_profile_bio, session_modality, cour
     return errors;
 }
 
-// Creates the logged-in student's one Tutor Profile (FR 7). It starts
+// Creates the logged-in student's one Tutor Profile. It starts
 // Pending and becomes public once an administrator approves it.
-// Later: POST /api/me/tutor-profile
 export async function createTutorProfile(profile) {
     const response = await fetch("/api/me/tutor-profile", {
         method: "POST",
