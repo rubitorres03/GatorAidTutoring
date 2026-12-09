@@ -1,94 +1,52 @@
-const db = require("../db");
 const {
     findMyTutorProfile,
-    getTutorProfileOptions,
     insertTutorProfile,
+    updateTutorProfile,
+    findPublicTutorProfile,
 } = require("../repositories/tutorProfileRepository");
+const { findUpcomingGeneralAvailability } = require("../repositories/availabilityRepository");
+const { getProfileOptions } = require("./profileOptionsService");
+const { validateTutorInput } = require("./validation");
 
-function badRequest(message) {
-    const error = new Error(message);
-    error.status = 400;
-    return error;
-}
-
-function validIds(ids) {
-    return Array.isArray(ids) &&
-        ids.every(id => Number.isSafeInteger(id) && id > 0) &&
-        new Set(ids).size === ids.length;
+async function getTutorProfileOptions() {
+    return getProfileOptions();
 }
 
 async function createMyTutorProfile(accountId, data) {
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-        throw badRequest("Invalid tutor profile information.");
-    }
+    const profile = await validateTutorInput(data);
+    return insertTutorProfile(accountId, profile);
+}
 
-    const {
-        tutor_profile_bio,
-        session_modality,
-        course_ids,
-        tag_ids,
-    } = data;
+// Edits the logged-in account's tutor profile with the same rules used when
+// it was created. Only an Approved tutor profile can be edited.
+async function updateMyTutorProfile(accountId, data) {
+    const profile = await validateTutorInput(data);
+    return updateTutorProfile(accountId, profile);
+}
 
-    if (typeof tutor_profile_bio !== "string") {
-        throw badRequest("A tutor biography is required.");
-    }
+// The tutor profile anyone can view, including a guest (a visitor with no
+// account), or null when the tutor profile is not Approved or its account is
+// not Active. Includes the general availability that has not ended yet.
+async function getPublicTutorProfile(accountId) {
+    const tutor = await findPublicTutorProfile(accountId);
+    if (!tutor) return null;
 
-    const bio = tutor_profile_bio.trim();
+    const { has_profile_picture: hasPicture, ...fields } = tutor;
+    const availability = await findUpcomingGeneralAvailability(accountId);
 
-    if (!bio || bio.length > 500) {
-        throw badRequest("Biography must be between 1 and 500 characters.");
-    }
-
-    if (!["Online", "In Person", "Both"].includes(session_modality)) {
-        throw badRequest("Choose a valid session modality.");
-    }
-
-    if (!validIds(course_ids) || !validIds(tag_ids)) {
-        throw badRequest("Invalid course or tag selection.");
-    }
-
-    if (tag_ids.length === 0) {
-        throw badRequest("Select at least one tag.");
-    }
-
-    const [courseRows] = course_ids.length
-        ? await db.query(
-            "SELECT course_id FROM COURSE WHERE course_id IN (?)",
-            [course_ids]
-        )
-        : [[]];
-
-    if (courseRows.length !== course_ids.length) {
-        throw badRequest("One or more selected courses do not exist.");
-    }
-
-    const [tagRows] = await db.query(
-        "SELECT tag_id, tag_category FROM TAG WHERE tag_id IN (?)",
-        [tag_ids]
-    );
-
-    if (tagRows.length !== tag_ids.length) {
-        throw badRequest("One or more selected tags do not exist.");
-    }
-
-    const hasSubjectTag = tagRows.some(
-        tag => tag.tag_category === "Subject"
-    );
-
-    if (course_ids.length === 0 && !hasSubjectTag) {
-        throw badRequest("Choose a course or a Subject tag.");
-    }
-
-    return insertTutorProfile(accountId, {
-        tutor_profile_bio: bio,
-        session_modality,
-        course_ids,
-        tag_ids,
-    });
+    return {
+        ...fields,
+        // Pictures are served by their own endpoints so this stays small JSON
+        profile_picture_url: hasPicture ? `/api/accounts/${accountId}/picture` : null,
+        profile_thumbnail_url: hasPicture ? `/api/accounts/${accountId}/thumbnail` : null,
+        availability,
+    };
 }
 
 module.exports = {
     findMyTutorProfile,
     getTutorProfileOptions,
-    createMyTutorProfile
+    createMyTutorProfile,
+    updateMyTutorProfile,
+    getPublicTutorProfile,
 };

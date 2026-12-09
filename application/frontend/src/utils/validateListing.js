@@ -2,7 +2,7 @@
 // Returns an object of error messages keyed by field name;
 // an empty object means the listing is valid.
 //
-// Rules from the M2 document (Sections 2.2.3, 2.2.4, 2.2.11, 5.1.7, 5.1.8):
+// Rules:
 //   - title and description are nonempty
 //   - the listing covers Courses (one listing per course) OR Subject topics
 //   - the Course is one on the tutor's profile; modality fits the profile's

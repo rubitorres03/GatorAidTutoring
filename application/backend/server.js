@@ -5,6 +5,8 @@ const authRoutes = require("./routes/authRoutes");
 const tutorProfileRoutes = require("./routes/tutorProfileRoutes");
 const listingRoutes = require("./routes/listingRoutes");
 const accountRoutes = require("./routes/accountRoutes");
+const availabilityRoutes = require("./routes/availabilityRoutes");
+const tutorRoutes = require("./routes/tutorRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -22,6 +24,8 @@ app.get("/api/test", (req, res) => {
 });
 
 app.use("/api/me/tutor-profile", tutorProfileRoutes);
+app.use("/api/me/availability", availabilityRoutes);
+app.use("/api/tutors", tutorRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

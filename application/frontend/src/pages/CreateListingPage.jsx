@@ -14,12 +14,12 @@ import { formatTime, getToday } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
 
-// Tutors submit a Tutor Listing here (FR 13). Fields follow TUTOR_LISTING in
-// M2 Section 5.1.7. New listings start Pending until a moderator approves them.
+// Tutors submit a Tutor Listing here. Fields follow the TUTOR_LISTING table in
+// schema.sql. New listings start Pending until a moderator approves them.
 // The form is a step-by-step wizard: each step shows one section, and all
 // answers live in one `form` object so going back never loses anything.
 // Each time slot is offered once or repeats daily, weekly, or every two
-// weeks until an optional end date (AVAILABILITY, M2 Section 5.1.8).
+// weeks until an optional end date (the AVAILABILITY table).
 // NOTE: submitting uses mock data for now. See services/listingService.js.
 
 const STEPS = ["Listing Details", "Services", "Session Format", "Availability", "Review & Submit"];
@@ -55,7 +55,7 @@ function slotKey(slot) {
   return [slot.startDate, slot.start, slot.end, slot.recurrence, slot.endDate].join("|");
 }
 
-// Turns the form into the data the backend expects (M2 column names).
+// Turns the form into the data the backend expects (database column names).
 // Several courses -> the server creates one listing per course.
 function buildListing(form) {
   const isTopic = form.coverType === "topic";
@@ -163,7 +163,7 @@ function CreateListingPage() {
 
   const profileAvailability = tutor.general_availability || [];
 
-  // Only courses on the tutor's profile can be offered (M2 §2.2.3)
+  // Only courses on the tutor's profile can be offered
   const courseOptions = options.courses.filter((course) => tutor.course_ids.includes(course.course_id));
 
   // The listing's modality has to fit the tutor profile's

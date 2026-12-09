@@ -9,8 +9,10 @@ async function findAccountByEmail(email) {
     return rows[0] || null;
 }
 
-async function createAccount({ name, email, passwordHash, major }) {
-    const [result] = await db.execute(
+// Pass a transaction's connection to create the account inside that
+// transaction, so its picked courses and tags are saved together with it.
+async function createAccount({ name, email, passwordHash, major }, connection = db) {
+    const [result] = await connection.execute(
         `INSERT INTO ACCOUNT
          (name, sfsu_email, password_hash, major)
          VALUES (?, ?, ?, ?)`,
@@ -102,10 +104,88 @@ async function findAccountProfilePicture(accountId) {
     return rows[0] || null;
 }
 
+// Updates the editable account profile fields of an active account. Returns
+// false when no active account has this ID.
+async function updateAccountProfileFields(connection, accountId, { name, major, account_bio }) {
+    const [result] = await connection.execute(
+        `UPDATE ACCOUNT
+         SET name = ?, major = ?, account_bio = ?
+         WHERE account_id = ? AND account_status = 'Active'`,
+        [name, major, account_bio, accountId]
+    );
+
+    return result.affectedRows > 0;
+}
+
+// Stores a new picture, its image type and its thumbnail on an active
+// account, replacing any previous picture. Returns false when no active
+// account has this ID.
+async function saveProfilePicture(accountId, { picture, pictureType, thumbnail }) {
+    const [result] = await db.execute(
+        `UPDATE ACCOUNT
+         SET profile_picture = ?, profile_picture_type = ?, profile_picture_thumbnail = ?
+         WHERE account_id = ? AND account_status = 'Active'`,
+        [picture, pictureType, thumbnail, accountId]
+    );
+
+    return result.affectedRows > 0;
+}
+
+// Removes the picture, its image type and its thumbnail together, since the
+// schema only allows all three or none. Returns false when no active account
+// has this ID.
+async function deleteProfilePicture(accountId) {
+    const [result] = await db.execute(
+        `UPDATE ACCOUNT
+         SET profile_picture = NULL, profile_picture_type = NULL, profile_picture_thumbnail = NULL
+         WHERE account_id = ? AND account_status = 'Active'`,
+        [accountId]
+    );
+
+    return result.affectedRows > 0;
+}
+
+// The full picture or the thumbnail of an active account, with its image
+// type, or null when there is none. With onlyApprovedTutor, the account must
+// also have an Approved tutor profile, because only tutor pictures are public.
+const PICTURE_COLUMNS = {
+    picture: { data: "a.profile_picture", type: "a.profile_picture_type" },
+    thumbnail: { data: "a.profile_picture_thumbnail", type: "'image/jpeg'" },
+};
+
+async function findStoredPicture(accountId, size, { onlyApprovedTutor }) {
+    const columns = PICTURE_COLUMNS[size];
+
+    if (!columns) {
+        throw new Error(`Unknown picture size: ${size}`);
+    }
+
+    const tutorJoin = onlyApprovedTutor
+        ? `JOIN TUTOR_PROFILE tp
+             ON tp.account_id = a.account_id AND tp.approval_status = 'Approved'`
+        : "";
+
+    const [rows] = await db.execute(
+        `SELECT ${columns.data} AS data, ${columns.type} AS type
+         FROM ACCOUNT a
+         ${tutorJoin}
+         WHERE a.account_id = ? AND a.account_status = 'Active'
+           AND ${columns.data} IS NOT NULL
+         LIMIT 1`,
+        [accountId]
+    );
+
+    return rows[0] || null;
+}
+
 module.exports = {
     findAccountByEmail,
     createAccount,
     findAccountForLogin,
     findAccountProfile,
     findAccountProfilePicture,
+    updateAccountProfileFields,
+    saveProfilePicture,
+    deleteProfilePicture,
+    findStoredPicture,
 };

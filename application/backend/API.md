@@ -1,11 +1,13 @@
 
-# GatorAid: Listing Search API
+# GatorAid API
+
+# Listing Search
 
 ## GET /api/listings
 
 Returns the public tutor listings that match all of the supplied filters.
 A listing is public when it is Approved, its tutor's Tutor Profile is
-Approved, and the tutor's Account is Active (M2 §5.4).
+Approved, and the tutor's Account is Active.
 
 ### Query Parameters
 
@@ -68,3 +70,169 @@ Returns one public tutoring listing by its numeric `tutor_listing_id`.
 - **400**: `{ "error": "Invalid listing ID." }` for a non-positive or non-integer ID.
 - **404**: `{ "error": "Listing not found." }` if no public listing has that ID.
 - **500**: Standard generic error handler response when the database fails.
+
+# Account Profiles and Tutor Profiles
+
+`/api/me/...` always means the logged-in account: the account ID comes from
+the session cookie, never from the URL or the request body. These routes
+answer **401** `{ "error": "Please log in to continue." }` (or a similar
+message) without a valid session.
+
+Errors the user can fix answer with a status and `{ "error": "<message to show>" }`.
+
+## GET /api/profile-options
+
+No login needed. Every course, tag and session modality, for the
+registration, account profile and tutor profile forms.
+
+- **200**: `{ "courses": [{ "course_id", "code", "name" }], "tags": [{ "tag_id", "name", "category" }], "modalities": ["Online", "In Person", "Both"] }`
+
+## POST /api/register (course and tag picks)
+
+Registration also accepts two optional fields, saved together with the
+account (if either is invalid, no account is created):
+
+| Field | Type | Description |
+|---|---|---|
+| course_ids | number[] | Courses the student wants help with. Left out = none |
+| tag_ids | number[] | Tags the student picked, including accommodation tags. Left out = none |
+
+- **201**: `{ "message", "account": { "account_id", "name", "sfsu_email", "major", "role", "course_ids", "tag_ids" } }`
+- **400**: an ID that is not a positive whole number, appears twice, or does not exist.
+
+## PUT /api/me
+
+Replaces the logged-in account's account profile (the student side of the
+account). Send every field: the form shows them all.
+
+| Field | Type | Rule |
+|---|---|---|
+| name | string | 1-50 characters after trimming |
+| major | string or null | Up to 100 characters; null or blank clears it |
+| account_bio | string or null | Up to 500 characters; null or blank clears it |
+| course_ids | number[] | May be empty |
+| tag_ids | number[] | May be empty |
+
+- **200**: the updated account profile, in the same shape as `GET /api/me`.
+- **400**: a missing or invalid field, or an unknown course or tag. Nothing is saved.
+
+## PUT /api/me/tutor-profile
+
+Edits the logged-in account's tutor profile. Same body and rules as creating
+it (`POST /api/me/tutor-profile`): `tutor_profile_bio` (1-500 characters),
+`session_modality`, `course_ids`, `tag_ids` (at least one tag, and at least
+one course or Subject tag). A tutor profile is approved once, at creation, so
+only an Approved tutor profile can be edited; changes are public at once and
+it stays Approved.
+
+- **200**: the updated tutor profile, in the same shape as `GET /api/me/tutor-profile`.
+- **400**: invalid fields. Nothing is saved.
+- **403**: the tutor profile is Pending, Rejected or Removed.
+- **404**: the account has no tutor profile.
+
+# Profile Pictures
+
+Pictures are stored in the database. The browser makes the thumbnail and
+uploads both files. Only the routes below send image data; everything else
+sends a link (`profile_picture_url`, `profile_thumbnail_url`) or null.
+
+## PUT /api/me/profile-picture
+
+Login required. `multipart/form-data` with two files:
+
+| Field | Rule |
+|---|---|
+| picture | JPEG or PNG, up to 10 MB |
+| thumbnail | JPEG, up to 65,535 bytes |
+
+The type is read from the file's content, not from its name or the type the
+browser reports. Replaces any earlier picture.
+
+- **200**: the updated account profile, in the same shape as `GET /api/me`.
+- **400**: a missing file, an extra field, or a file that is not the right image type.
+- **413**: a file that is too large.
+
+## DELETE /api/me/profile-picture
+
+Login required. Removes the picture and its thumbnail.
+
+- **200**: the updated account profile (`profile_picture_url` is null).
+
+## GET /api/me/profile-picture
+
+Login required. The logged-in account's own picture.
+
+- **200**: the image, with its `Content-Type`.
+- **404**: no picture is stored.
+
+## GET /api/accounts/:id/picture and GET /api/accounts/:id/thumbnail
+
+No login needed. The picture or thumbnail of an account. The owner (when
+logged in) always gets their own. Anyone else, including a guest (a visitor
+with no account), only gets the picture of an account with an Approved tutor
+profile, because student account profiles are private.
+
+- **200**: the image (the thumbnail is always `image/jpeg`).
+- **404**: no picture, a picture this viewer may not see, or an invalid ID.
+
+# Tutor Availability and Public Tutor Profiles
+
+A tutor's general availability is a list of time ranges not tied to a
+listing. A listing's own schedule is separate and never changed here.
+
+Each time range:
+
+| Field | Format | Rule |
+|---|---|---|
+| start_date | `MM/DD/YYYY` | A real calendar date: the first (or only) day |
+| start_time, end_time | `HH:MM`, 24-hour | `end_time` after `start_time` |
+| recurrence | `Once`, `Daily`, `Weekly`, `Biweekly` | Weekly and Biweekly repeat on `start_date`'s weekday |
+| end_date | `MM/DD/YYYY` or null | Last possible day of a repeating range; null = no end. Ignored (saved as null) for `Once` |
+
+Responses add `availability_id`, and dates and times use the same formats.
+
+## GET /api/me/availability
+
+Login required. The logged-in tutor's general availability, past ranges included.
+
+- **200**: `{ "availability": [ ...time ranges, earliest first ] }`
+- **404**: the account has no tutor profile.
+
+## PUT /api/me/availability
+
+Login required. Replaces all of the tutor's general availability with
+`{ "availability": [ ...time ranges ] }` (an empty list removes it all).
+Time ranges may not overlap each other, including repeating ranges that land
+on the same day at overlapping times; ranges that only touch (10:00-11:00 and
+11:00-12:00) are allowed. Nothing is saved unless the whole list is valid.
+
+- **200**: `{ "availability": [ ...saved time ranges ] }`
+- **400**: an invalid time range, naming its position (`Time range 2: ...`), or `Time ranges 1 and 3 overlap.`
+- **403**: the tutor profile is not Approved.
+- **404**: the account has no tutor profile.
+
+## GET /api/tutors/:id
+
+No login needed. The public tutor profile of the account with this ID.
+
+- **200**:
+
+```json
+{
+    "account_id": 2,
+    "name": "Maya Chen",
+    "major": "Computer Science",
+    "tutor_profile_bio": "...",
+    "session_modality": "Both",
+    "courses": [{ "course_id": 1, "code": "CSC 210", "name": "Introduction to Computer Programming" }],
+    "tags": [{ "tag_id": 3, "name": "Project Guidance", "category": "Academic Preference" }],
+    "profile_picture_url": "/api/accounts/2/picture",
+    "profile_thumbnail_url": "/api/accounts/2/thumbnail",
+    "availability": [ ...time ranges that have not ended yet ]
+}
+```
+
+The email address, the account profile bio, and the courses and tags picked
+on the account profile are private and never included.
+
+- **404**: `{ "error": "Tutor not found." }` unless the tutor profile is Approved and the account is Active.
