@@ -58,6 +58,9 @@ function RegisterPage() {
 
   return (
       <main className="register-page">
+        <div className="register-header">
+          <h1>Register an Account</h1>
+        </div>
         <div className="register-container">
           <form className="auth-form" onSubmit={handleSubmit}>
             <h2>Register</h2>
@@ -122,9 +125,8 @@ function RegisterPage() {
             >
               {submitting ? "Creating Account..." : "Create Account"}
             </button>
-
-            <Link to="/login">Already have an account? Log in</Link>
           </form>
+          <Link to="/login" className="register-footer">Already have an account? Log in</Link>
         </div>
       </main>
   );

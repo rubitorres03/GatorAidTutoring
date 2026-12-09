@@ -115,6 +115,9 @@ function Dashboard() {
                         </div>
 
                         <p>Your tutoring sessions will appear here.</p>
+                        <Link to="/calendarpage" className="dashboard-link">
+                            View My Calendar
+                        </Link>
                     </div>
 
                     <div className="dashboard-card profile-card">
