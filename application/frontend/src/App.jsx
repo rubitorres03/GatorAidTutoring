@@ -16,8 +16,9 @@ import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
+import Footer from "./components/Footer";
 import TutorCreateTransition from "./components/TutorCreateTransition";
-import ParticleBackground from "./components/ParticleBackground";
+//import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
@@ -26,7 +27,7 @@ import CalendarPage from "./pages/CalendarPage";
 function App() {
     return (
         <BrowserRouter>
-            <ParticleBackground />
+            {/*<ParticleBackground />*/}
             <TopBar />
 
             <Routes>
@@ -57,6 +58,9 @@ function App() {
                     }
                 />
             </Routes>
+
+            <Footer />
+            
         </BrowserRouter>
     );
 }

@@ -1,51 +1,69 @@
 .login-page {
   min-height: 80vh;
-  padding: 50px 20px 80px;
+  padding: 40px 20px 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   box-sizing: border-box;
 }
 
-.login-container {
-  max-width: 35%;
+.login-page .login-container {
+  width: 100%;
+  max-width: 550px;
   margin: 0 auto;
 }
 
-.login-container h1 {
+.login-page .login-container h1 {
   color: var(--purple);
   font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
   text-align: center;
   margin: 0 0 12px;
 }
 
-.login-intro {
+.login-page .login-intro {
   color: var(--rock);
+  font-size: 15px;
   line-height: 1.6;
   text-align: center;
-  margin: 0 auto 35px;
+  margin: 0 auto 30px;
 }
 
-.auth-forms {
+.login-page .auth-forms {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 25px;
   align-items: start;
 }
 
-.auth-form {
+.login-page .auth-form {
   display: flex;
   flex-direction: column;
-  padding: 28px;
+  padding: 0 28px 28px;
   border: 1px solid var(--purple-3);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.auth-form h2 {
-  color: var(--purple);
-  margin: 0 0 24px;
+.login-page .auth-form h2,
+.login-page .auth-form:hover h2 {
+  background: var(--purple);
+  color: white;
+  -webkit-text-fill-color: white;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  font-size: 26px;
+  font-weight: 700;
   text-align: center;
+  padding: 22px;
+  margin: 0 -28px 28px;
+  animation: none;
 }
 
-.auth-form label {
+.login-page .auth-form label {
   position: relative;
   display: inline-block;
   width: fit-content;
@@ -55,8 +73,7 @@
   margin-bottom: 8px;
 }
 
-/* underline label on field click */
-.auth-form label::after {
+.login-page .auth-form label::after {
   content: "";
   position: absolute;
   left: 0;
@@ -67,91 +84,111 @@
   transition: width 0.25s ease;
 }
 
-.auth-form label:has(+ input:focus)::after {
+.login-page .auth-form label:has(+ input:focus)::after {
   width: 100%;
 }
 
-.auth-form input {
+.login-page .auth-form input {
   width: 100%;
-  margin-bottom: 20px;
-  padding: 13px;
+  margin-bottom: 22px;
+  padding: 15px;
   border: 1px solid var(--purple-3);
   border-radius: 8px;
   background-color: white;
   color: #222;
   font: inherit;
   box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.auth-form input:focus-visible {
+.login-page .auth-form input::placeholder {
+  color: #888;
+  font-size: 14px;
+}
+
+.login-page .auth-form input:focus-visible {
   outline: none;
   border-color: var(--purple);
-  box-shadow: 0 0 0 2px rgba(75, 39, 116, 0.2);
+  box-shadow: 0 0 0 3px rgba(75, 39, 116, 0.12);
 }
 
-.auth-button {
-  display: inline-block;
-  margin-top: 5px;
-  padding: 13px 24px;
+.login-page .auth-button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 24px;
+  border: none;
   border-radius: 8px;
   background-color: var(--purple);
   color: white;
+  font: inherit;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.auth-button:hover {
-  opacity: 0.85;
+.login-page .auth-button:hover {
+  background-color: var(--gold);
+  color: var(--purple);
+  opacity: 1;
 }
 
-/* shine on hover */
-.auth-form:hover h2 {
-  color: transparent;
-  background-color: var(--purple);
-  background-image: linear-gradient(
-    100deg,
-    var(--purple) 40%,
-    var(--gold) 50%,
-    var(--purple) 60%
-  );
-  background-size: 250% 100%;
-  background-position: 200% 0;
-  background-repeat: no-repeat;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: auth-title-shine 2.9s ease-in-out 1 forwards;
+.login-page .auth-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }
 
-.register-link{
-  display: grid;
-  place-items: center;
-  height: 100px;
-  color: var(--purple-2);
+.login-page .register-link {
+  display: block;
+  width: fit-content;
+  margin: 25px auto 0;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
   text-align: center;
-  
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
 }
 
-@keyframes auth-title-shine {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
+.login-page .register-link:hover {
+  color: var(--purple-2);
 }
 
 @media (max-width: 700px) {
   .login-page {
-    padding: 30px 15px 50px;
+    min-height: 75vh;
+    padding: 35px 15px 50px;
   }
 
-  .auth-forms {
-    grid-template-columns: 1fr;
+  .login-page .login-container {
+    max-width: 450px;
   }
 
-  .auth-form {
-    padding: 22px;
+  .login-page .auth-form {
+    padding: 0 20px 24px;
+  }
+
+  .login-page .auth-form h2,
+  .login-page .auth-form:hover h2 {
+    padding: 20px;
+    margin: 0 -20px 24px;
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .auth-form label::after,
+  .login-page .auth-form input,
+  .login-page .auth-button,
+  .login-page .register-link {
+    transition: none;
   }
 }

@@ -21,21 +21,17 @@ export const TUTOR_BIO_MAX = 500;
 // The logged-in account's Tutor Profile with its course and tag ids, or null.
 // Later: GET /api/me/tutor-profile
 export async function getMyTutorProfile() {
-    await fakeNetworkDelay(200);
+    const response = await fetch("/api/me/tutor-profile", {
+        credentials: "include",
+    });
 
-    const accountId = getCurrentAccountId();
-    const profile = findTutorProfile(accountId);
-
-    if (!profile) {
-        return null;
+    if (!response.ok) {
+        throw new Error("Unable to load your tutor profile.");
     }
 
-    return {
-        ...profile,
-        course_ids: TUTOR_PROFILE_COURSE.filter((row) => row.tutor_account_id === accountId).map((row) => row.course_id),
-        tag_ids: TUTOR_PROFILE_TAG.filter((row) => row.tutor_account_id === accountId).map((row) => row.tag_id),
-    };
+    return response.json();
 }
+
 
 // The logged-in account's basic profile (name, email, role, major, bio), or null.
 // Later: GET /api/me
@@ -61,12 +57,17 @@ export async function getMyAccountProfile() {
 
 // Courses, tags, and modalities for the Create Tutor Profile form.
 export async function getTutorProfileFormOptions() {
-    return {
-        courses: allCoursesWithCodes(),
-        tags: TAG.map(tagOption),
-        modalities,
-    };
+    const response = await fetch("/api/me/tutor-profile/options", {
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to load tutor profile options.");
+    }
+
+    return response.json();
 }
+
 
 // Checks a Tutor Profile before it is submitted (M2 §2.2.2).
 // Returns { field: message }; empty means valid.
@@ -100,36 +101,23 @@ export function validateTutorProfile({ tutor_profile_bio, session_modality, cour
 // Pending and becomes public once an administrator approves it.
 // Later: POST /api/me/tutor-profile
 export async function createTutorProfile(profile) {
-    await fakeNetworkDelay(600);
+    const response = await fetch("/api/me/tutor-profile", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(profile),
+    });
 
-    const accountId = getCurrentAccountId();
-    const account = findAccount(accountId);
+    const result = await response.json();
 
-    if (!account || account.role !== "Student") {
-        throw new Error("Only student accounts can apply to be a tutor.");
+    if (!response.ok) {
+        throw new Error(
+            result.error || "Unable to submit tutor application."
+        );
     }
-    if (findTutorProfile(accountId)) {
-        throw new Error("You already have a tutor profile.");
-    }
 
-    const errors = validateTutorProfile(profile);
-    if (Object.keys(errors).length > 0) {
-        throw new Error(Object.values(errors)[0]);
-    }
-
-    const row = {
-        account_id: accountId,
-        tutor_profile_bio: profile.tutor_profile_bio.trim(),
-        session_modality: profile.session_modality,
-        approval_status: "Pending",
-        reviewed_by_account_id: null,
-        reviewed_date: null,
-        rejection_reason: null,
-    };
-
-    TUTOR_PROFILE.push(row);
-    profile.course_ids.forEach((courseId) => TUTOR_PROFILE_COURSE.push({ tutor_account_id: accountId, course_id: courseId }));
-    profile.tag_ids.forEach((tagId) => TUTOR_PROFILE_TAG.push({ tutor_account_id: accountId, tag_id: tagId }));
-
-    return { ...row, course_ids: [...profile.course_ids], tag_ids: [...profile.tag_ids] };
+    return result.profile;
 }
+

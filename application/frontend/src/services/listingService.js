@@ -25,6 +25,7 @@ import { fakeNetworkDelay } from "./fakeNetwork";
 function currentTutor() {
     const accountId = getCurrentAccountId();
     const profile = findTutorProfile(accountId);
+    restoreSavedGeneralAvailability(accountId);
 
     if (!profile) {
         return null;
@@ -70,7 +71,7 @@ export async function getListingFormOptions() {
 // The server adds tutor_account_id (from the login) and approval_status = 'Pending'.
 //
 // One listing per course: TUTOR_LISTING.course_id holds a single course
-// (M2 §2.2.3, §5.1.7), so when `course_ids` has several courses the server
+// (M2 Â§2.2.3, Â§5.1.7), so when `course_ids` has several courses the server
 // inserts one TUTOR_LISTING row per course, each with its own copy of the
 // TUTOR_LISTING_TAG and AVAILABILITY rows, all in one transaction (all or
 // nothing). A topic-only listing (course_ids = []) is one row with
@@ -142,4 +143,95 @@ export async function getMyListings() {
                 .filter((row) => row.tutor_listing_id === listing.tutor_listing_id)
                 .map((row) => ({ ...row })),
         }));
+}
+// temp browser persistence for db
+const availabilityStorageKey = (accountId) => `gatoraid:tutor-availability:${accountId}`;
+const restoredAccounts = new Set();
+
+function restoreSavedGeneralAvailability(accountId) {
+    if (restoredAccounts.has(accountId)) return;
+    restoredAccounts.add(accountId);
+
+    try {
+        const stored = window.localStorage.getItem(availabilityStorageKey(accountId));
+        if (stored === null) return;
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) return;
+        for (let i = AVAILABILITY.length - 1; i >= 0; i -= 1) {
+            if (AVAILABILITY[i].tutor_account_id === accountId && AVAILABILITY[i].tutor_listing_id === null) {
+                AVAILABILITY.splice(i, 1);
+            }
+        }
+        parsed.forEach((entry) => {
+            AVAILABILITY.push({
+                ...entry,
+                tutor_account_id: accountId,
+                tutor_listing_id: null,
+            });
+        });
+    } catch {
+        // tbd
+    }
+}
+
+export async function getMyGeneralAvailability() {
+    await fakeNetworkDelay(200);
+    const tutor = currentTutor();
+    if (!tutor) return null;
+    return tutor.general_availability;
+}
+
+export async function saveMyGeneralAvailability(slots) {
+    await fakeNetworkDelay(300);
+    const tutor = currentTutor();
+    if (!tutor) throw new Error("Create a tutor profile before managing availability.");
+    if (tutor.approval_status !== "Approved") {
+        throw new Error("Your tutor profile must be approved before managing availability.");
+    }
+    if (!Array.isArray(slots)) throw new Error("Invalid availability data.");
+
+    const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+        !Number.isNaN(new Date(`${s}T12:00:00`).getTime());
+    const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+    const validRecurrences = new Set(["Once", "Daily", "Weekly", "Biweekly"]);
+    const cleaned = slots.map((slot) => ({
+        start_date: String(slot.start_date || ""),
+        start_time: String(slot.start_time || ""),
+        end_time: String(slot.end_time || ""),
+        recurrence: String(slot.recurrence || ""),
+        end_date: slot.end_date || null,
+    }));
+
+    for (const slot of cleaned) {
+        if (!isDate(slot.start_date) || !isTime(slot.start_time) || !isTime(slot.end_time) ||
+            slot.start_time >= slot.end_time || !validRecurrences.has(slot.recurrence) ||
+            (slot.end_date !== null && (!isDate(slot.end_date) || slot.end_date < slot.start_date))) {
+            throw new Error("Check your availability dates and times before saving.");
+        }
+    }
+
+    // prevent exact dupes. Overlapping different ranges remain permitted,
+    // matching the current listing availability model
+    const keys = cleaned.map((slot) => [slot.start_date, slot.start_time, slot.end_time, slot.recurrence, slot.end_date].join("|"));
+    if (new Set(keys).size !== keys.length) throw new Error("Remove duplicate availability slots.");
+
+    for (let i = AVAILABILITY.length - 1; i >= 0; i -= 1) {
+        if (AVAILABILITY[i].tutor_account_id === tutor.account_id && AVAILABILITY[i].tutor_listing_id === null) {
+            AVAILABILITY.splice(i, 1);
+        }
+    }
+    const firstId = nextId(AVAILABILITY, "availability_id");
+    const saved = cleaned.map((slot, index) => ({
+        availability_id: firstId + index,
+        tutor_account_id: tutor.account_id,
+        tutor_listing_id: null,
+        ...slot,
+    }));
+    AVAILABILITY.push(...saved);
+    try {
+        window.localStorage.setItem(availabilityStorageKey(tutor.account_id), JSON.stringify(saved));
+    } catch {
+        // continue w in-memory state if localStorage is unavailable
+    }
+    return saved.map((row) => ({ ...row }));
 }

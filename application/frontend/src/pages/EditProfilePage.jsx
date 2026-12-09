@@ -104,13 +104,24 @@ function EditProfilePage() {
 
               <label htmlFor="tutor-bio">Tutor Biography</label>
               <textarea
-                id="tutor-bio"
-                name="tutor-bio"
-                rows="6"
-                placeholder="Describe your tutoring experience and subjects. How can you help?"
-                value={tutorBio}
-                onChange={(event) => setTutorBio(event.target.value)}
+                  id="tutor-bio"
+                  name="tutor-bio"
+                  rows="6"
+                  placeholder="Describe your tutoring experience and subjects. How can you help?"
+                  value={tutorBio}
+                  onChange={(event) => setTutorBio(event.target.value)}
+                  aria-describedby="edit-tutor-bio-public-notice"
               />
+
+              <p
+                  id="edit-tutor-bio-public-notice"
+                  className="tutor-bio-public-notice"
+              >
+                <span aria-hidden="true">ⓘ </span>
+                Your tutor biography will be publicly visible once your
+                profile is approved and may be displayed on the GatorAid
+                homepage. Avoid including private information.
+              </p>
 
               <label>Preferred Session Modality</label>
                 <div className="edit-profile-options">
