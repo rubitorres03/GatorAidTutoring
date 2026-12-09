@@ -163,3 +163,8 @@
         width: 100%;
     }
 }
+.rating-error {
+  color: var(--bridge);
+  font-weight: 600;
+  margin: 0;
+}

@@ -105,11 +105,7 @@ function ListingDetailsPage() {
                 <p>{listing.department || "Department not specified"}</p>
                 <p>San Francisco State University</p>
               </div>
-              <Link
-                className="listing-details-action listing-details-action-secondary"
-                to={`/listings/${id}/rate`}>
-                Rate Tutor
-              </Link>
+              {/* Rating happens per completed session, from the student dashboard */}
             </div>
 
             <div className="listing-information">

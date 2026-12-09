@@ -1,21 +1,57 @@
-import {useState} from "react";
+import { useEffect, useState } from "react";
 import "../stylesheet/Dashboard.css";
-import { Link } from "react-router-dom";
-import AvailabilityManager from "../components/AvailabilityManager";
-import MessagePage from "./MessagePage";
+import StudentDashboard from "../components/StudentDashboard";
+import TutorDashboard from "../components/TutorDashboard";
+import { useCurrentAccountId } from "../services/useCurrentAccountId";
+import { getMyTutorProfile } from "../services/profileService";
 
 function Dashboard() {
     const [activeView, setActiveView] = useState("student");
+    const accountId = useCurrentAccountId();
+
+    // Only accounts with a tutor profile get the Tutor Dashboard.
+    // `checked` remembers which account the answer belongs to, so a stale
+    // answer from the previous demo account is never used. `failed` is set
+    // when the lookup itself errored, in which case the student view is shown.
+    const [checked, setChecked] = useState({ accountId: null, isTutor: false, failed: false });
+
+    useEffect(() => {
+        let active = true;
+        getMyTutorProfile()
+            .then((profile) => ({ accountId, isTutor: profile !== null, failed: false }))
+            .catch(() => ({ accountId, isTutor: false, failed: true }))
+            .then((result) => {
+                if (active) {
+                    setChecked(result);
+                }
+            });
+        return () => {
+            active = false;
+        };
+    }, [accountId]);
+
+    const isCurrent = checked.accountId === accountId;
+    const isTutor = isCurrent && checked.isTutor;
+    const lookupFailed = isCurrent && checked.failed;
+    const view = isTutor ? activeView : "student";
 
     return (
         <main className="student-dashboard">
 
             <section className="dashboard-header">
-            <h1>{activeView === "student" ? "Student Dashboard" : "Tutor Dashboard"}</h1>
-            
+            <h1>{view === "student" ? "Student Dashboard" : "Tutor Dashboard"}</h1>
+
             <p>Welcome to your GatorAid dashboard!</p>
             </section>
 
+            {lookupFailed && (
+                <p className="dashboard-loading" role="alert">
+                    We could not check your tutor profile, so only the student dashboard is shown.
+                    If you are a tutor, log in or refresh the page.
+                </p>
+            )}
+
+            {isTutor && (
             <div className="profile-view-toggle">
                 <button
                     type="button"
@@ -33,117 +69,12 @@ function Dashboard() {
                     Tutor Dashboard
                 </button>
             </div>
+            )}
 
-            <section className="dashboard-section">
-
-                {activeView === "student" && (<div className="dashboard-action-grid">
-
-                    <div className="dashboard-card find-tutor-card">
-                        <h3>Looking for tutoring help?</h3>
-                        <p>Find a tutor who can help you succeed 
-                            in your SFSU courses.
-                        </p>
-                        <Link to="/listings" className="dashboard-button">
-                            Find a Tutor
-                        </Link>
-                    </div>
-
-                    {/* students apply for tutor profile first... listings come after. */}
-                    <div className="dashboard-card tutor-application-card">
-                        <h3>Want to become a tutor?</h3>
-                        <p>Apply for a tutor profile and share your knowledge with other SFSU students.</p>
-
-                        <Link to="/profile/tutor/create" className="dashboard-button">
-                            Apply to Become a Tutor
-                        </Link>
-                    </div>
-                </div>
-                )}
-
-                {activeView === "tutor" && (
-                    <div className="dashboard-action-grid">
-                        <div className="dashboard-card create-listing-card">
-                            <h3>Create a tutoring session</h3>
-                            <p>Create a listing and share your knowledge with other SFSU students.</p>
-
-                            <Link to="/listings/new" className="dashboard-button">
-                                Create Tutor Listing
-                            </Link>
-                        </div>
-                    </div>
-                )}
-                
-                <h2>My Dashboard</h2>
-
-                <div className="dashboard-grid">
-                    <div className="dashboard-card">
-                        <div className="dashboard-card-title">
-                            <h3>My Sessions</h3>
-                            {activeView === "tutor" && (
-                                <Link
-                                    to="/listings/new"
-                                    className="add-session-link"
-                                    aria-label="Create tutor listing"
-                                    title="Create tutor listing">
-                                </Link>
-                            )}
-                        </div>
-                    
-                        <div className="session-info">
-                            <div className="session-stat">
-                                <span className="session-count">0</span>
-                                <span className="session-label">
-                                    Upcoming Sessions
-                                </span>
-                            </div>
-
-                            <div className="session-stat">
-                                <span className="session-count">0</span>
-
-                                {activeView === "student" && (
-                                    <span className="session-label">
-                                        Pending Requests
-                                    </span>
-                                )}
-
-                                {activeView === "tutor" && (
-                                    <span className="session-label">
-                                        Pending Student Requests
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <p>Your tutoring sessions will appear here.</p>
-                        <Link to="/calendarpage" className="dashboard-link">
-                            View My Calendar
-                        </Link>
-                    </div>
-
-                    <div className="dashboard-card profile-card">
-
-                        <div className="profile-card-heading">
-                            <h3>My Profile</h3>
-                        </div>
-
-                        <p>Manage your personal and academic information.</p>
-
-                        <Link to="/profile" className="manage-profile-button">
-                            <span>Manage Profile</span>
-                            <span aria-hidden="true">→</span>
-                        </Link>
-                    </div>
-                </div>
-
-                <section className="dashboard-card dashboard-messages">
-                    <MessagePage key={activeView} mode={activeView}embedded={true}/>
-                </section>
-
-                {activeView === "tutor" && (
-                    <AvailabilityManager />
-                )}
-
-            </section>
+            {/* `key` remounts the view so it reloads for a newly selected account */}
+            {view === "student"
+                ? <StudentDashboard key={accountId} />
+                : <TutorDashboard key={accountId} />}
         </main>
     );
 }

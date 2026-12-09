@@ -1,30 +1,94 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { getMyStudentAppointment } from "../services/appointmentService";
+import { REVIEW_TEXT_MAX, reviewProblem, submitReview } from "../services/reviewService";
+import { formatShortDate } from "../utils/formatDateTime";
 import "../stylesheet/ProfileActions.css";
 
+// A student rates a tutor once per completed session, reached from
+// "Rate Tutor" on the student dashboard. New reviews start Pending until an
+// administrator approves them.
 function RateTutorPage() {
-  const { id } = useParams();
+  const { appointmentId } = useParams();
 
+  const [appointment, setAppointment] = useState(undefined); // undefined = loading
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(event) {
+  useEffect(() => {
+    let active = true;
+
+    getMyStudentAppointment(Number(appointmentId)).then((result) => {
+      if (active) {
+        setAppointment(result);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [appointmentId]);
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (rating === 0) {
       return;
     }
 
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      await submitReview(appointment.appointment_id, rating, review);
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (appointment === undefined) {
+    return (
+      <main className="profile-action-page">
+        <section className="profile-action-panel">
+          <p role="status">Loading...</p>
+        </section>
+      </main>
+    );
+  }
+
+  // Not this student's session, not completed yet, or already reviewed.
+  // (After a successful submit the form stays, showing the thank-you note.)
+  const problem = submitted ? "" : reviewProblem(appointment);
+
+  if (problem) {
+    return (
+      <main className="profile-action-page">
+        <section className="profile-action-panel">
+          <h1>Rate Tutor</h1>
+          <p>{problem}</p>
+          <div className="profile-action-buttons">
+            <Link className="profile-action-secondary" to="/dashboard">
+              Back to Dashboard
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (
     <main className="profile-action-page">
       <section className="profile-action-panel">
-        <h1>Rate Tutor</h1>
+        <h1>Rate {appointment.tutor_name}</h1>
 
         <p className="rating-subtitle">
+          {appointment.listing_title || "Direct session"} · {formatShortDate(appointment.appointment_date)}.
           Your feedback helps students choose the right tutor.
         </p>
 
@@ -43,12 +107,10 @@ function RateTutorPage() {
                 key={star}
                 type="button"
                 className={star <= rating ? "star selected" : "star"}
-                onClick={() => {
-                  setRating(star);
-                  setSubmitted(false);
-                }}
+                onClick={() => setRating(star)}
                 aria-label={`${star} out of 5 stars`}
                 aria-pressed={star === rating}
+                disabled={submitted}
               >
                 ★
               </button>
@@ -60,7 +122,7 @@ function RateTutorPage() {
           </p>
 
           <label className="rating-label" htmlFor="review">
-            Written Review
+            Written Review (optional)
           </label>
 
           <textarea
@@ -69,11 +131,15 @@ function RateTutorPage() {
             onChange={(event) => setReview(event.target.value)}
             placeholder="Share your experience with this tutor..."
             rows="5"
+            maxLength={REVIEW_TEXT_MAX}
+            disabled={submitted}
           />
 
+          {submitError && <p className="rating-error" role="alert">{submitError}</p>}
+
           {submitted && (
-            <p className="rating-success">
-              Thank you. Your {rating}/5-star rating has been recorded.
+            <p className="rating-success" role="status">
+              Thanks! Your {rating}/5-star review was submitted and is pending approval.
             </p>
           )}
 
@@ -81,16 +147,16 @@ function RateTutorPage() {
             <button
               type="submit"
               className="profile-action-primary"
-              disabled={rating === 0}
+              disabled={rating === 0 || submitting || submitted}
             >
-              Submit Rating
+              {submitting ? "Submitting..." : "Submit Rating"}
             </button>
 
             <Link
               className="profile-action-secondary"
-              to={`/listings/${id}`}
+              to="/dashboard"
             >
-              Back to Tutor Listing
+              Back to Dashboard
             </Link>
           </div>
         </form>

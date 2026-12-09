@@ -54,6 +54,36 @@
   color: var(--gold-2);
 }
 
+/* Demo view switcher (until real login exists) */
+.top-bar-demo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+}
+
+.top-bar-demo select {
+  padding: 4px 8px;
+  border: 1px dashed var(--gold-2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The open list uses the system's light background */
+.top-bar-demo option {
+  color: #222;
+}
+
+.top-bar-demo select:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
 .top-bar-menu-toggle {
   display: none;
   align-items: center;
@@ -117,6 +147,11 @@
 
   .navigation a {
     display: block;
+    padding: 12px 8px;
+  }
+
+  .top-bar-demo {
+    justify-content: space-between;
     padding: 12px 8px;
   }
 }
