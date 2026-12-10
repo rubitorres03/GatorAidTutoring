@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
@@ -24,67 +24,16 @@ function FieldError({ id, message }) {
     return message ? <p id={id} className="create-tutor-error">{message}</p> : null;
 }
 
-function WaveLegend({ text }) {
-    return (
-        <legend className="create-tutor-wave-title" aria-label={text}>
-            <span aria-hidden="true">
-                {Array.from(text).map((character, index) => (
-                    <span
-                        key={index}
-                        className="wave-letter"
-                        style={{ "--letter-index": index }}
-                    >
-                        {character}
-                    </span>
-                ))}
-            </span>
-        </legend>
-    );
-}
 
-// actual outline path begins to the right of the legend and goes clockwise... testing without speeds
 function TracedFieldset({ title, className, children }) {
-    const ref = useRef(null);
-    const [outline, setOutline] = useState(null);
-
-    useLayoutEffect(() => {
-        const fieldset = ref.current;
-        const legend = fieldset?.querySelector("legend");
-        if (!fieldset || !legend) return;
-        const measure = () => {
-            const b = fieldset.getBoundingClientRect();
-            const l = legend.getBoundingClientRect();
-            const w = b.width;
-            const h = b.height;
-            const r = Math.min(12, w / 4, h / 4);
-            const start = Math.min(w - r, l.right - b.left + 4);
-            const finish = Math.max(r, l.left - b.left - 4);
-            setOutline({w, h, path: `M ${start} 0 H ${w-r} Q ${w} 0 ${w} ${r} V ${h-r} Q ${w} ${h} ${w-r} ${h} H ${r} Q 0 ${h} 0 ${h-r} V ${r} Q 0 0 ${r} 0 H ${finish}`});
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(fieldset);
-        observer.observe(legend);
-        return () => observer.disconnect();
-    }, []);
-
     return (
-        <fieldset ref={ref} className={`create-tutor-fieldset create-tutor-traced ${className}`}>
-            <WaveLegend text={title} />
-            {outline && <svg className="create-tutor-border-trace" viewBox={`0 0 ${outline.w} ${outline.h}`} preserveAspectRatio="none" aria-hidden="true">
-                <path d={outline.path} pathLength="1" fill="none" stroke="var(--purple-3)" strokeWidth="1.5" />
-            </svg>}
+        <fieldset className={`create-tutor-fieldset ${className}`}>
+            <legend>{title}</legend>
             {children}
         </fieldset>
     );
 }
 
-function TypedText({ text, className }) {
-    return <span className={`tutor-typed ${className}`}>
-        <span className="tutor-typed-visual" aria-hidden="true">{text}</span>
-        <span className="tutor-visually-hidden">{text}</span>
-    </span>;
-}
 
 function CreateTutorProfilePage() {
     // Demo mode (?demo=1): show the empty form even if this account already
@@ -232,7 +181,7 @@ function CreateTutorProfilePage() {
                             htmlFor="tutor-bio"
                             className="create-tutor-label"
                         >
-                            <TypedText text="Tutor Biography" className="tutor-bio-heading" />
+                            Tutor Biography
                         </label>
 
                         <div className="tutor-bio-viewport">
@@ -240,7 +189,7 @@ function CreateTutorProfilePage() {
                             id="tutor-bio"
                             name="tutor_profile_bio"
                             className="create-tutor-textarea"
-                            placeholder=" "
+                            placeholder="Describe your tutoring experience and the subjects you can help with..."
                             value={bio}
                             onChange={(event) => setBio(event.target.value)}
                             rows={5}
@@ -253,12 +202,7 @@ function CreateTutorProfilePage() {
                             }
                             required
                         />
-                            <svg className="tutor-bio-border-trace" aria-hidden="true" preserveAspectRatio="none">
-                                <rect x="1" y="1" width="99%" height="98%" rx="8" ry="8" pathLength="1" fill="none" stroke="var(--purple-3)" strokeWidth="1.5" />
-                            </svg>
-                            {!bio && <div className="tutor-placeholder-overlay" aria-hidden="true">
-                                <TypedText text="Describe your tutoring experience and the subjects you can help with..." className="tutor-placeholder-type" />
-                            </div>}
+
                         </div>
                         <span id="tutor-bio-count" className="create-tutor-hint">
                             {bio.length}/{TUTOR_BIO_MAX} characters
