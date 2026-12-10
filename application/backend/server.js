@@ -7,6 +7,8 @@ const listingRoutes = require("./routes/listingRoutes");
 const accountRoutes = require("./routes/accountRoutes");
 const availabilityRoutes = require("./routes/availabilityRoutes");
 const tutorRoutes = require("./routes/tutorRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
+const apptRoutes = require("./routes/apptRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -18,14 +20,16 @@ app.use(cookieParser());
 app.use("/api/listings", listingRoutes);
 app.use("/api", accountRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/me/tutor-profile", tutorProfileRoutes);
+app.use("/api/me/availability", availabilityRoutes);
+app.use("/api/tutors", tutorRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/me/appointments", apptRoutes);
 
 app.get("/api/test", (req, res) => {
     res.json({ message: "Backend is connected!" });
 });
 
-app.use("/api/me/tutor-profile", tutorProfileRoutes);
-app.use("/api/me/availability", availabilityRoutes);
-app.use("/api/tutors", tutorRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
