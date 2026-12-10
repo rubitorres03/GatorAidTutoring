@@ -1,35 +1,13 @@
 -- =====================================================================
 -- team_app schema
 -- 16 tables. Target: MySQL 8.0.16+ (CHECK constraints are enforced).
--- Safe to rerun: drops and recreates every table (mock data only).
+-- Builds a new, empty database only. It never drops tables, so running
+-- it on a database that already has them stops with "table already
+-- exists" instead of deleting data. Change an existing database with a
+-- script in db/migrations/, then update this file to match.
 -- =====================================================================
 
 USE team_app;
-
--- ---------------------------------------------------------------------
--- Drop existing tables (FK checks off so order doesn't matter)
--- ---------------------------------------------------------------------
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS MESSAGE;
-DROP TABLE IF EXISTS CONVERSATION;   -- removed design; dropped if left over
-DROP TABLE IF EXISTS REVIEW;
-DROP TABLE IF EXISTS APPOINTMENT;
-DROP TABLE IF EXISTS TUTOR_LISTING_TAG;
-DROP TABLE IF EXISTS TUTOR_PROFILE_TAG;
-DROP TABLE IF EXISTS TUTOR_PROFILE_COURSE;
-DROP TABLE IF EXISTS ACCOUNT_TAG;
-DROP TABLE IF EXISTS ACCOUNT_COURSE;
-DROP TABLE IF EXISTS AVAILABILITY;
-DROP TABLE IF EXISTS TUTOR_LISTING;
-DROP TABLE IF EXISTS TAG;
-DROP TABLE IF EXISTS COURSE;
-DROP TABLE IF EXISTS DEPARTMENT;
-DROP TABLE IF EXISTS TUTOR_PROFILE;
-DROP TABLE IF EXISTS ACCOUNT;
-DROP TABLE IF EXISTS BLOCKED_DATE;
-
-SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------------
 -- Account
@@ -290,7 +268,8 @@ CREATE TABLE REVIEW (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- Message  (one way: student -> tutor; no replies or chat)
+-- Message  (student -> tutor, with at most one reply from the tutor;
+--           the reply is stored on the same row, so no further chat)
 -- ---------------------------------------------------------------------
 CREATE TABLE MESSAGE (
     message_id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -299,6 +278,8 @@ CREATE TABLE MESSAGE (
     tutor_listing_id    INT UNSIGNED  NULL,      -- NULL = sent from the tutor's profile
     message_text        VARCHAR(600)  NOT NULL,
     message_date        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reply_text          VARCHAR(600)  NULL,      -- NULL = the tutor has not replied yet
+    reply_date          DATETIME      NULL,
 
     PRIMARY KEY (message_id),
     CONSTRAINT fk_message_student
@@ -308,7 +289,13 @@ CREATE TABLE MESSAGE (
     CONSTRAINT fk_message_listing
         FOREIGN KEY (tutor_listing_id) REFERENCES TUTOR_LISTING (tutor_listing_id),
     CONSTRAINT chk_message_different_accounts CHECK (student_account_id <> tutor_account_id),
-    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0)
+    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0),
+    -- A reply's text and date are set together: both NULL or both filled in
+    CONSTRAINT chk_message_reply_pair
+        CHECK ((reply_text IS NULL) = (reply_date IS NULL)),
+    -- A reply, when present, cannot be empty or only whitespace
+    CONSTRAINT chk_message_reply_text
+        CHECK (reply_text IS NULL OR CHAR_LENGTH(TRIM(reply_text)) > 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
