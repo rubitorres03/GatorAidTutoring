@@ -1,35 +1,13 @@
 -- =====================================================================
 -- team_app schema
 -- 16 tables. Target: MySQL 8.0.16+ (CHECK constraints are enforced).
--- Safe to rerun: drops and recreates every table (mock data only).
+-- Builds a new, empty database only. It never drops tables, so running
+-- it on a database that already has them stops with "table already
+-- exists" instead of deleting data. Change an existing database with a
+-- script in db/migrations/, then update this file to match.
 -- =====================================================================
 
 USE team_app;
-
--- ---------------------------------------------------------------------
--- Drop existing tables (FK checks off so order doesn't matter)
--- ---------------------------------------------------------------------
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS MESSAGE;
-DROP TABLE IF EXISTS CONVERSATION;   -- removed design; dropped if left over
-DROP TABLE IF EXISTS REVIEW;
-DROP TABLE IF EXISTS APPOINTMENT;
-DROP TABLE IF EXISTS TUTOR_LISTING_TAG;
-DROP TABLE IF EXISTS TUTOR_PROFILE_TAG;
-DROP TABLE IF EXISTS TUTOR_PROFILE_COURSE;
-DROP TABLE IF EXISTS ACCOUNT_TAG;
-DROP TABLE IF EXISTS ACCOUNT_COURSE;
-DROP TABLE IF EXISTS AVAILABILITY;
-DROP TABLE IF EXISTS TUTOR_LISTING;
-DROP TABLE IF EXISTS TAG;
-DROP TABLE IF EXISTS COURSE;
-DROP TABLE IF EXISTS DEPARTMENT;
-DROP TABLE IF EXISTS TUTOR_PROFILE;
-DROP TABLE IF EXISTS ACCOUNT;
-DROP TABLE IF EXISTS BLOCKED_DATE;
-
-SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------------
 -- Account
