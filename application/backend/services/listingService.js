@@ -7,7 +7,7 @@ async function searchListings(search = "", course = "", filters = {}) {
 
 //---Receive submission from createListing form---//
 
-export async function createListing(listingData) {
+async function createListing(listingData) {
     const response = await fetch("/api/listings",
         {
             method: "POST",
@@ -30,5 +30,6 @@ export async function createListing(listingData) {
 
 module.exports = {
     searchListings,
+    createListing,
     getListingById: findListingById
 };
