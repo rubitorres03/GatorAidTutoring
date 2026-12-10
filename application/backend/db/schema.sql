@@ -290,7 +290,8 @@ CREATE TABLE REVIEW (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
--- Message  (one way: student -> tutor; no replies or chat)
+-- Message  (student -> tutor, with at most one reply from the tutor;
+--           the reply is stored on the same row, so no further chat)
 -- ---------------------------------------------------------------------
 CREATE TABLE MESSAGE (
     message_id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -299,6 +300,8 @@ CREATE TABLE MESSAGE (
     tutor_listing_id    INT UNSIGNED  NULL,      -- NULL = sent from the tutor's profile
     message_text        VARCHAR(600)  NOT NULL,
     message_date        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reply_text          VARCHAR(600)  NULL,      -- NULL = the tutor has not replied yet
+    reply_date          DATETIME      NULL,
 
     PRIMARY KEY (message_id),
     CONSTRAINT fk_message_student
@@ -308,7 +311,13 @@ CREATE TABLE MESSAGE (
     CONSTRAINT fk_message_listing
         FOREIGN KEY (tutor_listing_id) REFERENCES TUTOR_LISTING (tutor_listing_id),
     CONSTRAINT chk_message_different_accounts CHECK (student_account_id <> tutor_account_id),
-    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0)
+    CONSTRAINT chk_message_text CHECK (CHAR_LENGTH(TRIM(message_text)) > 0),
+    -- A reply's text and date are set together: both NULL or both filled in
+    CONSTRAINT chk_message_reply_pair
+        CHECK ((reply_text IS NULL) = (reply_date IS NULL)),
+    -- A reply, when present, cannot be empty or only whitespace
+    CONSTRAINT chk_message_reply_text
+        CHECK (reply_text IS NULL OR CHAR_LENGTH(TRIM(reply_text)) > 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
