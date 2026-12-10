@@ -83,7 +83,6 @@
 
 .create-listing-form input[type="text"],
 .create-listing-form input[type="date"],
-.create-listing-form input[type="time"],
 .create-listing-form select,
 .create-listing-form textarea {
   width: 100%;

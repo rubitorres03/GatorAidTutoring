@@ -185,7 +185,7 @@ Each time range:
 | Field | Format | Rule |
 |---|---|---|
 | start_date | `MM/DD/YYYY` | A real calendar date: the first (or only) day |
-| start_time, end_time | `HH:MM`, 24-hour | `end_time` after `start_time` |
+| start_time, end_time | `HH:MM`, 24-hour | Between 09:00 and 19:00, in 15-minute steps (minutes 00, 15, 30 or 45); `end_time` after `start_time` |
 | recurrence | `Once`, `Daily`, `Weekly`, `Biweekly` | Weekly and Biweekly repeat on `start_date`'s weekday |
 | end_date | `MM/DD/YYYY` or null | Last possible day of a repeating range; null = no end. Ignored (saved as null) for `Once` |
 

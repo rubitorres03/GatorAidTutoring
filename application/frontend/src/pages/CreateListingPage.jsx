@@ -10,7 +10,7 @@ import {
   rowToSlot,
   slotToRow,
 } from "../utils/listingAvailability";
-import { formatTime, getToday } from "../utils/formatDateTime";
+import { formatTime, getToday, timeOptions } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
 
@@ -542,24 +542,32 @@ function CreateListingPage() {
 
                         <label>
                           Start
-                          <input
-                            type="time"
+                          <select
                             value={slot.start}
                             onChange={(event) => updateTimeSlot(index, "start", event.target.value)}
                             aria-invalid={Boolean(slotError)}
                             aria-describedby={slotError ? errorId : undefined}
-                          />
+                          >
+                            <option value="">Select time</option>
+                            {timeOptions(slot.start).map((option) => (
+                              <option key={option.value} value={option.value}>{option.label}</option>
+                            ))}
+                          </select>
                         </label>
 
                         <label>
                           End
-                          <input
-                            type="time"
+                          <select
                             value={slot.end}
                             onChange={(event) => updateTimeSlot(index, "end", event.target.value)}
                             aria-invalid={Boolean(slotError)}
                             aria-describedby={slotError ? errorId : undefined}
-                          />
+                          >
+                            <option value="">Select time</option>
+                            {timeOptions(slot.end).map((option) => (
+                              <option key={option.value} value={option.value}>{option.label}</option>
+                            ))}
+                          </select>
                         </label>
 
                         {/* Only repeating times have an end date; empty = no end */}

@@ -1,7 +1,8 @@
 // Everything the Create Tutor Listing page needs from "the backend".
-// Right now these functions read and write the in-memory mock tables in
-// data/mockDb.js. When the backend is ready, only the bodies of these
-// functions need to change; the page stays the same.
+// The tutor's general availability comes from the backend API; everything
+// else still reads and writes the in-memory mock tables in data/mockDb.js.
+// When the backend is ready, only the bodies of these functions need to
+// change; the page stays the same.
 
 import {
     AVAILABILITY,
@@ -17,6 +18,7 @@ import {
     tagOption,
 } from "../data/mockDb";
 import { sessionLengths, modalities } from "../data/mockListingFormOptions";
+import { getMyGeneralAvailability } from "./availabilityService";
 import { getCurrentAccountId } from "./currentAccount";
 import { fakeNetworkDelay } from "./fakeNetwork";
 
@@ -25,7 +27,6 @@ import { fakeNetworkDelay } from "./fakeNetwork";
 function currentTutor() {
     const accountId = getCurrentAccountId();
     const profile = findTutorProfile(accountId);
-    restoreSavedGeneralAvailability(accountId);
 
     if (!profile) {
         return null;
@@ -38,18 +39,23 @@ function currentTutor() {
         course_ids: TUTOR_PROFILE_COURSE                // TUTOR_PROFILE_COURSE rows
             .filter((row) => row.tutor_account_id === accountId)
             .map((row) => row.course_id),
-        // The tutor's general AVAILABILITY rows (tutor_listing_id = NULL)
-        general_availability: AVAILABILITY
-            .filter((row) => row.tutor_account_id === accountId && row.tutor_listing_id === null)
-            .map((row) => ({ ...row })),
     };
 }
 
-// Options for the form's dropdowns and checkboxes.
+// Options for the form's dropdowns and checkboxes, plus the tutor's general
+// availability for "Import from my profile".
 // Later: return (await fetch("/api/listings/form-options")).json();
 export async function getListingFormOptions() {
+    const tutor = currentTutor();
+
+    if (tutor) {
+        // If the availability can't be loaded the form still opens; the
+        // import button then just has nothing to import.
+        tutor.general_availability = await getMyGeneralAvailability().catch(() => null) || [];
+    }
+
     return {
-        tutor: currentTutor(),
+        tutor,
         courses: allCoursesWithCodes(),
         subjectTopics: TAG.filter((tag) => tag.tag_category === "Subject").map(tagOption),
         tags: TAG.filter((tag) => tag.tag_category !== "Subject").map(tagOption),
@@ -143,95 +149,4 @@ export async function getMyListings() {
                 .filter((row) => row.tutor_listing_id === listing.tutor_listing_id)
                 .map((row) => ({ ...row })),
         }));
-}
-// temp browser persistence for db
-const availabilityStorageKey = (accountId) => `gatoraid:tutor-availability:${accountId}`;
-const restoredAccounts = new Set();
-
-function restoreSavedGeneralAvailability(accountId) {
-    if (restoredAccounts.has(accountId)) return;
-    restoredAccounts.add(accountId);
-
-    try {
-        const stored = window.localStorage.getItem(availabilityStorageKey(accountId));
-        if (stored === null) return;
-        const parsed = JSON.parse(stored);
-        if (!Array.isArray(parsed)) return;
-        for (let i = AVAILABILITY.length - 1; i >= 0; i -= 1) {
-            if (AVAILABILITY[i].tutor_account_id === accountId && AVAILABILITY[i].tutor_listing_id === null) {
-                AVAILABILITY.splice(i, 1);
-            }
-        }
-        parsed.forEach((entry) => {
-            AVAILABILITY.push({
-                ...entry,
-                tutor_account_id: accountId,
-                tutor_listing_id: null,
-            });
-        });
-    } catch {
-        // tbd
-    }
-}
-
-export async function getMyGeneralAvailability() {
-    await fakeNetworkDelay(200);
-    const tutor = currentTutor();
-    if (!tutor) return null;
-    return tutor.general_availability;
-}
-
-export async function saveMyGeneralAvailability(slots) {
-    await fakeNetworkDelay(300);
-    const tutor = currentTutor();
-    if (!tutor) throw new Error("Create a tutor profile before managing availability.");
-    if (tutor.approval_status !== "Approved") {
-        throw new Error("Your tutor profile must be approved before managing availability.");
-    }
-    if (!Array.isArray(slots)) throw new Error("Invalid availability data.");
-
-    const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-        !Number.isNaN(new Date(`${s}T12:00:00`).getTime());
-    const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
-    const validRecurrences = new Set(["Once", "Daily", "Weekly", "Biweekly"]);
-    const cleaned = slots.map((slot) => ({
-        start_date: String(slot.start_date || ""),
-        start_time: String(slot.start_time || ""),
-        end_time: String(slot.end_time || ""),
-        recurrence: String(slot.recurrence || ""),
-        end_date: slot.end_date || null,
-    }));
-
-    for (const slot of cleaned) {
-        if (!isDate(slot.start_date) || !isTime(slot.start_time) || !isTime(slot.end_time) ||
-            slot.start_time >= slot.end_time || !validRecurrences.has(slot.recurrence) ||
-            (slot.end_date !== null && (!isDate(slot.end_date) || slot.end_date < slot.start_date))) {
-            throw new Error("Check your availability dates and times before saving.");
-        }
-    }
-
-    // prevent exact dupes. Overlapping different ranges remain permitted,
-    // matching the current listing availability model
-    const keys = cleaned.map((slot) => [slot.start_date, slot.start_time, slot.end_time, slot.recurrence, slot.end_date].join("|"));
-    if (new Set(keys).size !== keys.length) throw new Error("Remove duplicate availability slots.");
-
-    for (let i = AVAILABILITY.length - 1; i >= 0; i -= 1) {
-        if (AVAILABILITY[i].tutor_account_id === tutor.account_id && AVAILABILITY[i].tutor_listing_id === null) {
-            AVAILABILITY.splice(i, 1);
-        }
-    }
-    const firstId = nextId(AVAILABILITY, "availability_id");
-    const saved = cleaned.map((slot, index) => ({
-        availability_id: firstId + index,
-        tutor_account_id: tutor.account_id,
-        tutor_listing_id: null,
-        ...slot,
-    }));
-    AVAILABILITY.push(...saved);
-    try {
-        window.localStorage.setItem(availabilityStorageKey(tutor.account_id), JSON.stringify(saved));
-    } catch {
-        // continue w in-memory state if localStorage is unavailable
-    }
-    return saved.map((row) => ({ ...row }));
 }

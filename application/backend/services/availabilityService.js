@@ -7,6 +7,10 @@ const { badRequest } = require("./validation");
 
 const RECURRENCE_STEP_DAYS = { Once: 0, Daily: 1, Weekly: 7, Biweekly: 14 };
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+// Tutoring times run from 9:00 AM to 7:00 PM in 15-minute steps.
+const EARLIEST_TIME = "09:00";
+const LATEST_TIME = "19:00";
+const TIME_STEP_MINUTES = 15;
 const US_DATE_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -54,6 +58,18 @@ function cleanSlot(slot, position) {
 
     if (!isTime(slot.start_time) || !isTime(slot.end_time)) {
         throw badRequest(`${label}: times must be written as HH:MM, from 00:00 to 23:59.`);
+    }
+
+    // Zero-padded HH:MM text sorts the same as the time it names, so plain
+    // string comparison is enough here.
+    if (slot.start_time < EARLIEST_TIME || slot.end_time > LATEST_TIME) {
+        throw badRequest(`${label}: times must be between 9:00 AM and 7:00 PM.`);
+    }
+
+    const onStep = (time) => Number(time.slice(3)) % TIME_STEP_MINUTES === 0;
+
+    if (!onStep(slot.start_time) || !onStep(slot.end_time)) {
+        throw badRequest(`${label}: times must be in 15-minute steps (for example 9:00, 9:15, 9:30).`);
     }
 
     if (slot.end_time <= slot.start_time) {

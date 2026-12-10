@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getMyGeneralAvailability, saveMyGeneralAvailability } from "../services/listingService";
+import { getMyGeneralAvailability, saveMyGeneralAvailability } from "../services/availabilityService";
+import { timeOptions } from "../utils/formatDateTime";
 import "../stylesheet/AvailabilityManager.css";
 
 const RECURRENCES = ["Weekly", "Biweekly", "Once", "Daily"];
@@ -132,10 +133,14 @@ export default function AvailabilityManager() {
                     </select>
                   </label>
                   <label>Start time
-                    <input type="time" required value={slot.start_time} onChange={(e) => updateSlot(slot.id, "start_time", e.target.value)} />
+                    <select required value={slot.start_time} onChange={(e) => updateSlot(slot.id, "start_time", e.target.value)}>
+                      {timeOptions(slot.start_time).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
                   </label>
                   <label>End time
-                    <input type="time" required value={slot.end_time} onChange={(e) => updateSlot(slot.id, "end_time", e.target.value)} />
+                    <select required value={slot.end_time} onChange={(e) => updateSlot(slot.id, "end_time", e.target.value)}>
+                      {timeOptions(slot.end_time).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
                   </label>
                   {slot.recurrence !== "Once" && (
                     <label>Repeat until (optional)
@@ -155,9 +160,7 @@ export default function AvailabilityManager() {
             <button type="submit" className="availability-save" disabled={!dirty || saving}>{saving ? "Saving..." : "Save Availability"}</button>
           </div>
           {error && <p className="availability-error" role="alert">{error}</p>}
-          {message && <p className="availability-success" role="status">{message}</p>}
-          <p className="availability-footnote">Prototype: changes are saved in this browser's local storage, not the shared backend database.</p>
-        </form>
+          {message && <p className="availability-success" role="status">{message}</p>}        </form>
       )}
     </section>
   );
