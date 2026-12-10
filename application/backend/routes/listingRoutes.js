@@ -1,5 +1,5 @@
 const express = require("express");
-import db from "../db/mockdata.sql"
+const db = require("../db");
 
 const { getListings, getListing } = require("../controllers/listingController");
 const { validateListingSearch } = require("../middleware/validateListingSearch");
