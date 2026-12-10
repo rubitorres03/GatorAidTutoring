@@ -131,17 +131,30 @@ test("invalid dates and times are refused", async () => {
     assert.equal((await save({ ...base, start_date: "2027-01-05" })).status, 400);
     assert.equal((await save({ ...base, start_time: "9:00" })).status, 400);
     assert.equal((await save({ ...base, end_time: "08:00" })).status, 400);
+    assert.equal((await save({ ...base, start_time: "08:45" })).status, 400);
+    assert.equal((await save({ ...base, end_time: "19:15" })).status, 400);
+    assert.equal((await save({ ...base, start_time: "09:10" })).status, 400);
     assert.equal((await save({ ...base, recurrence: "Monthly" })).status, 400);
     assert.equal((await save({ ...base, end_date: usDate(-30) })).status, 400);
     assert.equal((await agent.put("/api/me/availability").send({})).status, 400);
+});
+
+test("a time range may end at exactly 7:00 PM", async () => {
+    const agent = await loginAs(2);
+    const response = await agent.put("/api/me/availability").send({
+        availability: [{ start_date: usDate(1), start_time: "18:00", end_time: "19:00", recurrence: "Once" }],
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.availability[0].end_time, "19:00");
 });
 
 test("GET /api/tutors/:id shows an Approved tutor to a guest without private fields", async () => {
     const agent = await loginAs(2);
     await agent.put("/api/me/availability").send({
         availability: [
-            { start_date: usDate(-10), start_time: "08:00", end_time: "09:00", recurrence: "Once" },
-            { start_date: usDate(5), start_time: "08:00", end_time: "09:00", recurrence: "Once" },
+            { start_date: usDate(-10), start_time: "09:00", end_time: "10:00", recurrence: "Once" },
+            { start_date: usDate(5), start_time: "09:00", end_time: "10:00", recurrence: "Once" },
         ],
     });
 
