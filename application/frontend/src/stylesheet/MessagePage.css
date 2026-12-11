@@ -302,3 +302,28 @@
         box-sizing: border-box;
     }
 }
+
+.message-inbox table th.message-delete-cell,
+.message-inbox table td.message-delete-cell {
+    width: 120px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.message-inbox button.message-delete,
+.message-inbox button.message-delete:disabled,
+.message-inbox button.message-delete:hover,
+.message-inbox button.message-delete:focus {
+    display: block;
+    margin: 0 auto;
+    background-color: #c62828;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 1;
+    box-shadow: none;
+    cursor: not-allowed;
+}

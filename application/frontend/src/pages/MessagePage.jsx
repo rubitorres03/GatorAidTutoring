@@ -224,6 +224,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                     <th>{isTutor && "From"}{!isTutor && "Tutor"}</th>
                     <th>{showConversations && "Subject"}{!showConversations && "Department"}</th>
                     {showConversations && <th>Status</th>}
+                    {showConversations && <th className="message-delete-cell">Delete</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -239,6 +240,17 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                       <td>{item.subject || item.major}</td>
                       {showConversations && (
                         <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
+                      )}
+                      {showConversations && (
+                        <td className="message-delete-cell">
+                          <button
+                            type="button"
+                            className="message-delete"
+                            title="Message deletion is not implemented yet"
+                            disabled>
+                            Delete
+                          </button>
+                        </td>
                       )}
                     </tr>
                   ))}
