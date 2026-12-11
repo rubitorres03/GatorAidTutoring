@@ -1,9 +1,15 @@
 const { searchListings, getListingById } = require("../services/listingService");
+const { splitFilterList } = require("../middleware/validateListingSearch");
 
 async function getListings(req, res) {
     const { search = "", course = "", department = "", modality = "", availability = "" } = req.query; // extract data from query + set defaults
 
-    const results = await searchListings(search, course, { department, modality, availability });
+    // department, modality and availability may list several values, comma-separated
+    const results = await searchListings(search, course, {
+        department: splitFilterList(department),
+        modality: splitFilterList(modality),
+        availability: splitFilterList(availability),
+    });
 
     res.status(200).json({
         search,

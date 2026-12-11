@@ -80,6 +80,61 @@ test("GET /api/listings availability uses only the listing's own schedule", asyn
     }
 });
 
+test("GET /api/listings matches any department in a list", async () => {
+    assert.deepEqual(await searchIds({ department: "Mathematics,Physics" }), [5, 6, 7, 14, 15]);
+});
+
+test("GET /api/listings matches any modality in a list", async () => {
+    // Every public listing is Online, In Person or Both
+    assert.deepEqual(
+        await searchIds({ modality: "Online,In Person" }),
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17]
+    );
+    // Only "Both" matches just the listings offered both ways
+    assert.deepEqual(await searchIds({ modality: "Both" }), [1, 10, 16]);
+});
+
+test("GET /api/listings matches any day in a list, and shows those days", async () => {
+    const response = await request(app)
+        .get("/api/listings")
+        .query({ availability: "Wednesday,Saturday" });
+
+    assert.equal(response.status, 200);
+    const ids = response.body.results.map((listing) => listing.id);
+
+    // Listing 17 repeats every other Saturday with no end date
+    assert.ok(ids.includes(17), "listing 17 has Saturdays");
+
+    // A listing only matches through one of its own shown days
+    for (const listing of response.body.results) {
+        assert.ok(
+            listing.available_days.includes("Wednesday") || listing.available_days.includes("Saturday"),
+            `listing ${listing.id} shows ${listing.available_days}`
+        );
+    }
+});
+
+test("GET /api/listings results carry department, modality and available days", async () => {
+    const response = await request(app).get("/api/listings");
+    const byId = Object.fromEntries(response.body.results.map((listing) => [listing.id, listing]));
+
+    assert.equal(byId[5].department, "Mathematics");
+    assert.equal(byId[5].modality, "In Person");
+    // Topic-only listing: no course, so no department
+    assert.equal(byId[4].department, null);
+    // Every other Saturday with no end date
+    assert.ok(byId[17].available_days.includes("Saturday"));
+    // A single date that has passed
+    assert.deepEqual(byId[4].available_days, []);
+});
+
+test("GET /api/listings rejects an unknown day inside a list", async () => {
+    const response = await request(app).get("/api/listings").query({ availability: "Monday,Funday" });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error, "Invalid search filter value.");
+});
+
 test("GET /api/listings rejects an unknown availability day", async () => {
     const response = await request(app).get("/api/listings").query({ availability: "Funday" });
 
@@ -110,6 +165,13 @@ test("GET /api/listings/:id hides listings that are not public", async () => {
     const approved = await request(app).get("/api/listings/2");
     assert.equal(approved.status, 200);
     assert.equal(approved.body.title, "Data Structures Exam Prep");
+});
+
+test("GET /api/listings/:id names the tutor's account", async () => {
+    const response = await request(app).get("/api/listings/14");
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.tutorId, 13);
 });
 
 test("Unknown endpoints return HTTP 404", async () => {

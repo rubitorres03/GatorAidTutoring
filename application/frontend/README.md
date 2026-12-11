@@ -44,58 +44,32 @@ import { NavLink } from "react-router-dom"; which helps navigate between pages.
 
 ### `SearchPage.jsx`
 
-SearchPage is responsible for holding the searching for Tutors 
+SearchPage searches tutor listings and tutor profiles. The search text and
+an optional course code come from the URL (`/listings?search=...&course=...`);
+the sidebar checkboxes add filters. Checked boxes in one group are sent as a
+comma-separated list and match any of them; different groups must all match.
 
 ```text
-GET /api/listings?search=<text>&category=<category>
+GET /api/listings?search=<text>&course=<code>&department=<a,b>&modality=<a,b>&availability=<day,day>
+GET /api/tutors?search=<text>&course=<code>&department=<a,b>&modality=<a,b>&availability=<day,day>
 ```
 
-This is what calls the /api/listing from SearchPage.jsx
+The search type picker chooses which requests are made: All (both),
+Active Listings (`/api/listings` only), or Tutors (`/api/tutors` only).
+Listing cards link to `/listings/:id`; tutor cards link to `/tutors/:id`
+(the tutor profile page, `TutorProfilePage.jsx`).
 
-```text
-useEffect(() => {
-    async function loadListings() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const parameters = new URLSearchParams({
-          search: searchButton.trim(),
-          category: category,
-        });
-
-        const response = await fetch(`/api/listings?${parameters}`);
-
-        if (!response.ok) {
-          throw new Error("Unable to load listings");
-        }
-
-        const data = await response.json();
-        
-        setListings(data.results);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadListings();
-  }, [searchButton, category]);
-```
-
-The page expects the backend response to contain a `results` array. Each listing should include at least:
+The page reads these fields from each result in `results`:
 
 ```js
-{
-  id,
-  title,
-  description,
-  category,
-  price
-  imageUrl: null
-}
+// listing
+{ id, title, description, course, courseName, tutorName, department, modality, available_days }
+
+// tutor
+{ account_id, name, major, tutor_profile_bio, session_modality, available_days }
 ```
+
+`available_days` is an array of day names, Monday first, shown as day badges.
 
 ### `TeamPage.jsx` and `AboutPage.jsx`
 
@@ -118,7 +92,7 @@ Requests `GET /api/test` when the page loads. The expected response is JSON cont
 - `react`
 - `react-dom`
 - `react-router-dom`
-- A backend that provides `/api/listings` and `/api/test`
+- A backend that provides `/api/listings`, `/api/tutors` and `/api/test`
 
 ## Installation
 
@@ -156,29 +130,21 @@ The frontend uses relative API paths. As a result the frontend development serve
 
 Required endpoints:
 
-### `GET /api/listings`
+### `GET /api/listings` and `GET /api/tutors`
 
-Query parameters:
+Query parameters (all optional):
 
 - `search`: submitted search text
-- `category`: selected category, or an empty string for all categories
+- `course`: exact course code, e.g. `CSC 220`
+- `department`: department names, comma-separated
+- `modality`: `Online`, `In Person` or `Both`, comma-separated
+- `availability`: day names, comma-separated
 
-Example response:
+See `application/backend/API.md` for the full response format.
 
-```json
-{
-  "results": [
-    {
-      id: 4,
-      title: "Sara Hernandez",
-      description: "ECON 101 | Helps beginner Economic students",
-      category: "Economics",
-      price: 30,
-      imageUrl: null
-    }
-  ]
-}
-```
+### `GET /api/tutors/:id`
+
+The public tutor profile shown by the tutor profile view.
 
 ### `GET /api/test`
 
@@ -188,8 +154,8 @@ Returns a JSON object with a `message` property used by the Backend Test page.
 
 The Search Page displays:
 
-- `Loading...` while listings are being requested.
-- `No listings found.` when the request succeeds but returns no listings.
+- `Loading...` while results are being requested.
+- `No results found.` when the requests succeed but return nothing.
 - An error message when the request fails.
 
 The Backend Test page displays `Could not connect to backend` if `/api/test` cannot be reached.

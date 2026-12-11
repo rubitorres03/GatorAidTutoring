@@ -152,39 +152,46 @@ expected response:
 | method | endpoint | desc |
 |---|---|---|
 | GET | `/api/test` | verifies backend is running |
-| GET | `/api/listings` | retrieves tutor listings, optionally filtered by search text/category |
+| GET | `/api/listings` | retrieves tutor listings, optionally filtered by search text, course, department, modality and day |
+| GET | `/api/tutors` | retrieves public tutor profiles, with the same filters |
 
 example request:
 
 ```text
-GET /api/listings?search=CSC&category=Computer%20Science
+GET /api/listings?search=CSC&department=Computer%20Science,Mathematics&modality=Online
 ```
 
-The listing endpoint supports optional `search` and `category` parameters. 
-Search matches listing titles or descriptions w/o case sensitivity. Category filtering can be combined with text searching.
-Successful responses contain search parameters, result count, and matching listings. 
+Both search endpoints take optional `search`, `course`, `department`,
+`modality` and `availability` parameters. `department`, `modality` and
+`availability` accept a comma-separated list; a result matches a list when
+it matches any value in it, and the different filters combine.
+Search matches text without case sensitivity.
+Successful responses contain the search parameters, result count, and
+matching results.
 For full request and response specifications, see [API.md](./API.md).
 
 ## Automated Testing
 
 The backend uses node.js built-in test runner with supertest.
-Run the listing API tests from backend directory:
+Run all API tests from backend directory:
 
 ```bash
-node --test tests/listingRoutes.test.js
+npm test
 ```
 
-Current tests cover:
+The tests run against the database in `.env`, loaded with `db/schema.sql`
+and `db/mockdata.sql`.
 
-- Returning listings w/o filters
-- Searching listing titles
-- Searching listing descriptions
-- Combining search/category filters
+The listing and tutor search tests (`tests/listingRoutes.test.js`,
+`tests/tutorSearch.test.js`) cover:
+
+- Returning all public results w/o filters
+- Searching text, course codes and tag names
+- Filtering by course, department, modality and day, including lists
+- Available days shown on results
 - Rejecting invalid/repeated parameters
 - Rejecting unsupported parameters
 - Returning http 404 for unknown endpoints
-
-Existing tests use predictable mock listing data. Need to be adapted when database-backed integration is introduced.
 
 ## Database Integration
 
@@ -198,7 +205,7 @@ The current implementation:
 
 - retrieves tutor listings from Mysql
 - searches titles/descs using sql `LIKE` queries
-- combines search/category conditions
+- combines search, course, department, modality and day conditions
 - preserves frontend facing api response format where possible
 
 ## Development Status

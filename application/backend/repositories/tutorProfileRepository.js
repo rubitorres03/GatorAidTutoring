@@ -4,6 +4,38 @@ const {
     getSelectedIds,
     replaceSelections,
 } = require("./courseTagSelectionRepository");
+const {
+    inList,
+    modalityCondition,
+    availableOnAnyDayCondition,
+    availableDaysSelect,
+    splitAvailableDays,
+} = require("./searchFilters");
+
+// Only tutor profiles the public may see: the tutor profile is Approved and
+// its account is Active.
+const PUBLIC_TUTOR_JOINS = `
+         FROM TUTOR_PROFILE tp
+         JOIN ACCOUNT a ON a.account_id = tp.account_id
+`;
+
+const PUBLIC_TUTOR_CONDITIONS = `
+           tp.approval_status = 'Approved'
+           AND a.account_status = 'Active'
+`;
+
+// The public columns shown for a tutor. The email address, the account
+// profile bio and the courses and tags picked on the account profile (the
+// student side) stay private.
+const PUBLIC_TUTOR_COLUMNS = `
+         a.account_id, a.name, a.major,
+         tp.tutor_profile_bio, tp.session_modality,
+         a.profile_picture IS NOT NULL AS has_profile_picture
+`;
+
+// The tutor's general availability: AVAILABILITY rows not tied to a listing
+const TUTOR_AVAILABILITY_ROWS =
+    "av.tutor_account_id = tp.account_id AND av.tutor_listing_id IS NULL";
 
 async function findMyTutorProfile(accountId) {
     const [rows] = await db.execute(
@@ -136,19 +168,14 @@ async function updateTutorProfile(accountId, profile) {
 }
 
 // The public part of a tutor profile, or null unless the tutor profile is
-// Approved and its account is Active. Only tutor fields are selected: the
-// email address, the account profile bio and the courses and tags picked on
-// the account profile (the student side) stay private.
+// Approved and its account is Active. Only the public columns are selected
+// (see PUBLIC_TUTOR_COLUMNS).
 async function findPublicTutorProfile(accountId) {
     const [rows] = await db.execute(
-        `SELECT a.account_id, a.name, a.major,
-                tp.tutor_profile_bio, tp.session_modality,
-                a.profile_picture IS NOT NULL AS has_profile_picture
-         FROM TUTOR_PROFILE tp
-         JOIN ACCOUNT a ON a.account_id = tp.account_id
+        `SELECT ${PUBLIC_TUTOR_COLUMNS}
+         ${PUBLIC_TUTOR_JOINS}
          WHERE tp.account_id = ?
-           AND tp.approval_status = 'Approved'
-           AND a.account_status = 'Active'
+           AND ${PUBLIC_TUTOR_CONDITIONS}
          LIMIT 1`,
         [accountId]
     );
@@ -186,10 +213,123 @@ async function findPublicTutorProfile(accountId) {
     };
 }
 
+// Public tutor profiles matching a search, for result cards. search matches
+// the name, major, tutor profile bio, and the courses (code, name or number)
+// and tags on the tutor profile. course is one exact course code such as
+// "CSC 220". filters.department, filters.modality and filters.availability
+// are lists; a tutor matches a filter when it matches any value in its list,
+// and an empty list does not filter. Department and course come from the
+// courses on the tutor profile; days come from general availability.
+async function findPublicTutors(search = "", course = "", filters = {}) {
+    const cleanSearch = search.trim();
+    const cleanCourse = course.trim();
+    const departments = filters.department || [];
+    const modalities = filters.modality || [];
+    const days = filters.availability || [];
+
+    const searchPattern = `%${cleanSearch}%`;
+
+    const conditions = [
+        { sql: PUBLIC_TUTOR_CONDITIONS, values: [] },
+        {
+            sql: `(
+                ? = ''
+                OR a.name LIKE ?
+                OR a.major LIKE ?
+                OR tp.tutor_profile_bio LIKE ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM TUTOR_PROFILE_COURSE tpc
+                    JOIN COURSE c ON c.course_id = tpc.course_id
+                    JOIN DEPARTMENT d ON d.department_id = c.department_id
+                    WHERE tpc.tutor_account_id = tp.account_id
+                    AND (
+                        c.course_name LIKE ?
+                        OR CONCAT(d.department_abbreviation, ' ', c.course_number) LIKE ?
+                        OR c.course_number LIKE ?
+                    )
+                )
+                OR EXISTS (
+                    SELECT 1
+                    FROM TUTOR_PROFILE_TAG tpt
+                    JOIN TAG t ON t.tag_id = tpt.tag_id
+                    WHERE tpt.tutor_account_id = tp.account_id
+                    AND t.tag_name LIKE ?
+                )
+            )`,
+            values: [
+                cleanSearch,
+                searchPattern, // name
+                searchPattern, // major
+                searchPattern, // tutor profile bio
+                searchPattern, // course name
+                searchPattern, // "CSC 648"
+                searchPattern, // "648"
+                searchPattern, // tag name
+            ],
+        },
+    ];
+
+    if (cleanCourse) {
+        conditions.push({
+            sql: `EXISTS (
+                SELECT 1
+                FROM TUTOR_PROFILE_COURSE tpc
+                JOIN COURSE c ON c.course_id = tpc.course_id
+                JOIN DEPARTMENT d ON d.department_id = c.department_id
+                WHERE tpc.tutor_account_id = tp.account_id
+                AND CONCAT(d.department_abbreviation, ' ', c.course_number) = ?
+            )`,
+            values: [cleanCourse],
+        });
+    }
+
+    if (departments.length) {
+        const departmentIn = inList("d.department_name", departments);
+        conditions.push({
+            sql: `EXISTS (
+                SELECT 1
+                FROM TUTOR_PROFILE_COURSE tpc
+                JOIN COURSE c ON c.course_id = tpc.course_id
+                JOIN DEPARTMENT d ON d.department_id = c.department_id
+                WHERE tpc.tutor_account_id = tp.account_id
+                AND ${departmentIn.sql}
+            )`,
+            values: departmentIn.values,
+        });
+    }
+
+    if (modalities.length) {
+        conditions.push(modalityCondition("tp.session_modality", modalities));
+    }
+
+    if (days.length) {
+        conditions.push(availableOnAnyDayCondition(days, TUTOR_AVAILABILITY_ROWS));
+    }
+
+    // query() instead of execute(): the number of placeholders changes with
+    // the filters, and prepared statements would be cached once per shape
+    const [rows] = await db.query(
+        `SELECT ${PUBLIC_TUTOR_COLUMNS},
+                ${availableDaysSelect(TUTOR_AVAILABILITY_ROWS)} AS available_days
+         ${PUBLIC_TUTOR_JOINS}
+         WHERE ${conditions.map((condition) => condition.sql).join(" AND ")}
+         ORDER BY a.account_id`,
+        conditions.flatMap((condition) => condition.values)
+    );
+
+    return rows.map((row) => ({
+        ...row,
+        has_profile_picture: Boolean(row.has_profile_picture),
+        available_days: splitAvailableDays(row.available_days),
+    }));
+}
+
 module.exports = {
     findMyTutorProfile,
     insertTutorProfile,
     lockApprovedTutorProfile,
     updateTutorProfile,
     findPublicTutorProfile,
+    findPublicTutors,
 };

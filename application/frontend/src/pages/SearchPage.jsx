@@ -1,16 +1,28 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { tutors } from "../data/mockTutors";
 import "../stylesheet/SearchPage.css";
 
 // NOTE: For adding Courses check /data/courses.js
+
+// The day badges on a card: the API gives day names Monday first
+function DayBadges({ days, singleDay }) {
+  if (!Array.isArray(days) || days.length === 0) {
+    return <span>Not specified</span>;
+  }
+
+  return days.map((day) => (
+    <span key={day} className="tutor-day" title={day}>{singleDay(day)}</span>
+  ));
+}
 
 function SearchPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // This is used to connect with 
+  // The search text and course come from the URL, so the home page and
+  // links can open this page already searched
   const currentSearch = searchParams.get("search") || "";
+  const currentCourse = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
   const [searchType, setSearchType] = useState("all");
@@ -35,8 +47,9 @@ function SearchPage() {
     return days[day] || day;
   }
 
-  // Current List
+  // Current results
   const [listings, setListings] = useState([]);
+  const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -64,65 +77,60 @@ function SearchPage() {
     setSearch(currentSearch);
   }, [currentSearch]);
 
+  // The backend does all filtering. Checked boxes in one filter group are
+  // sent as a comma-separated list and match any of them; different groups
+  // must all match.
   useEffect(() => {
-    async function loadListings() {
+    const controller = new AbortController();
+
+    async function fetchResults(path, parameters) {
+      const response = await fetch(`${path}?${parameters}`, { signal: controller.signal });
+
+      if (!response.ok) {
+        throw new Error("Unable to load search results");
+      }
+
+      const data = await response.json();
+      return data.results;
+    }
+
+    async function loadResults() {
       setLoading(true);
       setError("");
 
+      const parameters = new URLSearchParams();
+      if (currentSearch.trim()) parameters.set("search", currentSearch.trim());
+      if (currentCourse.trim()) parameters.set("course", currentCourse.trim());
+      if (department.length) parameters.set("department", department.join(","));
+      if (modality.length) parameters.set("modality", modality.join(","));
+      if (availability.length) parameters.set("availability", availability.join(","));
+
       try {
-        // This is using URLSearchParams, so basically
-        // this will check both the course and what your searching via text
-        // course is an option we click similar to the figma example
-        const parameters = new URLSearchParams({
-          search: currentSearch.trim(),
-        });
+        const [listingResults, tutorResults] = await Promise.all([
+          searchType !== "tutors" ? fetchResults("/api/listings", parameters) : [],
+          searchType !== "listings" ? fetchResults("/api/tutors", parameters) : [],
+        ]);
 
-        //It'll request the /api/listing based off parameters from
-        // middleware backend.
-        const response = await fetch(`/api/listings?${parameters}`);
-
-        if (!response.ok) {
-          throw new Error("Unable to load listings");
-        }
-
-        // Waits for the api to response
-        const data = await response.json();
-
-        // Stores results based off listing controller.js
-        setListings(data.results);
+        setListings(listingResults);
+        setTutors(tutorResults);
       } catch (error) {
+        if (error.name === "AbortError") return;
         setError(error.message);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    loadListings();
-  }, [currentSearch]);
+    loadResults();
 
-  const normalizedSearch = currentSearch.trim().toLowerCase();
-
-    // searches anywhere in the tutor's name/major/bio/dept
-
-    const matchingTutors = tutors.filter((tutor) => {
-    const tutorText = `${tutor.name} ${tutor.major} ${tutor.bio} ${tutor.department}`.toLowerCase();
-
-    const matchesText = !normalizedSearch || tutorText.includes(normalizedSearch);
-    const matchesDepartment = department.length === 0 || department.includes(tutor.department || tutor.major);
-    const matchesModality = modality.length === 0 || modality.includes(tutor.modality) || tutor.modality === "Both";
-    const matchesAvailability = availability.length === 0 ||availability.some((day) => tutor.availability?.includes(day));
-
-    return (matchesText && matchesDepartment && matchesModality && matchesAvailability);
-  });
+    return () => controller.abort();
+  }, [currentSearch, currentCourse, searchType, department, modality, availability]);
 
   let tutorList;
 
- const listingCards = listings.filter((listing) =>
-    (department.length === 0 || department.includes(listing.department)) &&
-    (modality.length === 0 || modality.includes(listing.modality || listing.session_modality) || (listing.modality || listing.session_modality) === "Both") &&
-    (availability.length === 0 || availability.some((day) => listing.availability?.includes(day))))
-    .map((listing) => (
-      
+  const listingCards = listings.map((listing) => (
     <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
       <article className="tutor-container">
 
@@ -144,19 +152,13 @@ function SearchPage() {
 
             <div className="tutor-details">
               <p><strong>Department:</strong> {listing.department || "Not specified"}</p>
-              <p><strong>Modality:</strong> {listing.modality || listing.session_modality || "Not specified"}</p>
+              <p><strong>Modality:</strong> {listing.modality || "Not specified"}</p>
 
               <div className="tutor-availability">
                 <strong>Available Days:</strong>
 
                 <div className="tutor-days">
-                  {Array.isArray(listing.availability) && listing.availability.length > 0 ? (
-                    listing.availability.map((day, index) => (
-                      <span key={index} className="tutor-day" title={day}>{singleDay(day)}</span>
-                    ))
-                  ) : (
-                    <span>Not specified</span>
-                  )}
+                  <DayBadges days={listing.available_days} singleDay={singleDay} />
                 </div>
               </div>
             </div>
@@ -168,38 +170,32 @@ function SearchPage() {
     </Link>
   ));
 
-  const tutorCards = matchingTutors.map((tutor) => (
-    <Link to={`/tutors/${tutor.id}`} className="tutor-card-link" key={`tutor-${tutor.id}`}>
+  const tutorCards = tutors.map((tutor) => (
+    <Link to={`/tutors/${tutor.account_id}`} className="tutor-card-link" key={`tutor-${tutor.account_id}`}>
       <article className="tutor-container">
 
         <div className="tutor-card-header">
           <small>GATORAID | TUTOR PROFILE</small>
           <h2>{tutor.name}</h2>
-          <p>{tutor.major}</p>
+          {tutor.major && <p>{tutor.major}</p>}
         </div>
 
         <div className="tutor-card-body">
           <div className="tutor-card-content">
             <div>
               <p><strong>Tutor:</strong> {tutor.name}</p>
-              <p>{tutor.bio}</p>
+              <p>{tutor.tutor_profile_bio}</p>
             </div>
 
             <div className="tutor-details">
-              <p><strong>Department:</strong> {tutor.department || tutor.major || "Not specified"}</p>
-              <p><strong>Modality:</strong> {tutor.modality || "Not specified"}</p>
+              <p><strong>Major:</strong> {tutor.major || "Not specified"}</p>
+              <p><strong>Modality:</strong> {tutor.session_modality || "Not specified"}</p>
 
               <div className="tutor-availability">
                 <strong>Available Days:</strong>
 
                 <div className="tutor-days">
-                  {tutor.availability?.length > 0 ? (
-                    tutor.availability.map((day) => (
-                      <span key={day} className="tutor-day" title={day}>{singleDay(day)}</span>
-                    ))
-                  ) : (
-                    <span>Not specified</span>
-                  )}
+                  <DayBadges days={tutor.available_days} singleDay={singleDay} />
                 </div>
               </div>
             </div>
@@ -214,15 +210,11 @@ function SearchPage() {
   ));
 
 
-  const visibleCards = searchType === "tutors"
-    ? tutorCards
-    : searchType === "listings"
-      ? listingCards
-      : [...listingCards, ...tutorCards];
+  const visibleCards = [...listingCards, ...tutorCards];
 
-  if(searchType !== "tutors" && loading) {
+  if(loading) {
     tutorList = <p>Loading...</p>;
-  } else if(searchType !== "tutors" && error) {
+  } else if(error) {
     tutorList = <p>{error}</p>;
   } else if(visibleCards.length === 0) {
     tutorList = <p>No results found.</p>;
