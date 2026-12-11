@@ -76,7 +76,7 @@ It uses the same rule as the `availability` filter.
 
 Returns one public tutoring listing by its numeric `tutor_listing_id`.
 
-- **200**: Listing object with `id`, `title`, `description`, `course`, `courseName`, `tutorName`, `tutorId` (the tutor's account ID, for messaging the tutor), `sessionLength`, `sessionModality`, and `approvalStatus`.
+- **200**: Listing object with `id`, `title`, `description`, `course`, `courseName`, `tutorName`, `tutorId` (the tutor's account ID, for messaging the tutor), `sessionLength`, `sessionModality`, `approvalStatus`, and the same `department`, `modality` and `available_days` as the search results.
 - **400**: `{ "error": "Invalid listing ID." }` for a non-positive or non-integer ID.
 - **404**: `{ "error": "Listing not found." }` if no public listing has that ID.
 - **500**: Standard generic error handler response when the database fails.
