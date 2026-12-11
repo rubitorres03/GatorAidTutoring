@@ -3,6 +3,7 @@ const {
     insertTutorProfile,
     updateTutorProfile,
     findPublicTutorProfile,
+    findPublicTutors,
 } = require("../repositories/tutorProfileRepository");
 const { findUpcomingGeneralAvailability } = require("../repositories/availabilityRepository");
 const { getProfileOptions } = require("./profileOptionsService");
@@ -43,10 +44,22 @@ async function getPublicTutorProfile(accountId) {
     };
 }
 
+// Public tutor profiles matching a search, for result cards. Pictures are
+// given as URLs, the same as getPublicTutorProfile.
+async function searchPublicTutors(search = "", course = "", filters = {}) {
+    const tutors = await findPublicTutors(search, course, filters);
+
+    return tutors.map(({ has_profile_picture: hasPicture, ...fields }) => ({
+        ...fields,
+        profile_thumbnail_url: hasPicture ? `/api/accounts/${fields.account_id}/thumbnail` : null,
+    }));
+}
+
 module.exports = {
     findMyTutorProfile,
     getTutorProfileOptions,
     createMyTutorProfile,
     updateMyTutorProfile,
     getPublicTutorProfile,
+    searchPublicTutors,
 };

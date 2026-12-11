@@ -1,10 +1,12 @@
 -- =====================================================================
--- team_app mock data — run AFTER schema.sql
--- Safe to rerun: empties every table first, then reinserts.
+-- team_app mock data for the API tests
+-- Loads only into the test database, team_app_test, never team_app: it
+-- empties every table first, then reinserts, so it is safe to rerun there.
+-- Create team_app_test with db/schema.sql before the first load.
 -- All mock accounts share the password: Password123!  (bcrypt hash below)
 -- =====================================================================
 
-USE team_app;
+USE team_app_test;
 
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE MESSAGE;
@@ -129,97 +131,76 @@ INSERT INTO ACCOUNT_TAG (account_id, tag_id) VALUES
 -- (every profile has ≥1 Tag and ≥1 Course or Subject Tag)
 -- ---------------------------------------------------------------------
 INSERT INTO TUTOR_PROFILE_COURSE (tutor_account_id, course_id) VALUES
-(2, 1), (2, 2), (2, 3), (2, 4), (2, 5),
-(3, 6), (3, 7), (3, 8),
-(4, 9), (4, 10),
+(2, 1), (2, 2), (2, 5),
+(3, 6), (3, 7),
+(4, 9),
 (6, 11),
-(13, 11), (13, 13),
-(14, 12), (14, 14);
+(13, 11),
+(14, 14);
 
 INSERT INTO TUTOR_PROFILE_TAG (tutor_account_id, tag_id) VALUES
-(2, 3), (2, 7), (2, 8), (2, 9), (2, 16),
-(3, 1), (3, 5), (3, 10), (3, 11), (3, 12),
-(4, 1), (4, 6), (4, 13),
-(5, 4), (5, 14), (5, 15),
+(2, 3), (2, 7), (2, 16),
+(3, 1), (3, 10),
+(4, 6),
+(5, 4), (5, 14),
 (6, 5),
-(13, 5), (13, 10),
-(14, 4), (14, 14);
+(13, 5),
+(14, 14);
 
 -- ---------------------------------------------------------------------
 -- TUTOR_LISTING
--- (14 Approved incl. 2 topic-only; 1 Pending; 1 Rejected; 1 removed by its tutor)
--- Approved listings by department: CSC 4, MATH 3, ECON 2, PHYS 2, ENG 2
+-- 1-7 Approved, one per public tutor plus a second for account 2, with
+-- one listing in every department and two topic-only listings (2, 5).
+-- 8 Pending; 9 Rejected; 10 removed by its own tutor.
 -- ---------------------------------------------------------------------
 INSERT INTO TUTOR_LISTING (tutor_listing_id, tutor_account_id, title, description, course_id, session_length, session_modality, approval_status, reviewed_by_account_id, reviewed_date, rejection_reason) VALUES
-(1,  2, 'CSC 648 Team Project Help',       'Help with sprint planning, Git workflow, and getting your team app deployed.',            5,    60, 'Both',      'Approved', 1, '2026-10-06 10:00:00', NULL),
-(2,  2, 'Data Structures Exam Prep',       'Linked lists, trees, hash tables, and Big-O practice before your midterm or final.',      2,    60, 'Online',    'Approved', 1, '2026-10-06 10:05:00', NULL),
-(3,  2, 'Intro to Programming in Java',    'Variables, loops, methods, and your first classes, explained slowly with examples.',      1,    45, 'In Person', 'Approved', 1, '2026-10-06 10:10:00', NULL),
-(4,  2, 'Technical Interview Practice',    'Mock coding interviews with feedback on problem solving and communication.',            NULL, 60, 'Online',    'Approved', 1, '2026-10-06 10:15:00', NULL),
-(5,  3, 'Calculus I: Limits to Integrals', 'Limits, derivatives, and an introduction to integrals with lots of practice problems.',  6,    60, 'In Person', 'Approved', 1, '2026-10-07 13:00:00', NULL),
-(6,  3, 'Calculus II Series and Sequences','Convergence tests, power series, and Taylor series broken down step by step.',            7,    60, 'In Person', 'Approved', 1, '2026-10-07 13:05:00', NULL),
-(7,  3, 'Stats Homework Help',             'Probability, distributions, and hypothesis testing for MATH 324 homework.',              8,    45, 'In Person', 'Approved', 1, '2026-10-07 13:10:00', NULL),
-(8,  4, 'Microeconomics Made Simple',      'Supply and demand, elasticity, and market structures using real-world examples.',        9,    60, 'Online',    'Approved', 1, '2026-10-08 09:00:00', NULL),
-(9,  4, 'Macroeconomics Midterm Review',   'GDP, inflation, and monetary policy review sessions before the ECON 102 midterm.',      10,    90, 'Online',    'Approved', 1, '2026-10-08 09:05:00', NULL),
-(10, 5, 'Essay Writing Help',              'Brainstorming, outlining, and revising essays for any class.',                         NULL, 60, 'Both',      'Approved', 1, '2026-10-09 15:00:00', NULL),
-(11, 5, 'ENG 214 Research Paper Support',  'Help finding sources, building an argument, and citing correctly.',                     12,    60, 'Online',    'Pending',  NULL, NULL, NULL),
-(12, 4, 'Guaranteed A in Econ',            'I will do your econ homework for you.',                                                  9,    30, 'Online',    'Rejected', 1, '2026-10-10 12:00:00', 'Offers to complete graded work, which violates academic integrity rules.'),
+(1,  2,  'CSC 648 Team Project Help',       'Help with sprint planning, Git workflow, and getting your team app deployed.',            5,    60, 'Both',      'Approved', 1, '2026-10-06 10:00:00', NULL),
+(2,  2,  'Technical Interview Practice',    'Mock coding interviews with feedback on problem solving and communication.',            NULL, 60, 'Online',    'Approved', 1, '2026-10-06 10:15:00', NULL),
+(3,  3,  'Calculus I: Limits to Integrals', 'Limits, derivatives, and an introduction to integrals with lots of practice problems.',  6,    60, 'In Person', 'Approved', 1, '2026-10-07 13:00:00', NULL),
+(4,  4,  'Microeconomics Made Simple',      'Supply and demand, elasticity, and market structures using real-world examples.',        9,    60, 'Online',    'Approved', 1, '2026-10-08 09:00:00', NULL),
+(5,  5,  'Essay Writing Help',              'Brainstorming, outlining, and revising essays for any class.',                         NULL, 60, 'Both',      'Approved', 1, '2026-10-09 15:00:00', NULL),
+(6,  13, 'Mechanics Problem Sessions',      'Forces, energy, and momentum problems worked through step by step for PHYS 220.',      11,   60, 'In Person', 'Approved', 1, '2026-10-12 09:00:00', NULL),
+(7,  14, 'First-Year Writing Basics',       'Thesis statements, paragraph structure, and revising for ENG 114.',                    14,   45, 'Online',    'Approved', 1, '2026-10-12 09:15:00', NULL),
+(8,  5,  'ENG 214 Research Paper Support',  'Help finding sources, building an argument, and citing correctly.',                     12,   60, 'Online',    'Pending',  NULL, NULL, NULL),
+(9,  4,  'Guaranteed A in Econ',            'I will do your econ homework for you.',                                                  9,    30, 'Online',    'Rejected', 1, '2026-10-10 12:00:00', 'Offers to complete graded work, which violates academic integrity rules.'),
 -- withdrawn by its own tutor: the remover (account 4) is recorded as the reviewer
-(13, 4, 'ECON 102 Weekly Office Hours',    'Drop-in style help with macroeconomics problem sets.',                                   10,    60, 'Online',    'Removed',  4,    '2026-11-12 08:00:00', NULL),
-(14, 13, 'Mechanics Problem Sessions',      'Forces, energy, and momentum problems worked through step by step for PHYS 220.',      11,   60, 'In Person', 'Approved', 1, '2026-10-12 09:00:00', NULL),
-(15, 13, 'Physics II: Electricity and Magnetism', 'Electric fields, circuits, and magnetism practice for PHYS 230 exams.',         13,   60, 'Online',    'Approved', 1, '2026-10-12 09:05:00', NULL),
-(16, 14, 'ENG 214 Argument and Citation Help', 'Build a clear argument, use sources well, and cite them correctly.',                12,   60, 'Both',      'Approved', 1, '2026-10-12 09:10:00', NULL),
-(17, 14, 'First-Year Writing Basics',         'Thesis statements, paragraph structure, and revising for ENG 114.',                 14,   45, 'Online',    'Approved', 1, '2026-10-12 09:15:00', NULL);
+(10, 4,  'ECON 102 Weekly Office Hours',    'Drop-in style help with macroeconomics problem sets.',                                   10,   60, 'Online',    'Removed',  4,    '2026-11-12 08:00:00', NULL);
 
+-- Tag-only search: "Exam Prep" is a tag on listing 3, not in its title or description
 INSERT INTO TUTOR_LISTING_TAG (tutor_listing_id, tag_id) VALUES
 (1, 3), (1, 9),
-(2, 1), (2, 7),
-(3, 4), (3, 5), (3, 7),
-(4, 16), (4, 8),
-(5, 5), (5, 10),
-(6, 1), (6, 10),
-(7, 2), (7, 11),
-(8, 6),
-(9, 1),
-(10, 14), (10, 4),
-(11, 14),
-(13, 1),
-(14, 5),
-(15, 10),
-(16, 14),
-(17, 14), (17, 4);
+(2, 16), (2, 8),
+(3, 1), (3, 10),
+(4, 6),
+(5, 14), (5, 4),
+(6, 5),
+(7, 14),
+(8, 14),
+(10, 1);
 
 -- ---------------------------------------------------------------------
 -- AVAILABILITY
 -- Each row is one date (Once) or a repeating pattern from start_date
--- until end_date. Weekly/Biweekly repeat on start_date's weekday.
+-- (Daily, Weekly, Biweekly) until end_date; NULL end_date = no end.
+-- tutor_listing_id NULL = the tutor's general availability.
 -- ---------------------------------------------------------------------
 INSERT INTO AVAILABILITY (availability_id, tutor_account_id, tutor_listing_id, start_date, start_time, end_time, recurrence, end_date) VALUES
 -- general availability (fall semester)
-(1,  2, NULL, '2026-08-24', '14:00:00', '17:00:00', 'Weekly',   '2026-12-18'),  -- Mondays
-(2,  2, NULL, '2026-08-26', '14:00:00', '17:00:00', 'Weekly',   '2026-12-18'),  -- Wednesdays
-(3,  3, NULL, '2026-08-25', '10:00:00', '13:00:00', 'Weekly',   '2026-12-18'),  -- Tuesdays
-(4,  3, NULL, '2026-08-27', '10:00:00', '13:00:00', 'Weekly',   '2026-12-18'),  -- Thursdays
-(5,  4, NULL, '2026-08-28', '09:00:00', '12:00:00', 'Weekly',   NULL),          -- Fridays, no end
-(6,  5, NULL, '2026-08-29', '11:00:00', '15:00:00', 'Biweekly', NULL),          -- every other Saturday
+(1,  2,  NULL, '2026-08-24', '14:00:00', '17:00:00', 'Weekly',   '2026-12-18'),  -- Mondays
+(2,  2,  NULL, '2026-08-26', '14:00:00', '17:00:00', 'Weekly',   '2026-12-18'),  -- Wednesdays
+(3,  3,  NULL, '2026-08-25', '10:00:00', '13:00:00', 'Weekly',   '2026-12-18'),  -- Tuesdays
+(4,  4,  NULL, '2026-08-28', '09:00:00', '12:00:00', 'Weekly',   NULL),          -- Fridays, no end
+(5,  5,  NULL, '2026-08-29', '11:00:00', '15:00:00', 'Biweekly', NULL),          -- every other Saturday
+(6,  13, NULL, '2026-08-25', '13:00:00', '16:00:00', 'Weekly',   '2026-12-18'),  -- Tuesdays
+(7,  14, NULL, '2026-08-27', '15:00:00', '18:00:00', 'Weekly',   '2026-12-18'),  -- Thursdays
 -- listing schedules
-(7,  2, 1,  '2026-11-18', '18:00:00', '20:00:00', 'Weekly',   '2026-12-16'),    -- Wednesdays
-(8,  2, 2,  '2026-11-20', '16:00:00', '18:00:00', 'Once',     NULL),
-(9,  2, 3,  '2026-11-21', '12:00:00', '14:00:00', 'Once',     NULL),
-(10, 2, 4,  '2026-11-22', '10:00:00', '12:00:00', 'Once',     NULL),
-(11, 3, 5,  '2026-11-19', '15:00:00', '17:00:00', 'Weekly',   '2026-12-17'),    -- Thursdays
-(12, 3, 6,  '2026-11-24', '15:00:00', '17:00:00', 'Weekly',   '2026-12-15'),    -- Tuesdays
-(13, 3, 7,  '2026-11-20', '13:00:00', '15:00:00', 'Once',     NULL),
-(14, 4, 8,  '2026-11-17', '18:00:00', '20:00:00', 'Biweekly', '2026-12-15'),    -- every other Tuesday
-(15, 4, 9,  '2026-12-01', '17:00:00', '20:00:00', 'Once',     NULL),
-(16, 5, 10, '2026-11-23', '13:00:00', '16:00:00', 'Daily',    '2026-11-28'),    -- 26th and 27th are blocked
-(17, 5, 11, '2026-11-30', '13:00:00', '15:00:00', 'Once',     NULL),
-(18, 4, 13, '2026-11-13', '16:00:00', '18:00:00', 'Weekly',   NULL),           -- listing since removed
-(19, 13, NULL, '2026-08-25', '13:00:00', '16:00:00', 'Weekly',   '2026-12-18'),  -- Tuesdays
-(20, 13, 14,  '2026-11-18', '13:00:00', '15:00:00', 'Weekly',   '2026-12-16'),  -- Wednesdays
-(21, 13, 15,  '2026-11-20', '10:00:00', '12:00:00', 'Weekly',   '2026-12-18'),  -- Fridays
-(22, 14, NULL, '2026-08-27', '15:00:00', '18:00:00', 'Weekly',   '2026-12-18'),  -- Thursdays
-(23, 14, 16,  '2026-11-19', '16:00:00', '18:00:00', 'Weekly',   '2026-12-17'),  -- Thursdays
-(24, 14, 17,  '2026-11-21', '11:00:00', '12:00:00', 'Biweekly', NULL);            -- every other Saturday
+(8,  2,  1,    '2026-11-18', '18:00:00', '20:00:00', 'Weekly',   '2026-12-16'),  -- Wednesdays
+(9,  2,  2,    '2026-11-22', '10:00:00', '12:00:00', 'Once',     NULL),
+(10, 3,  3,    '2026-11-19', '15:00:00', '17:00:00', 'Weekly',   '2026-12-17'),  -- Thursdays
+(11, 4,  4,    '2026-11-17', '18:00:00', '20:00:00', 'Biweekly', '2026-12-15'),  -- every other Tuesday
+(12, 5,  5,    '2026-11-23', '13:00:00', '16:00:00', 'Daily',    '2026-11-28'),  -- 26th and 27th are blocked
+(13, 13, 6,    '2026-11-18', '13:00:00', '15:00:00', 'Weekly',   '2026-12-16'),  -- Wednesdays
+(14, 14, 7,    '2026-11-21', '11:00:00', '12:00:00', 'Biweekly', NULL);          -- every other Saturday, no end
 
 -- ---------------------------------------------------------------------
 -- BLOCKED_DATE  (campus holidays; no sessions offered or requested)
@@ -230,39 +211,38 @@ INSERT INTO BLOCKED_DATE (blocked_date, reason) VALUES
 ('2026-11-27', 'Thanksgiving Break');
 
 -- ---------------------------------------------------------------------
--- APPOINTMENT  (past Completed ones get Reviews; no Confirmed overlaps)
+-- APPOINTMENT  (one of each status; past Completed ones get Reviews;
+--               4 is a direct appointment, inside general availability)
 -- ---------------------------------------------------------------------
 INSERT INTO APPOINTMENT (appointment_id, student_account_id, tutor_account_id, tutor_listing_id, appointment_date, appointment_time, session_length, appointment_status) VALUES
-(1, 7,  2, 2,    '2026-10-20', '16:00:00', 60, 'Completed'),
-(2, 10, 2, 1,    '2026-10-21', '18:00:00', 60, 'Completed'),
-(3, 9,  3, 5,    '2026-10-22', '15:00:00', 60, 'Completed'),
-(4, 8,  4, 8,    '2026-10-23', '18:00:00', 60, 'Completed'),
-(5, 11, 5, 10,   '2026-10-25', '13:00:00', 60, 'Completed'),
-(6, 7,  2, NULL, '2026-11-16', '14:00:00', 60, 'Confirmed'),   -- direct, within Monday availability
-(7, 9,  3, 6,    '2026-11-24', '15:00:00', 60, 'Confirmed'),
-(8, 8,  4, 9,    '2026-12-01', '17:00:00', 90, 'Requested'),
-(9, 10, 2, 4,    '2026-11-22', '10:00:00', 60, 'Requested'),
-(10, 11, 5, 10,  '2026-11-23', '13:00:00', 60, 'Cancelled'),
-(11, 3, 2, 3,    '2026-11-21', '12:00:00', 45, 'Confirmed');   -- tutor 3 booking tutor 2 as a student
+(1, 7,  2, 1,    '2026-10-21', '18:00:00', 60, 'Completed'),
+(2, 9,  3, 3,    '2026-10-22', '15:00:00', 60, 'Completed'),
+(3, 11, 5, 5,    '2026-10-25', '13:00:00', 60, 'Completed'),
+(4, 7,  2, NULL, '2026-11-16', '14:00:00', 60, 'Confirmed'),
+(5, 8,  4, 4,    '2026-12-15', '18:00:00', 60, 'Requested'),
+(6, 10, 2, 2,    '2026-11-22', '10:00:00', 60, 'Cancelled');
 
 -- ---------------------------------------------------------------------
--- REVIEW  (only Completed appointments; one per appointment)
+-- REVIEW  (only Completed appointments; one per appointment;
+--          one of each approval status)
 -- ---------------------------------------------------------------------
 INSERT INTO REVIEW (review_id, appointment_id, review_rating, review_text, approval_status, reviewed_by_account_id, reviewed_date, rejection_reason) VALUES
-(1, 1, 5, 'Maya explained hash tables better than my lecture did. Passed my midterm!', 'Approved', 1, '2026-10-21 09:00:00', NULL),
-(2, 2, 4, 'Really helpful with our Git workflow. Session went a little over time.',   'Approved', 1, '2026-10-22 09:00:00', NULL),
-(3, 3, 5, 'Daniel is patient and the practice problems were exactly what I needed.',  'Approved', 1, '2026-10-23 09:00:00', NULL),
-(4, 4, 3, 'Good explanations, but the session felt rushed.',                          'Pending',  NULL, NULL, NULL),
-(5, 5, 1, 'Worst tutor ever, total waste of time!!! (contains personal attacks)',     'Rejected', 1, '2026-10-26 10:00:00', 'Review contains personal attacks and no constructive feedback.');
+(1, 1, 4, 'Really helpful with our Git workflow. Session went a little over time.',   'Approved', 1, '2026-10-22 09:00:00', NULL),
+(2, 2, 5, 'Patient explanations, and the practice problems were exactly what I needed.', 'Pending',  NULL, NULL, NULL),
+(3, 3, 1, 'Worst tutor ever, total waste of time!!! (contains personal attacks)',     'Rejected', 1, '2026-10-26 10:00:00', 'Review contains personal attacks and no constructive feedback.');
 
 -- ---------------------------------------------------------------------
--- MESSAGE  (one way: student -> tutor; tutors answer through scheduling)
+-- MESSAGE  (student -> tutor, with at most one reply from the tutor on the
+--           same row; reply_text and reply_date are both set or both NULL)
+-- 1-3 replied, before the session each one led to; 4 not replied yet.
+-- 2 was sent from the tutor's profile (no listing).
 -- ---------------------------------------------------------------------
-INSERT INTO MESSAGE (message_id, student_account_id, tutor_account_id, tutor_listing_id, message_text, message_date) VALUES
-(1, 7,  2, 2,    'Hi Maya! I would like help with linked lists before my midterm. Is the 20th at 4pm open?', '2026-10-18 20:15:00'),
-(2, 7,  2, NULL, 'Could we meet Monday the 16th at 2pm to go over trees? That time is not on your listings.', '2026-11-12 10:05:00'),
-(3, 9,  3, 5,    'Hello, I am struggling with derivatives and would like to book a Calculus I session.',  '2026-10-20 11:00:00'),
-(4, 8,  4, 8,    'Hi Priya, could our session focus on elasticity?',                                      '2026-10-21 08:30:00'),
-(5, 11, 5, 10,   'Hi Jordan, I need help outlining my essay before Friday.',                              '2026-10-24 19:45:00'),
-(6, 10, 2, 4,    'Could we do a mock interview on the 22nd at 10am?',                                     '2026-11-10 17:20:00'),
-(7, 3,  2, 3,    'I am a tutor too, but I want to brush up on Java basics. Is the 21st at noon open?',    '2026-11-14 09:30:00');
+INSERT INTO MESSAGE (message_id, student_account_id, tutor_account_id, tutor_listing_id, message_text, message_date, reply_text, reply_date) VALUES
+(1, 7,  2, 1,    'Hi! Could you help our team with sprint planning? Is the 21st at 6pm open?',             '2026-10-18 20:15:00',
+    'Yes, the 21st at 6pm works. Bring your team repo and backlog.',                            '2026-10-19 09:00:00'),
+(2, 7,  2, NULL, 'Could we meet Monday the 16th at 2pm to go over trees? That time is not on your listings.', '2026-11-12 10:05:00',
+    'Monday the 16th at 2pm is in my general availability, so that works. See you then!',       '2026-11-12 18:40:00'),
+(3, 9,  3, 3,    'Hello, I am struggling with derivatives and would like to book a Calculus I session.',  '2026-10-20 11:00:00',
+    'Happy to help. Request the 22nd at 3pm and we will start with the limit definition.',      '2026-10-20 16:10:00'),
+(4, 10, 2, 2,    'Could we do a mock interview on the 22nd at 10am?',                                     '2026-11-10 17:20:00',
+    NULL, NULL);

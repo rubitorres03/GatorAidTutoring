@@ -1,6 +1,6 @@
 // Shared setup for the API tests. They run against the database in .env,
-// loaded with db/schema.sql and db/mockdata.sql. Account IDs used in tests
-// are the ones in mockdata.sql:
+// which must be the test database, loaded with db/schema.sql and
+// db/mockdata.sql. Account IDs used in tests are the ones in mockdata.sql:
 //   2 - Maya Chen: student account profile and an Approved tutor profile
 //   6 - Alex Rivera: Pending tutor profile
 //   7 - Sam Nguyen: student only, with picked courses and tags, no tutor profile

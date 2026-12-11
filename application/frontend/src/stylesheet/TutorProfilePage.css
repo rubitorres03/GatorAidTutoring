@@ -32,7 +32,8 @@
   flex-wrap: wrap;
 }
 
-.tutor-profile-actions a {
+.tutor-profile-actions a,
+.tutor-profile-actions button {
   padding: 13px 24px;
   border-radius: 8px;
   background-color: var(--purple);
@@ -41,6 +42,59 @@
   text-decoration: none;
 }
 
-.tutor-profile-actions a:hover {
+/* Colors are set again on hover: an unscoped button rule elsewhere in the
+   app would otherwise recolor this button */
+.tutor-profile-actions button,
+.tutor-profile-actions button:hover {
+  margin: 0;
+  border: none;
+  background-color: var(--purple);
+  color: white;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.tutor-profile-actions a:hover,
+.tutor-profile-actions button:hover {
   opacity: 0.85;
+}
+.tutor-profile-status {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--rock);
+}
+
+.tutor-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.tutor-profile-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 4px solid var(--purple);
+  border-radius: 50%;
+  color: var(--purple);
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.tutor-profile-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tutor-profile-messaging .message-page {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
 }
