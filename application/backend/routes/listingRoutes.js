@@ -6,10 +6,13 @@ const { validateListingSearch } = require("../middleware/validateListingSearch")
 
 const router = express.Router();
 
+// search and list tutor listings
 router.get("/", validateListingSearch, getListings);
+// details for one listing
 router.get("/:id", getListing);
 
-//add row to APPOINTMENTS table
+// create listing
+//(add row to APPOINTMENTS table)
 router.post("/", async(req, res) => { 
     const {
         title, 

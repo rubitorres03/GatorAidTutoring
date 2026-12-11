@@ -10,7 +10,9 @@ const router = express.Router();
 
 router.use(requireAuth);
 
+// get availability
 router.get("/", getMyAvailability);
+// update availability
 router.put("/", replaceMyAvailability);
 
 module.exports = router;

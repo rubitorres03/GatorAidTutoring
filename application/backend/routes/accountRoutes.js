@@ -14,16 +14,24 @@ const { uploadProfilePicture } = require("../middleware/uploadProfilePicture");
 
 const router = express.Router();
 
+// register account
 router.post("/register", register);
+// get courses, tags, modalities
 router.get("/profile-options", getOptions);
 
+// get profile
 router.get("/me", requireAuth, getMyProfile);
+// update profile
 router.put("/me", requireAuth, updateMyProfile);
 
+// get profile picture
 router.get("/me/profile-picture", requireAuth, getMyProfilePicture);
+// update profile picture
 router.put("/me/profile-picture", requireAuth, uploadProfilePicture, uploadMyProfilePicture);
+// delete profile picture
 router.delete("/me/profile-picture", requireAuth, deleteMyProfilePicture);
 
+// for profile pictures, publically accessible (when not logged in)
 router.get("/accounts/:id/picture", optionalAuth, getAccountPicture("picture"));
 router.get("/accounts/:id/thumbnail", optionalAuth, getAccountPicture("thumbnail"));
 
