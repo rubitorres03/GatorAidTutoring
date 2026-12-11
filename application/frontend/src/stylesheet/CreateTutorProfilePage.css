@@ -243,7 +243,7 @@
     to { border-color: var(--purple-3); background-color: white; }
 }
 
-.tutor-page-revealing .tutor-modality-section .create-tutor-option { animation: tutor-stage-enter .22s calc(3.18s + var(--option-index) * .15s) ease-out both; }
+
 .tutor-page-revealing .create-tutor-actions { animation: tutor-stage-enter .32s 3.76s ease-out backwards; }
 
 @keyframes tutor-stage-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
@@ -427,4 +427,13 @@ a.create-tutor-submit {
 .tutor-bio-public-notice span {
     color: var(--purple);
     font-weight: 700;
+}
+
+/* keep og form section borders visible w/o intro animation */
+.create-tutor-page .create-tutor-fieldset {
+    border: 1px solid var(--purple-3);
+}
+
+.create-tutor-page .create-tutor-textarea {
+    border: 1px solid var(--purple-3);
 }
