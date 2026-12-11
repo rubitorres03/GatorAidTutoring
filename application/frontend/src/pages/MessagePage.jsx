@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import "../stylesheet/MessagePage.css";
 
 const TEXT_MAX = 600;
@@ -11,7 +12,7 @@ function validId(value) {
 }
 
 function MessagePage({ mode, embedded = false, listingMode = false,
-  tutorId, tutorName, listingId, accountId, availableTutors = [] }) {
+  tutorId, tutorName, listingId, availableTutors = [] }) {
   const [selectedTutor, setSelectedTutor] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState("");
@@ -26,7 +27,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   const isTutor = mode === "tutor" && !listingMode;
   const showHistory = !isTutor && !listingMode && tab === "history";
   const showConversations = isTutor || showHistory;
-  const currentAccountId = validId(accountId);
+  const currentAccountId = validId(useCurrentAccountId());
 
   useEffect(() => {
     let active = true;
@@ -118,17 +119,9 @@ function MessagePage({ mode, embedded = false, listingMode = false,
 
   let canSend = true;
 
-  if (!recipient || !message.trim() || message.trim().length > TEXT_MAX) {
-    canSend = false;
-  }
-
-  if (sent || showHistory || loading || sending || isSelf) {
-    canSend = false;
-  }
-
-  if (!listingMode && !currentAccountId) {
-    canSend = false;
-}
+  if (!recipient || !message.trim() || message.trim().length > TEXT_MAX) { canSend = false;}
+  if (sent || showHistory || loading || sending || isSelf) { canSend = false;}
+  if (!currentAccountId) { canSend = false; }
 
   function selectRecipient(id) {
     if (showConversations) setSelectedId(id);
@@ -299,11 +292,13 @@ function MessagePage({ mode, embedded = false, listingMode = false,
 
               <label htmlFor="message">{isTutor && "Your Reply"}{!isTutor && "Your Message"}</label>
 
+              {isSelf && (<p role="status">You cannot send a message to yourself.</p>)}
+
               <textarea id="message" rows="5" maxLength={TEXT_MAX}
                 placeholder="Write your message here..."
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                disabled={!recipient || sending || loading}
+                disabled={!recipient || sending || loading || isSelf || !currentAccountId}
                 required/>
 
               <div className="message-actions">
