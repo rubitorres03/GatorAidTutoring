@@ -5,9 +5,9 @@
 -- it on a database that already has them stops with "table already
 -- exists" instead of deleting data. Change an existing database with a
 -- script in db/migrations/, then update this file to match.
+-- It builds whichever database is selected: team_app, or team_app_test
+-- for the API tests (for example: mysql team_app_test < schema.sql).
 -- =====================================================================
-
-USE team_app;
 
 -- ---------------------------------------------------------------------
 -- Account

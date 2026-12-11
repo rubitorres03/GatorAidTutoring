@@ -179,8 +179,18 @@ Run all API tests from backend directory:
 npm test
 ```
 
-The tests run against the database in `.env`, loaded with `db/schema.sql`
-and `db/mockdata.sql`.
+The tests must run against the test database, `team_app_test`, never the
+real `team_app`. The tests change data, and `db/mockdata.sql` empties
+every table before it reloads the mock data.
+
+Set up the test database once (needs a MySQL user allowed to create it):
+
+1. `CREATE DATABASE team_app_test;` and give the backend's database user
+   access to it.
+2. Run `db/schema.sql` with `team_app_test` selected.
+3. Run `db/mockdata.sql`. It switches to `team_app_test` itself, empties
+   every table, and reloads the mock data, so rerun it whenever the tests
+   need fresh data.
 
 The listing and tutor search tests (`tests/listingRoutes.test.js`,
 `tests/tutorSearch.test.js`) cover:
@@ -195,7 +205,7 @@ The listing and tutor search tests (`tests/listingRoutes.test.js`,
 
 ## Database Integration
 
-`db.js` loads the database configuration from .env and creates a mySQL connection pool using `mysql2/promise`.
+`db.js` loads the database configuration and creates a mySQL connection pool using `mysql2/promise`.
 
 The connection pool allows the backend to reuse database connections. It is configured with a max of 10 connections so we do not need to do a new database login for every query.
 

@@ -32,7 +32,7 @@ Any other parameter returns HTTP 400 with an `invalidParams` array.
 
 ### Example Request
 
-GET /api/listings?search=exam&department=Mathematics,Physics&availability=Tuesday
+GET /api/listings?search=exam&department=Mathematics,Physics&availability=Thursday
 
 ### Success Response: HTTP 200
 
@@ -42,19 +42,19 @@ GET /api/listings?search=exam&department=Mathematics,Physics&availability=Tuesda
     "course": "",
     "department": "Mathematics,Physics",
     "modality": "",
-    "availability": "Tuesday",
+    "availability": "Thursday",
     "count": 1,
     "results": [
         {
-            "id": 6,
-            "title": "Calculus II Series and Sequences",
-            "description": "Convergence tests, power series, and Taylor series broken down step by step.",
-            "course": "MATH 227",
-            "courseName": "Calculus II",
+            "id": 3,
+            "title": "Calculus I: Limits to Integrals",
+            "description": "Limits, derivatives, and an introduction to integrals with lots of practice problems.",
+            "course": "MATH 226",
+            "courseName": "Calculus I",
             "tutorName": "Daniel Ortiz",
             "department": "Mathematics",
             "modality": "In Person",
-            "available_days": ["Tuesday"]
+            "available_days": ["Thursday"]
         }
     ]
 }

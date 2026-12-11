@@ -1,8 +1,8 @@
-// API tests for tutor search. They run against the database in .env, loaded
-// with db/schema.sql and db/mockdata.sql. Account IDs below are the ones in
-// mockdata.sql.
+// API tests for tutor search. They run against the database in .env, which
+// must be the test database, loaded with db/schema.sql and db/mockdata.sql.
+// Account IDs below are the ones in mockdata.sql.
 //
-// Run: node --test   (from application/backend)
+// Run: npm test   (from application/backend)
 
 const { test, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -81,7 +81,7 @@ test("GET /api/tutors filters by general availability day", async () => {
 
     // Account 4 is free every Friday with no end date
     assert.ok(ids.includes(4), "tutor 4 has Fridays");
-    // Account 3 is only free on Tuesdays and Thursdays
+    // Account 3 is only free on Tuesdays
     assert.ok(!ids.includes(3), "tutor 3 has no Friday or Saturday");
 
     // A tutor only matches through one of its own shown days
