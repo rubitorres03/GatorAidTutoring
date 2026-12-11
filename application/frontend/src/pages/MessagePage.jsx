@@ -1,130 +1,197 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { tutors } from "../data/mockTutors";
 import "../stylesheet/MessagePage.css";
 
-const mockConversations = [
-  {
-    id: "1",
-    name: "Stuart Dent",
-    subject: "Economics",
-    message: "Hi, I need help for my upcoming economics exam.",
-    reply: ""
-  },
-  {
-    id: "2",
-    name: "Alex Rivera",
-    subject: "Computer Science",
-    message: "Could you help me prepare for my exam?",
-    reply: ""
-  }
-];
+const TEXT_MAX = 600;
 
-const mockMessages = [
-  {
-    id: "1",
-    name: "Maya Chen",
-    subject: "Data Structures",
-    message: "Could you help me understand binary search trees?",
-    reply: "Of course! We can review them on Wednesday."
-  },
-  {
-    id: "2",
-    name: "Daniel Ortiz",
-    subject: "Calculus",
-    message: "Could you help me review derivatives?",
-    reply: ""
-  }
-];
+function validId(value) {
+  const id = Number(value);
+  if (Number.isSafeInteger(id) && id > 0) return id;
+  return null;
+}
 
-function MessagePage({ mode, embedded = false, listingMode = false, tutorId, tutorName }) {
+function MessagePage({ mode, embedded = false, listingMode = false,
+  tutorId, tutorName, listingId, accountId, availableTutors = [] }) {
   const [selectedTutor, setSelectedTutor] = useState("");
-  const [selectedId, setSelectedId] = useState("1");
+  const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState("new");
   const [listingSent, setListingSent] = useState(false);
 
-  const [conversations, setConversations] = useState(() => {
-    if (mode === "tutor") {
-      return mockConversations;
-    }
-    return mockMessages;
-  });
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(!listingMode);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const isTutor = mode === "tutor";
+  const isTutor = mode === "tutor" && !listingMode;
   const showHistory = !isTutor && !listingMode && tab === "history";
   const showConversations = isTutor || showHistory;
-  const selectedConversation = conversations.find((item) => item.id === selectedId);
+  const currentAccountId = validId(accountId);
 
-  let recipient = tutors.find((tutor) => String(tutor.id) === selectedTutor);
+  useEffect(() => {
+    let active = true;
+    setMessages([]);
+    setSelectedId("");
+    setError("");
+
+    if (listingMode || !currentAccountId) {
+      setLoading(false);
+      if (!listingMode) {
+        setError("A logged-in account is required to view messages.");
+      }
+      return;
+    }
+
+    setLoading(true);
+    fetch("/api/messages", { credentials: "include" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error((data && data.error) || `Could not retrieve messages (${response.status}).`);
+        }
+        if (!Array.isArray(data)) {
+          throw new Error("The message API returned an unexpected response.");
+        }
+        if (active) {
+          setMessages(data);
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [currentAccountId, listingMode]);
+
+  const conversations = messages.filter((item) => {
+    if (!currentAccountId) return false;
+    if (isTutor) return validId(item.tutor_account_id) === currentAccountId;
+    return validId(item.student_account_id) === currentAccountId;
+  }).map((item) => {
+    let name = item.tutor_name;
+    if (isTutor) name = item.student_name;
+
+    return {
+      id: String(item.message_id), name,
+      subject: item.listing_title || "Tutoring Inquiry",
+      message: item.message_text, reply: item.reply_text || ""
+    };
+  });
+
+  const tutors = availableTutors.map((item) => {
+    let id = item.account_id;
+    if (id == null) id = item.tutor_account_id;
+    return {
+      id: validId(id),
+      name: item.name || item.tutor_name || "Tutor",
+      major: item.major || item.department || ""
+    };
+  }).filter((item) => item.id !== null);
+
   let tableRows = tutors;
+  let recipient = tutors.find((item) => String(item.id) === selectedTutor);
   let pageClass = "message-page";
-
-  if (embedded) {
-    pageClass += " embedded-message-page";
-  }
 
   if (showConversations) {
     tableRows = conversations;
-  }
-
-  if (isTutor) {
-    recipient = selectedConversation;
+    recipient = conversations.find((item) => item.id === selectedId) || conversations[0];
   }
 
   if (listingMode) {
     recipient = null;
-
-    if (Number.isSafeInteger(Number(tutorId)) && Number(tutorId) > 0) {
-      recipient = { id: tutorId, name: tutorName || "Tutor" };
-    }
+    const id = validId(tutorId);
+    if (id) recipient = { id, name: tutorName || "Tutor" };
   }
 
-  const sent = listingSent || Boolean(isTutor && selectedConversation && selectedConversation.reply);
+  if (embedded) pageClass += " embedded-message-page";
+
+  const sent = listingSent || Boolean(isTutor && recipient && recipient.reply);
+  
+  let isSelf = false;
+
+  if (!showConversations && recipient && currentAccountId) {
+    isSelf = validId(recipient.id) === currentAccountId;
+  }
+
+  let canSend = true;
+
+  if (!recipient || !message.trim() || message.trim().length > TEXT_MAX) {
+    canSend = false;
+  }
+
+  if (sent || showHistory || loading || sending || isSelf) {
+    canSend = false;
+  }
+
+  if (!listingMode && !currentAccountId) {
+    canSend = false;
+}
 
   function selectRecipient(id) {
-    if (showConversations) {
-      setSelectedId(id);
-    } else {
-      setSelectedTutor(id);
-    }
-
-    if (!showHistory) {
-      setMessage("");
-    }
+    if (showConversations) setSelectedId(id);
+    else setSelectedTutor(id);
+    if (!showHistory) setMessage("");
+    setError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (!canSend) return;
 
-    if (!recipient || !message.trim() || sent || showHistory) {
-      return;
+    setSending(true);
+    setError("");
+
+    try {
+      let url = "/api/messages";
+      let body = { tutor_account_id: recipient.id, message_text: message.trim() };
+
+      if (isTutor) {
+        url += `/${recipient.id}/reply`;
+        body = { reply_text: message.trim() };
+      } else if (listingMode && listingId != null) {
+        body.tutor_listing_id = validId(listingId);
+        if (!body.tutor_listing_id) throw new Error("Invalid tutor listing ID.");
+      }
+
+      const response = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error((result && result.error) || `Could not submit message (${response.status}).`);
+      }
+      if (!result || !result.message_id) {
+        throw new Error("The message API returned an unexpected response.");
+      }
+
+      if (isTutor) {
+        setMessages((current) => current.map((item) => {
+          if (String(item.message_id) === recipient.id) {
+            return { ...item, ...result };
+          }
+          return item;
+        }));
+      } else if (listingMode) {
+        setListingSent(true);
+      } else {
+        setMessages((current) => [{ ...result, tutor_name: recipient.name }, ...current]);
+        setSelectedId(String(result.message_id));
+        setTab("history");
+      }
+      setMessage("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(false);
     }
-
-    if (isTutor) {
-      setConversations((current) => current.map((item) => {
-        if (item.id === selectedId) {
-          return { ...item, reply: message.trim() };
-        }
-        return item;
-      }));
-    } else if (listingMode) {
-      setListingSent(true);
-    } else {
-      const newMessage = {
-        id: String(conversations.length + 1),
-        name: recipient.name,
-        subject: "Tutoring Inquiry",
-        message: message.trim(),
-        reply: ""
-      };
-
-      setConversations([...conversations, newMessage]);
-      setSelectedId(newMessage.id);
-      setTab("history");
-    }
-
-    setMessage("");
   }
 
   return (
@@ -143,12 +210,14 @@ function MessagePage({ mode, embedded = false, listingMode = false, tutorId, tut
         </header>
 
         <div className="message-fieldset">
+          {loading && <p role="status">Loading messages...</p>}
+          {error && <p role="alert">{error}</p>}
           {!isTutor && !listingMode && (
             <div className="message-actions">
-              <button type="button" aria-pressed={tab === "new"} onClick={() => setTab("new")}>
+              <button type="button" aria-pressed={tab === "new"} disabled={sending} onClick={() => setTab("new")}>
                 New Message
               </button>
-              <button type="button" aria-pressed={tab === "history"} onClick={() => setTab("history")}>
+              <button type="button" aria-pressed={tab === "history"} disabled={sending} onClick={() => setTab("history")}>
                 My Messages ({conversations.length})
               </button>
             </div>
@@ -165,57 +234,60 @@ function MessagePage({ mode, embedded = false, listingMode = false, tutorId, tut
                   </tr>
                 </thead>
                 <tbody>
-                  {tableRows.map((item) => {
-                    const selected = (showConversations && selectedId === String(item.id)) ||
-                      (!showConversations && selectedTutor === String(item.id));
-
-                    return (
-                      <tr key={item.id} data-selected={selected}>
-                        <td>
-                          <label>
-                            <input type="radio" name="recipient" checked={selected}
-                              onChange={() => selectRecipient(String(item.id))}/>
-                            {item.name}
-                          </label>
-                        </td>
-                        <td>{item.subject || item.major}</td>
-                        {showConversations && (
-                          <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
-                        )}
-                      </tr>
-                    );
-                  })}
+                  {tableRows.map((item) => (
+                    <tr key={item.id} data-selected={recipient === item}>
+                      <td>
+                        <label>
+                          <input type="radio" name="recipient" checked={recipient === item}
+                            disabled={sending} onChange={() => selectRecipient(String(item.id))}/>
+                          {item.name}
+                        </label>
+                      </td>
+                      <td>{item.subject || item.major}</td>
+                      {showConversations && (
+                        <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
+                      )}
+                    </tr>
+                  ))}
+                  {!loading && tableRows.length === 0 && (
+                    <tr>
+                      <td colSpan={2 + Number(showConversations)}>
+                        {showConversations && "No messages yet."}
+                        {!showConversations && "No tutors available."}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
           )}
 
-          {showConversations && selectedConversation && (
+          {showConversations && recipient && (
             <div className="conversation-display">
-              <h3>{selectedConversation.subject}</h3>
+              <h3>{recipient.subject}</h3>
               <p>
                 {isTutor && "From: "}
                 {!isTutor && "Tutor: "}
-                {selectedConversation.name}
+                {recipient.name}
               </p>
 
               <div className="conversation-message">
                 <strong>{isTutor && "Student Message"}{!isTutor && "Your Message"}</strong>
-                <p>{selectedConversation.message}</p>
+                <p>{recipient.message}</p>
               </div>
 
-              {(showHistory || selectedConversation.reply) && (
+              {(showHistory || recipient.reply) && (
                 <div className="conversation-message tutor-message">
                   <strong>{isTutor && "Your Reply"}{!isTutor && "Tutor Reply"}</strong>
-                  <p>{selectedConversation.reply || "Awaiting tutor response."}</p>
+                  <p>{recipient.reply || "Awaiting tutor response."}</p>
                 </div>
               )}
 
-              {selectedConversation.reply && <small>Conversation Completed</small>}
+              {recipient.reply && <small>Conversation Completed</small>}
             </div>
           )}
 
-          {!showHistory && !sent && (
+          {!showHistory && !sent && (!isTutor || recipient) && (
             <form className="message-form" onSubmit={handleSubmit}>
               {!isTutor && (
                 <div className="message-recipient">
@@ -227,23 +299,25 @@ function MessagePage({ mode, embedded = false, listingMode = false, tutorId, tut
 
               <label htmlFor="message">{isTutor && "Your Reply"}{!isTutor && "Your Message"}</label>
 
-              <textarea id="message" rows="5" maxLength={1000}
+              <textarea id="message" rows="5" maxLength={TEXT_MAX}
                 placeholder="Write your message here..."
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                disabled={!recipient}
+                disabled={!recipient || sending || loading}
                 required/>
 
               <div className="message-actions">
-                <small>{message.length} / 1000 characters</small>
-                <button type="submit" className="message-submit" disabled={!recipient || !message.trim()}>
-                  {isTutor && "Send Reply"}{!isTutor && "Send Message"}
+                <small>{message.length} / {TEXT_MAX} characters</small>
+                <button type="submit" className="message-submit" disabled={!canSend}>
+                  {sending && "Sending..."}
+                  {!sending && isTutor && "Send Reply"}
+                  {!sending && !isTutor && "Send Message"}
                 </button>
               </div>
             </form>
           )}
 
-          {listingSent && <p role="status">Demo message submitted successfully.</p>}
+          {listingSent && <p role="status">Message sent successfully.</p>}
           {listingMode && !recipient && <p>Messaging is currently unavailable for this tutor.</p>}
 
           {!embedded && (
