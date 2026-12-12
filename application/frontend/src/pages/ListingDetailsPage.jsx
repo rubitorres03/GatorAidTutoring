@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import MessagePage from "./MessagePage";
-import "../stylesheet/ListingDetailsPage.css";
+import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList } from "../components/ProfileListingParts";
+
 
 function ListingDetailsPage() {
   const { id } = useParams();
@@ -17,8 +18,21 @@ function ListingDetailsPage() {
   }
 
   function getDayClass(day) {
-    if (availableDays.includes(day)) return "listing-day active";
-    return "listing-day";
+    if (availableDays.includes(day)) return "detail-day active";
+    return "detail-day";
+  }
+
+  function getDayLabel(day) {
+    if (availableDays.includes(day)) return `${day}: available`;
+    return `${day}: not specified`;
+  }
+
+  let availabilityText = "Availability not specified.";
+  if (availableDays.length > 0) availabilityText = availableDays.join(", ");
+
+  let courses = [];
+  if (listing && listing.course) {
+    courses = [{ code: listing.course, name: listing.courseName }];
   }
 
   useEffect(() => {
@@ -65,93 +79,47 @@ function ListingDetailsPage() {
   }, [id]);
 
   return (
-    <main className="listing-details-page">
-      {loading && (
-        <p className="listing-status" role="status">
-          Loading listing details...
-        </p>
-      )}
+    <main className="detail-page">
+      <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
 
-      {!loading && error && (
-        <p className="listing-status" role="alert">{error}</p>
-      )}
+      <div className="detail-container">
+        <Link className="detail-back" to="/listings">← Back to search results</Link>
+        {loading && <p className="detail-status" role="status">Loading listing details...</p>}
+        {!loading && error && <p className="detail-status" role="alert">{error}</p>}
 
-      {!loading && !error && listing && (
-        <>
-          <div className="listing-details-header">
-            <small>GATORAID | TUTOR LISTING</small>
-            <h1>{listing.title}</h1>
-            {listing.course && (
-              <p>{listing.course} | {listing.courseName}</p>
-            )}
-          </div>
-
-          <div className="listing-details-card">
-            <Link className="listing-back-link" to="/listings">
-              ← Back to search results
-            </Link>
-
-            <div className="listing-tutor-profile">
-              <div className="listing-profile-picture">
-                {listing.profilePicture && (
-                  <img src={listing.profilePicture} alt="Tutor profile" />
-                )}
-                {!listing.profilePicture && (
-                  <span>{(listing.tutorName || "Tutor").charAt(0)}</span>
-                )}
+        {!loading && !error && listing && (
+          <>
+            <section className="detail-card detail-combined">
+              <ProfileIdentity title={listing.title} name={listing.tutorName} major={listing.department} picture={listing.profilePicture}>
+                {listing.course && <p className="detail-major">{listing.course} | {listing.courseName}</p>}
+              </ProfileIdentity>
+              
+              <div className="detail-body">
+                <DetailInformation items={[["Department", listing.department], ["Session Modality", listing.modality]]} />
+                <DetailDescription title="About This Listing" description={listing.description} />
               </div>
-              <div className="listing-tutor-info">
-                <h2>{listing.tutorName || "Tutor"}</h2>
-                <p>{listing.department || "Department not specified"}</p>
-                <p>San Francisco State University</p>
-              </div>
-              {/* Rating happens per completed session, from the student dashboard */}
-            </div>
+            </section>
 
-            <div className="listing-information">
-              <div className="listing-information-item">
-                <span>Department</span>
-                <strong>{listing.department || "Not specified"}</strong>
-              </div>
-              <div className="listing-information-item">
-                <span>Modality</span>
-                <strong>{listing.modality || "Not specified"}</strong>
-              </div>
-            </div>
-
-            <div className="listing-availability">
+            <section className="detail-card">
               <h2>Available Days</h2>
-              <div className="listing-days">
-                {Object.keys(days).map((day) => (
-                  <span key={day} className={getDayClass(day)} title={day}>
-                    {days[day]}
-                  </span>
-                ))}
-              </div>
-              {availableDays.length > 0 && (
-                <p>{availableDays.join(", ")}</p>
-              )}
-              {availableDays.length === 0 && (
-                <p>Availability not specified.</p>
-              )}
+              <div className="detail-days">{Object.keys(days).map((day) => <span key={day} className={getDayClass(day)} title={day} aria-label={getDayLabel(day)}>{days[day]}</span>)}</div>
+              <p className="detail-empty">{availabilityText}</p>
+            </section>
+
+            <div className="detail-grid">
+              <CourseList title="Course" courses={courses} />
+              <section className="detail-card"><TagList title="Listing Tags" tags={listing.tags} /></section>
             </div>
 
-            <div className="listing-details-content">
-              <div className="listing-about">
-                <h2>About this tutoring listing</h2>
-                <p className="listing-description">
-                  {listing.description || "No description provided."}
-                </p>
-              </div>
-              <div className="listing-messaging">
-                <MessagePage key={id} mode="student" embedded={true} listingMode={true} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+            <section className="detail-card detail-messaging">
+              <MessagePage key={id} mode="student" embedded={true} listingMode={true} listingId={id} tutorId={listing.tutorId} tutorName={listing.tutorName} />
+            </section>
+
+          </>
+        )}
+      </div>
+
     </main>
   );
 }
-
 export default ListingDetailsPage;

@@ -1,0 +1,341 @@
+.detail-page {
+    min-height: 100vh;
+    background: #f8f7fc;
+    color: var(--text);
+}
+
+.detail-page .detail-header {
+    background: var(--purple-2);
+    padding: 30px 24px;
+    text-align: center;
+}
+
+.detail-page .detail-header h1 {
+    color: white;
+    font-size: clamp(26px, 4vw, 36px);
+    margin: 0 0 10px;
+}
+
+.detail-page .detail-header p {
+    color: var(--gold-2);
+    font-weight: 600;
+    margin: 0;
+}
+
+.detail-page .detail-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 24px 24px 50px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 18px;
+}
+
+.detail-page .detail-card {
+    background: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.detail-page .detail-card h2 {
+    color: var(--purple);
+    font-size: 22px;
+    margin: 0 0 14px;
+    text-align: center;
+}
+
+.detail-page .detail-combined {
+    padding: 0;
+    overflow: hidden;
+}
+
+.detail-page .detail-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: var(--purple);
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+}
+
+.detail-page .detail-identity h2 {
+    color: white;
+    font-size: clamp(22px, 3vw, 30px);
+    margin: 0;
+}
+
+.detail-page .detail-identity p {
+    margin: 0;
+    color: white;
+}
+
+.detail-page .detail-identity .detail-major {
+    color: var(--gold-2);
+    font-weight: 600;
+}
+
+.detail-page .detail-avatar {
+    width: 140px;
+    height: 140px;
+    border: 4px solid var(--gold-2);
+    border-radius: 50%;
+    background: white;
+    color: var(--purple);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-sizing: border-box;
+    font-size: 48px;
+    font-weight: 700;
+}
+
+.detail-page .detail-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-page .detail-button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--purple);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+}
+
+.detail-page .detail-button:hover {
+    background: var(--gold-2);
+}
+
+.detail-page .detail-body {
+    padding: 20px;
+}
+
+.detail-page .detail-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    text-align: center;
+}
+
+.detail-page .detail-information div {
+    background: #f8f7fc;
+    border-radius: 8px;
+    padding: 15px;
+    min-width: 0;
+}
+
+.detail-page .detail-information dt {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 5px;
+}
+
+.detail-page .detail-information dd {
+    margin: 0;
+    color: var(--purple);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.detail-page .detail-description {
+    border-top: 1px solid var(--purple-3);
+    margin-top: 20px;
+    padding-top: 20px;
+    text-align: center;
+}
+
+.detail-page .detail-description p {
+    max-width: 760px;
+    margin: 0 auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-page .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.detail-page .detail-courses,
+.detail-page .detail-tags {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detail-page .detail-courses {
+    display: grid;
+    gap: 10px;
+}
+
+.detail-page .detail-course {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.detail-page .detail-course > div {
+    background: var(--purple);
+    color: white;
+    min-width: 65px;
+    padding: 10px;
+    display: grid;
+    align-content: center;
+    text-align: center;
+}
+
+.detail-page .detail-course small {
+    color: var(--gold-2);
+    font-weight: 700;
+}
+
+.detail-page .detail-course strong {
+    font-size: 20px;
+}
+
+.detail-page .detail-course > span {
+    flex: 1;
+    padding: 10px;
+    align-self: center;
+    text-align: center;
+    color: var(--purple);
+    font-weight: 600;
+}
+
+.detail-page .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.detail-page .detail-tags li {
+    background: #eee8f3;
+    color: var(--purple);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.detail-page .detail-tag-section + .detail-tag-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--purple-3);
+}
+
+.detail-page .detail-empty,
+.detail-page .detail-status {
+    text-align: center;
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.detail-page .detail-back {
+    color: var(--purple);
+    font-weight: 600;
+    text-decoration: none;
+    justify-self: start;
+}
+
+.detail-page .detail-back:hover {
+    text-decoration: underline;
+}
+
+.detail-page .detail-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.detail-page .detail-toggle button {
+    background: white;
+    border: 2px solid var(--purple);
+    color: var(--purple);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.detail-page .detail-toggle button.active {
+    background: var(--purple);
+    color: white;
+}
+
+.detail-page .detail-days {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.detail-page .detail-day {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #eee8f3;
+    color: var(--purple);
+    font-weight: 700;
+}
+
+.detail-page .detail-day.active {
+    background: var(--purple);
+    color: var(--gold-2);
+}
+
+.detail-page .detail-cta {
+    text-align: center;
+}
+
+.detail-page .detail-button:focus-visible,
+.detail-page .detail-back:focus-visible,
+.detail-page .detail-toggle button:focus-visible {
+    outline: 3px solid var(--purple-2);
+    outline-offset: 3px;
+}
+
+.detail-page .detail-identity .detail-button:focus-visible {
+    outline-color: white;
+}
+
+@media (max-width: 850px) {
+    .detail-page .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+    .detail-page .detail-container {
+        padding: 18px 12px 32px;
+    }
+
+    .detail-page .detail-information {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-page .detail-avatar {
+        width: 110px;
+        height: 110px;
+    }
+
+}
