@@ -171,12 +171,21 @@ export async function completeAppointment(appointmentId) {
 // One appointment with details, if the logged-in account is its student.
 // Used by the rating page.
 export async function getMyStudentAppointment(appointmentId) {
-    await fakeNetworkDelay(200);
-    const appointment = APPOINTMENT.find((row) => row.appointment_id === appointmentId);
+    const response = await fetch(`/api/me/appointments/${appointmentId}`,
+        {
+            method: "GET",
+            credentials: "include",
+        }
+    );
 
-    if (!appointment || appointment.student_account_id !== getCurrentAccountId()) {
+    if (response.status === 404) {
         return null;
     }
 
-    return withDetails(appointment);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to load appointment.");
+    }
+    return data;
 }

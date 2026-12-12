@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getMyStudentAppointment } from "../services/appointmentService";
 import { REVIEW_TEXT_MAX, reviewProblem, submitReview } from "../services/reviewService";
-import { formatShortDate } from "../utils/formatDateTime";
+//import { formatShortDate } from "../utils/formatDateTime";
 import "../stylesheet/ProfileActions.css";
 
 // A student rates a tutor once per completed session, reached from
@@ -17,13 +17,27 @@ function RateTutorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let active = true;
 
+    setAppointment(undefined);
+    setLoadError("");
+    setSubmitted(false);
+    setSubmitError("");
+    setRating(0);
+    setReview("");
+
     getMyStudentAppointment(Number(appointmentId)).then((result) => {
       if (active) {
         setAppointment(result);
+      }
+    })
+    .catch((error) => {
+      if (active) {
+        setLoadError(error.message);
+        setAppointment(null);
       }
     });
 
@@ -31,6 +45,7 @@ function RateTutorPage() {
       active = false;
     };
   }, [appointmentId]);
+
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -64,7 +79,7 @@ function RateTutorPage() {
 
   // Not this student's session, not completed yet, or already reviewed.
   // (After a successful submit the form stays, showing the thank-you note.)
-  const problem = submitted ? "" : reviewProblem(appointment);
+  const problem = submitted ? "" : loadError || reviewProblem(appointment);
 
   if (problem) {
     return (
@@ -88,7 +103,8 @@ function RateTutorPage() {
         <h1>Rate {appointment.tutor_name}</h1>
 
         <p className="rating-subtitle">
-          {appointment.listing_title || "Direct session"} · {formatShortDate(appointment.appointment_date)}.
+          {appointment.listing_title || "Direct session"} · {new Date(appointment.appointment_date).toLocaleDateString("en-US",
+          {month: "short", day: "numeric", timeZone: "America/Los_Angeles"})}.
           Your feedback helps students choose the right tutor.
         </p>
 
