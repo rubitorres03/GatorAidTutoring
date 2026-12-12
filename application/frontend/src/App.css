@@ -59,66 +59,123 @@
 
 
 .team-background {
-    background-color: var(--purple-2);
-    padding: 50px 25px;
+    width: 100%;
+    background-color: white;
+    padding: 35px 24px;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .team-background h1 {
-    color: white;
-    font-size: clamp(32px, 5vw, 48px);
-    margin: 0 0 20px;
+    color: var(--purple);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-align: center;
 }
 
+/* gold letters */
+.team-aid {
+    color: #b58400;
+}
+
+/* semester info */
 .team-background p {
-    color: var(--gold-2);
-    font-size: 18px;
-    font-weight: 600;
+    color: black;
+    font-size: 15px;
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.5;
     margin: 0;
 }
 
 .team-container {
-    max-width: 1100px;
+    max-width: 1250px;
     margin: 0 auto;
-    padding: 70px 24px;
+    padding: 50px 24px 125px;
     text-align: center;
 }
 
 .team-container h2 {
     color: var(--purple);
     font-size: 28px;
-    margin: 0 0 30px;
+    margin: 0 0 40px;
 }
 
 .team-members {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px 20px;
 }
 
 .team-members > a {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100px;
-    padding: 20px;
-    background-color: white;
-    color: var(--purple);
-    border: 1px solid var(--purple-3);
-    border-radius: 16px;
-    font-size: 16px;
-    font-weight: 600;
+    gap: 8px;
+
+    flex: 0 0 calc((100% - 60px) /4);
+    min-height: 0;
+    padding: 22px 16px;
+    box-sizing: border-box;
+    background-color: #f0eafa;
+    border: 1px solid #d8cde9;
+    border-radius: 20px;
     text-decoration: none;
-    transition: filter 0.2s ease, transform 0.2s ease;
+    
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* circle initials */
+.team-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background-color: white;
+    color: var(--purple);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+/*team member name*/
+.team-member-name {
+    color: var(--purple);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/*team member role*/
+.team-member-role {
+    color: #625c70;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+    
+
 .team-members > a:hover {
-    filter: brightness(0.9);
     transform: translateY(-4px);
+    border-color: var(--purple-2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
 }
 
 .team-members > a:active {
     transform: translateY(0) scale(0.97);
+}
+
+.team-page {
+    background-color: white;
+    width: 100%
 }
 
 @media (max-width: 700px) {
@@ -155,11 +212,11 @@
 
 @media (max-width: 700px) {
     .team-background {
-        padding: 36px 18px;
+        padding: 28px 18px;
     }
 
     .team-background h1 {
-        font-size: clamp(26px, 7vw, 36px);
+        font-size: 28px;
     }
 
     .team-background p {
@@ -178,6 +235,10 @@
     .about-page {
         margin: 24px 16px;
         padding: 24px 18px;
+    }
+
+    .team-background p {
+        font-size: 13px;
     }
 }
 
@@ -205,3 +266,47 @@
         white-space: normal;
     }
 }
+
+@media (max-width: 950px) {
+    .team-members > a {
+        flex-basis: calc((100% - 20px) / 2);
+    }
+}
+
+@media (max-width: 700px) {
+    .team-members {
+        gap: 12px;
+    }
+
+    .team-members > a {
+        flex-basis: calc((100% - 12px) / 2);
+        padding: 18px 12px;
+    }
+
+    .team-avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+    }
+
+    .team-member-name {
+        font-size: 14px;
+    }
+
+    .team-member-role {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-members > a {
+        transition: none;
+    }
+
+    .team-members > a:hover,
+    .team-members > a:active {
+        transform: none;
+    }
+}
+
+

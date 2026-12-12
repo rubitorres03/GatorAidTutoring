@@ -6,7 +6,7 @@ const teamMembers = {
   rubi: {
     name: "Rubi Torres",
     role: "Team Lead / Frontend Developer",
-    bio: "Computer Science student at SFSU graduating in December. My interests are UI/UX Design and Front End Development.",
+    bio: "Computer Science student at SFSU graduating Fall 2026. My interests are UI/UX Design and Front End Development.",
   },
   daniel: {
     name: "Daniel Jose Dacumos",
