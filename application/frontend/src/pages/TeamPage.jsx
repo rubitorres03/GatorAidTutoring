@@ -13,6 +13,12 @@ const teamMembers = [
     { id: "tanya", name: "Tanya Padilla", role: "Backend Lead / Backend Developer" },
 ];
 
+function getInitials(name) {
+    const parts = name.trim().split(/\s+/);
+
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 function TeamPage() {
     return (
         <main className="gator-team-page">
