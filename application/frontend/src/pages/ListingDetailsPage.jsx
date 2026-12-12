@@ -12,8 +12,8 @@ function ListingDetailsPage() {
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
 
   let availableDays = [];
-  if (listing && Array.isArray(listing.availability)) {
-    availableDays = listing.availability;
+  if (listing && Array.isArray(listing.available_days)) {
+    availableDays = listing.available_days;
   }
 
   function getDayClass(day) {
@@ -115,7 +115,7 @@ function ListingDetailsPage() {
               </div>
               <div className="listing-information-item">
                 <span>Modality</span>
-                <strong>{listing.modality || listing.session_modality || "Not specified"}</strong>
+                <strong>{listing.modality || "Not specified"}</strong>
               </div>
             </div>
 

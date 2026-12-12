@@ -167,6 +167,23 @@ test("GET /api/listings/:id hides listings that are not public", async () => {
     assert.equal(approved.body.title, "CSC 648 Team Project Help");
 });
 
+test("GET /api/listings/:id carries department, modality and available days", async () => {
+    const response = await request(app).get("/api/listings/3");
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.department, "Mathematics");
+    assert.equal(response.body.modality, "In Person");
+    assert.ok(Array.isArray(response.body.available_days));
+
+    // Every other Saturday with no end date
+    const saturdays = await request(app).get("/api/listings/7");
+    assert.ok(saturdays.body.available_days.includes("Saturday"));
+
+    // Topic-only listing: no course, so no department
+    const topicOnly = await request(app).get("/api/listings/2");
+    assert.equal(topicOnly.body.department, null);
+});
+
 test("GET /api/listings/:id names the tutor's account", async () => {
     const response = await request(app).get("/api/listings/6");
 

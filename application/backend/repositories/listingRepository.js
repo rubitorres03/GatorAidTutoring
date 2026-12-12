@@ -139,7 +139,10 @@ async function findListingById(id) {
             tl.tutor_account_id AS tutorId,
             tl.session_length AS sessionLength,
             tl.session_modality AS sessionModality,
-            tl.approval_status AS approvalStatus
+            tl.approval_status AS approvalStatus,
+            d.department_name AS department,
+            tl.session_modality AS modality,
+            ${availableDaysSelect(LISTING_AVAILABILITY_ROWS)} AS available_days
         ${PUBLIC_LISTING_JOINS}
         WHERE
             tl.tutor_listing_id = ?
@@ -147,7 +150,14 @@ async function findListingById(id) {
         LIMIT 1;
     `, [id]);
 
-    return rows[0] || null;
+    if (!rows.length) return null;
+
+    // The same fields the search results carry, so the details page can
+    // show department, modality and day badges
+    return {
+        ...rows[0],
+        available_days: splitAvailableDays(rows[0].available_days),
+    };
 }
 
 module.exports = {
