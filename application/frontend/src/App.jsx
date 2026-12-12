@@ -18,7 +18,7 @@ import MessagePage from "./pages/MessagePage";
 import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
 import Footer from "./components/Footer";
-import TutorCreateTransition from "./components/TutorCreateTransition";
+
 //import ParticleBackground from "./components/ParticleBackground";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
@@ -62,11 +62,7 @@ function App() {
 
                 <Route
                     path="/profile/tutor/create"
-                    element={
-                        <TutorCreateTransition>
-                            <CreateTutorProfilePage />
-                        </TutorCreateTransition>
-                    }
+                    element={<CreateTutorProfilePage />}
                 />
             </Routes>
 

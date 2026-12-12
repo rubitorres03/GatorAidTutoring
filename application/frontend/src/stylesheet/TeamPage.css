@@ -1,0 +1,270 @@
+.gator-team-page {
+    min-height: 100vh;
+    background: #faf9fc;
+}
+
+.gator-team-hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 48px;
+    padding: 80px max(5%, calc((100vw - 1200px) / 2));
+    background: var(--purple);
+    color: white;
+}
+
+.gator-team-eyebrow {
+    display: inline-block;
+    color: var(--gold-2);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.gator-team-hero h1 {
+    margin: 18px 0 22px;
+    color: white;
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1.1;
+}
+
+.gator-team-hero p {
+    max-width: 570px;
+    font-size: 17px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.gator-team-hero-image {
+    width: 100%;
+    max-height: 390px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.gator-team-intro {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 85px 24px 25px;
+    text-align: center;
+}
+
+.gator-team-intro .gator-team-eyebrow,
+.gator-team-section-heading .gator-team-eyebrow,
+.gator-member-profile .gator-team-eyebrow {
+    color: var(--purple);
+}
+
+.gator-team-intro h2,
+.gator-team-section-heading h2 {
+    margin: 14px 0;
+    color: var(--purple);
+    font-size: clamp(28px, 4vw, 38px);
+}
+
+.gator-team-intro p {
+    color: #555;
+    line-height: 1.9;
+    font-size: 16px;
+}
+
+.gator-team-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 65px 24px 100px;
+}
+
+.gator-team-section-heading {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.gator-team-section-heading p {
+    color: #666;
+}
+
+.gator-team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.gator-team-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 38px 22px;
+    background: white;
+    border: 1px solid #e5ddec;
+    border-radius: 18px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 6px 24px rgba(40, 20, 65, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gator-team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 35px rgba(40, 20, 65, 0.12);
+}
+
+.gator-team-card:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 3px;
+}
+
+.gator-team-avatar,
+.gator-member-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--purple);
+    color: var(--gold-2);
+    font-weight: 800;
+}
+
+.gator-team-avatar {
+    width: 95px;
+    height: 95px;
+    margin-bottom: 24px;
+    font-size: 31px;
+}
+
+.gator-team-card h3 {
+    margin: 0 0 10px;
+    color: var(--purple);
+    font-size: 20px;
+}
+
+.gator-team-card p {
+    flex: 1;
+    margin: 0 0 22px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.gator-team-card-link {
+    color: var(--purple);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.gator-member-page {
+    min-height: 80vh;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 55px 24px 90px;
+}
+
+.gator-member-back {
+    display: inline-block;
+    margin-bottom: 35px;
+    color: var(--purple);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.gator-member-profile {
+    padding: 55px;
+    border: 1px solid #e5ddec;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 8px 30px rgba(40, 20, 65, 0.06);
+}
+
+.gator-member-avatar {
+    width: 125px;
+    height: 125px;
+    margin-bottom: 28px;
+    font-size: 40px;
+}
+
+.gator-member-profile h1 {
+    color: var(--purple);
+    margin: 14px 0 10px;
+    font-size: clamp(32px, 5vw, 46px);
+}
+
+.gator-member-role {
+    color: #666;
+    font-size: 18px;
+}
+
+.gator-member-divider {
+    height: 1px;
+    background: #e5ddec;
+    margin: 35px 0;
+}
+
+.gator-member-profile h2 {
+    color: var(--purple);
+}
+
+.gator-member-bio {
+    color: #555;
+    line-height: 1.9;
+    font-size: 17px;
+}
+
+.gator-member-button {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 13px 22px;
+    background: var(--purple);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.gator-member-button:hover {
+    filter: brightness(1.15);
+}
+
+@media (max-width: 900px) {
+    .gator-team-hero {
+        grid-template-columns: 1fr;
+        padding: 55px 6%;
+        gap: 32px;
+    }
+
+    .gator-team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .gator-team-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gator-team-section {
+        padding: 40px 16px 65px;
+    }
+
+    .gator-team-intro {
+        padding-top: 55px;
+    }
+
+    .gator-member-profile {
+        padding: 30px 22px;
+    }
+
+    .gator-member-avatar {
+        width: 95px;
+        height: 95px;
+        font-size: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gator-team-card {
+        transition: none;
+    }
+}
