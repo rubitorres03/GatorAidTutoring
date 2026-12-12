@@ -25,15 +25,14 @@ import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 import CalendarPage from "./pages/CalendarPage";
 import { useCurrentAccountId } from "./services/useCurrentAccountId";
-import { syncCurrentAccount } from "./services/currentAccount";
+import { watchServerSession } from "./services/currentAccount";
 
 function App() {
     const accountId = useCurrentAccountId();
 
-    // Match the stored account id to the server session once on load
-    useEffect(() => {
-        syncCurrentAccount();
-    }, []);
+    // Match the stored account id to the server session on load and whenever
+    // the user returns to this tab
+    useEffect(() => watchServerSession(), []);
 
     return (
         <BrowserRouter>

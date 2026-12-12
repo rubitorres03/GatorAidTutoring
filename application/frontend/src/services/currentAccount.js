@@ -48,8 +48,39 @@ export async function syncCurrentAccount() {
     }
 }
 
-// Calls `callback` whenever the logged-in account changes. Returns an unsubscribe function.
+// Calls `callback` whenever the logged-in account changes, in this tab or in
+// another tab of the same site. CHANGE_EVENT only reaches the tab that
+// dispatched it; the browser fires "storage" in every other tab when the
+// stored id changes, so logging in or out anywhere updates every open tab.
+// Returns an unsubscribe function.
 export function onCurrentAccountChange(callback) {
+    function onStorage(event) {
+        // event.key is null when the whole storage was cleared
+        if (event.key === STORAGE_KEY || event.key === null) {
+            callback();
+        }
+    }
+
     window.addEventListener(CHANGE_EVENT, callback);
-    return () => window.removeEventListener(CHANGE_EVENT, callback);
+    window.addEventListener("storage", onStorage);
+    return () => {
+        window.removeEventListener(CHANGE_EVENT, callback);
+        window.removeEventListener("storage", onStorage);
+    };
+}
+
+// Checks the stored id against the server session now, and again each time
+// the tab becomes visible, so a session that expired while the tab was in the
+// background logs the page out when the user comes back to it.
+// Returns a function that stops the checks.
+export function watchServerSession() {
+    function onVisibilityChange() {
+        if (document.visibilityState === "visible") {
+            syncCurrentAccount();
+        }
+    }
+
+    syncCurrentAccount();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
 }
