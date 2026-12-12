@@ -11,7 +11,6 @@ import BackendTest from "./pages/BackendTest";
 import SearchPage from "./pages/SearchPage";
 import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
-import EditProfilePage from "./pages/EditProfilePage";
 import LoginPage from "./pages/LoginPage";
 import CreateListingPage from "./pages/CreateListingPage";
 import MessagePage from "./pages/MessagePage";
@@ -47,7 +46,6 @@ function App() {
                 <Route path="/backend" element={<BackendTest />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/profile/edit" element={<EditProfilePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/listings" element={<SearchPage />} />
                 <Route path="/listings/:id" element={<ListingDetailsPage />} />

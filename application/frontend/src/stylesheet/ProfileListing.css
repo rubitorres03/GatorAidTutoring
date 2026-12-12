@@ -339,3 +339,107 @@
     }
 
 }
+
+.detail-page .detail-edit-fields {
+    display: grid;
+    gap: 18px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.detail-page .detail-edit-information label {
+    display: grid;
+    gap: 8px;
+    background: #f8f7fc;
+    border-radius: 8px;
+    padding: 15px;
+    min-width: 0;
+    color: var(--purple);
+    font-weight: 600;
+}
+
+.detail-page .detail-edit-information input,
+.detail-page .detail-edit-information select,
+.detail-page .detail-edit-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    font: inherit;
+}
+
+.detail-page .detail-edit-form textarea {
+    resize: vertical;
+}
+
+.detail-page .detail-edit-count {
+    text-align: right;
+    font-size: 14px;
+}
+
+.detail-page .detail-edit-selection {
+    display: grid;
+    gap: 14px;
+}
+
+.detail-page .detail-edit-selection > .detail-card {
+    border: 0;
+    padding: 0;
+}
+
+.detail-page .detail-edit-selection .detail-tag-section h2,
+.detail-page .detail-edit-selection > .detail-card h2 {
+    font-size: 16px;
+}
+
+.detail-page .detail-edit-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.detail-page .detail-button,
+.detail-page .detail-secondary {
+    border: 1px solid transparent;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.detail-page .detail-secondary {
+    background: white;
+    color: var(--purple);
+    border-color: var(--purple);
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.detail-page .detail-identity .detail-secondary {
+    background: transparent;
+    color: var(--gold-2);
+    border-color: var(--gold-2);
+}
+
+.detail-page .detail-edit-footer {
+    background: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.detail-page .detail-edit-error {
+    color: #a32121;
+    text-align: center;
+    margin: 0 0 12px;
+}
+
+.detail-page .detail-edit-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

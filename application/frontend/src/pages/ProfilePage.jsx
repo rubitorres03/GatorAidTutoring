@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { getMyAccountProfile, getMyTutorProfile } from "../services/profileService";
+import { getMyAccountProfile, getMyTutorProfile, getProfileOptions } from "../services/profileService";
+import EditProfile from "../components/EditProfile";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList, splitTags } from "../components/ProfileListingParts";
 
+// The logged-in user's profile page. The "Student Profile" tab shows the
+// account profile and the "Tutor Profile" tab shows the tutor profile. Uses the same tutor profile lookup as the
+// Create Tutor Profile page, so both agree on whether a tutor profile exists.
 function ProfilePage() {
     const accountId = useCurrentAccountId();
     const [activeView, setActiveView] = useState("student");
     const [data, setData] = useState(null);
     const [loadError, setLoadError] = useState(false);
+    const [showEdit, setShowEdit] = useState(false);
+    const [pictureVersion, setPictureVersion] = useState(0);
 
     useEffect(() => {
         if (accountId === null) {
@@ -17,17 +23,32 @@ function ProfilePage() {
 
         let active = true;
 
-        Promise.all([getMyAccountProfile(), getMyTutorProfile()])
-            .then(([profile, tutorProfile]) => {
+        async function loadProfile() {
+            try {
+                const profileRequest = getMyAccountProfile();
+                const tutorRequest = getMyTutorProfile();
+                const optionsRequest = getProfileOptions();
+
+                profileRequest.catch(() => {});
+                tutorRequest.catch(() => {});
+                optionsRequest.catch(() => {});
+
+                const profile = await profileRequest;
+                const tutorProfile = await tutorRequest;
+                const options = await optionsRequest;
+
                 if (active) {
-                    setData({ accountId, profile, tutorProfile });
+                    setData({ accountId, profile, tutorProfile, options });
+                    setLoadError(false);
                 }
-            })
-            .catch(() => {
+            } catch (error) {
                 if (active) {
                     setLoadError(accountId);
                 }
-            });
+            }
+        }
+
+        loadProfile();
 
         return () => {
             active = false;
@@ -55,7 +76,7 @@ function ProfilePage() {
         );
     }
 
-    const { profile, tutorProfile } = data;
+    const { profile, tutorProfile, options } = data;
 
     if (!profile) {
         return (
@@ -63,6 +84,24 @@ function ProfilePage() {
                 <p className="detail-status">Your account could not be found.</p>
             </main>
         );
+    }
+
+    function updateAccount(savedProfile) {
+        setData((previous) => ({ ...previous, profile: savedProfile }));
+    }
+
+    function updateTutor(savedTutor) {
+        setData((previous) => ({ ...previous, tutorProfile: savedTutor }));
+    }
+
+    function updatePicture(savedProfile) {
+        updateAccount(savedProfile);
+        setPictureVersion(Date.now());
+    }
+
+    let picture = profile.profile_picture_url;
+    if (picture && pictureVersion > 0) {
+        picture = `${picture}?v=${pictureVersion}`;
     }
 
     const isTutor = activeView === "tutor";
@@ -90,14 +129,39 @@ function ProfilePage() {
         if (activeView === view) return "active";
         return "";
     }
-    const [tags, accommodations] = splitTags(current?.tags);
+    let courses;
+    let selectedTags;
+    if (current) {
+        courses = current.courses;
+        selectedTags = current.tags;
+        if (isTutor) {
+            courses = options.courses.filter((course) => current.course_ids.includes(course.course_id));
+            selectedTags = options.tags.filter((tag) => current.tag_ids.includes(tag.tag_id));
+        }
+    }
+    const [tags, accommodations] = splitTags(selectedTags);
+    const canEdit = !isTutor || (tutorProfile && tutorProfile.approval_status === "Approved");
+
+    if (showEdit) {
+        return (
+            <EditProfile
+                profile={profile}
+                tutorProfile={tutorProfile}
+                options={options}
+                isTutor={isTutor}
+                picture={picture}
+                onAccountSave={updateAccount}
+                onTutorSave={updateTutor}
+                onPictureSave={updatePicture}
+                onClose={() => setShowEdit(false)}
+            />
+        );
+    }
 
     return (
         <main className="detail-page">
             <DetailHeader title="My Profile" subtitle="Welcome to your GatorAid profile!" />
-
             <div className="detail-container">
-
                 <div className="detail-toggle" role="group" aria-label="Profile view">
                     {["student", "tutor"].map((view) => (
                         <button key={view} type="button" aria-pressed={activeView === view}
@@ -105,35 +169,36 @@ function ProfilePage() {
                             onClick={() => setActiveView(view)}>{view === "student" && "Student Profile"}{view === "tutor" && "Tutor Profile"}</button>
                     ))}
                 </div>
-
                 <section className="detail-card detail-combined">
-                    <ProfileIdentity name={profile.name} major={"Major: " + profile.major} picture={profile.profile_picture_url}>
-                        <Link to="/profile/edit" className="detail-button">Edit Profile</Link>
+                    <ProfileIdentity name={profile.name} major={profile.major} picture={picture}>
+                        {canEdit && (
+                            <button type="button" className="detail-button" onClick={() => setShowEdit(true)}>
+                                Edit Profile
+                            </button>
+                        )}
                     </ProfileIdentity>
                     <div className="detail-body">
                         <DetailInformation items={information} />
                         {(!isTutor || tutorProfile) && <DetailDescription title={bioTitle} description={biography} />}
                     </div>
                 </section>
-
                 {isTutor && !tutorProfile && (
                     <section className="detail-card detail-cta">
                         <h2>Become a Tutor</h2><p>Apply to become a tutor on GatorAid!</p>
                         <Link to="/profile/tutor/create" className="detail-button">Create Tutor Profile</Link>
                     </section>
                 )}
-
                 {(!isTutor || tutorProfile) && (
                     <div className="detail-grid">
-                        <CourseList title={courseTitle} courses={current?.courses} />
+                        <CourseList title={courseTitle} courses={courses} />
                         <section className="detail-card">
                             <TagList title={tagTitle} tags={tags} />
                             <TagList title={accommodationTitle} tags={accommodations} />
                         </section>
                     </div>
                 )}
-                
             </div>
+
         </main>
     );
 }
