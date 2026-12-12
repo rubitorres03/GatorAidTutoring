@@ -3,64 +3,58 @@ import { Link, useParams } from "react-router-dom";
 import MessagePage from "./MessagePage";
 import "../stylesheet/TutorProfilePage.css";
 
-// A tutor's public tutor profile, open to everyone. The ID in the URL is the
-// tutor's account ID.
 function TutorProfilePage() {
   const { id } = useParams();
   const [tutor, setTutor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showMessage, setShowMessage] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadTutor() {
-      setLoading(true);
-      setError("");
-      setTutor(null);
-      setShowMessage(false);
+    setLoading(true);
+    setError("");
+    setTutor(null);
 
-      try {
-        const response = await fetch(
-          `/api/tutors/${encodeURIComponent(id)}`,
-          { signal: controller.signal }
-        );
-
+    fetch(`/api/tutors/${encodeURIComponent(id)}`, {
+      signal: controller.signal
+    })
+      .then((response) => {
         if (response.status === 404) {
-          throw new Error("Tutor Not Found");
+          throw new Error("Tutor not found.");
         }
 
         if (!response.ok) {
-          throw new Error("Unable to load this tutor profile.");
+          throw new Error("Unable to load tutor profile.");
         }
 
-        const data = await response.json();
-
+        return response.json();
+      })
+      .then((data) => {
         if (!controller.signal.aborted) {
           setTutor(data);
         }
-      } catch (err) {
-        if (!controller.signal.aborted && err.name !== "AbortError") {
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
           setError(err.message);
         }
-      } finally {
+      })
+      .finally(() => {
         if (!controller.signal.aborted) {
           setLoading(false);
         }
-      }
-    }
-
-    loadTutor();
+      });
 
     return () => controller.abort();
   }, [id]);
 
   if (loading) {
     return (
-      <main className="tutor-profile-page">
-        <p className="tutor-profile-status" role="status">Loading tutor profile...</p>
-      </main>
+      <div className="loading-container" role="status">
+        <div className="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
     );
   }
 
@@ -68,8 +62,10 @@ function TutorProfilePage() {
     return (
       <main className="tutor-profile-page">
         <div className="tutor-profile-container">
-          <h1>{error || "Tutor Not Found"}</h1>
-          <Link to="/listings">Back to Explore</Link>
+          <p role="alert">{error || "Tutor not found."}</p>
+          <Link className="tutor-profile-back" to="/listings">
+            ← Back to search results
+          </Link>
         </div>
       </main>
     );
@@ -77,50 +73,104 @@ function TutorProfilePage() {
 
   return (
     <main className="tutor-profile-page">
+      <div className="tutor-profile-header">
+        <small>GATORAID | TUTOR PROFILE</small>
+        <h1>{tutor.name}</h1>
+        <p>{tutor.major}</p>
+      </div>
+
       <div className="tutor-profile-container">
-        <div className="tutor-profile-header">
+        <Link className="tutor-profile-back" to="/listings">
+          ← Back to search results
+        </Link>
+
+        <div className="tutor-profile-identity">
           <div className="tutor-profile-picture">
             {tutor.profile_picture_url && (
-              <img src={tutor.profile_picture_url} alt={`${tutor.name}'s profile`} />
+              <img src={tutor.profile_picture_url} alt="Tutor profile"/>
             )}
+
             {!tutor.profile_picture_url && (
-              <span>{(tutor.name || "Tutor").charAt(0)}</span>
+              <span>{(tutor.name || "Tutor").charAt(0).toUpperCase()}</span>
             )}
           </div>
 
           <div>
-            <h1>{tutor.name}</h1>
-            {tutor.major && <p>{tutor.major}</p>}
+            <h2>{tutor.name}</h2>
+            <p>{tutor.major}</p>
+            <p>San Francisco State University</p>
           </div>
         </div>
 
-        <section>
-          <h2>About This Tutor</h2>
-          <p>{tutor.tutor_profile_bio}</p>
-        </section>
+        <div className="tutor-profile-information">
+          <div>
+            <span>Major</span>
+            <strong>{tutor.major || "Not specified"}</strong>
+          </div>
 
-        <section>
-          <h2>Tutor Information</h2>
-          <p>Session Modality: {tutor.session_modality || "Not specified"}</p>
-        </section>
-
-        <div className="tutor-profile-actions">
-          <button type="button" onClick={() => setShowMessage((open) => !open)} aria-expanded={showMessage}>
-            {showMessage ? "Hide Message" : "Message Tutor"}
-          </button>
-
-          <Link to="/listings">
-            Back to Explore
-          </Link>
+          <div>
+            <span>Session Modality</span>
+            <strong>{tutor.session_modality || "Not specified"}</strong>
+          </div>
         </div>
 
-        {/* The message form, with this tutor already picked as the recipient */}
-        {showMessage && (
-          <section className="tutor-profile-messaging">
-            <MessagePage key={id} mode="student" embedded={true} listingMode={true}
-              tutorId={tutor.account_id} tutorName={tutor.name} />
+        <div className="tutor-profile-specialties">
+          <section className="tutor-profile-courses">
+            <h2>Courses Offered</h2>
+
+            <ul>
+              {tutor.courses.map((course) => (
+                <li key={course.course_id}>
+                  <div>
+                    <small>{course.code.split(" ")[0]}</small>
+                    <strong>{course.code.split(" ").slice(1).join(" ")}</strong>
+                  </div>
+
+                  <span>{course.name}</span>
+                </li>
+              ))}
+            </ul>
+
+            {tutor.courses.length === 0 && (
+              <p>No courses specified.</p>
+            )}
           </section>
-        )}
+
+          <section className="tutor-profile-tags">
+            <h2>Tutor Tags</h2>
+
+            <div className="tutor-tag-list">
+              {tutor.tags.map((tag) => (
+                <span key={tag.tag_id}>{tag.name}</span>
+              ))}
+            </div>
+
+            {tutor.tags.length === 0 && (
+              <p>No tags specified.</p>
+            )}
+          </section>
+        </div>
+
+        <div className="tutor-profile-content">
+          <section>
+            <h2>About this tutor</h2>
+
+            <p className="tutor-profile-bio">
+              {tutor.tutor_profile_bio || "No biography provided."}
+            </p>
+          </section>
+
+          <div className="tutor-profile-messaging">
+            <MessagePage
+              key={id}
+              mode="student"
+              embedded={true}
+              listingMode={true}
+              tutorId={tutor.account_id}
+              tutorName={tutor.name}
+            />
+          </div>
+        </div>
       </div>
     </main>
   );

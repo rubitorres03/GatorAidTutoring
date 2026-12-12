@@ -89,9 +89,18 @@
     font-weight: 600;
 }
 
-.explore-page {
+.explore-results {
+    max-height: 81dvh;
+    padding: 10px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    border-block: 2px solid var(--purple-3);
+    box-shadow: 0 5px 6px -5px rgba(67, 43, 140, 0.35);
+}
+
+.explore-results .tutor-card-link {
     width: 100%;
-    min-height: 100vh;
+    margin: 0 0 20px;
 }
 
 .explore-layout {
