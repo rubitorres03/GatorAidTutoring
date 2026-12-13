@@ -2,18 +2,20 @@
   min-height: 80vh;
   padding: 40px 20px 60px;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
   box-sizing: border-box;
 }
 
-.register-header {
+.register-page .register-header {
+  width: 100%;
   display: flex;
   flex-direction: column;
   text-align: center;
 }
 
-.register-page .login-container,
 .register-page .register-container {
   width: 100%;
   max-width: 550px;
@@ -25,7 +27,7 @@
   font-size: clamp(28px, 4vw, 38px);
   font-weight: 700;
   text-align: center;
-  margin: 0 0 12px;
+  margin: 0;
 }
 
 .register-page .login-intro,
@@ -145,10 +147,15 @@
     color 0.2s ease;
 }
 
-.register-page .auth-button:hover {
+.register-page .auth-button:hover:not(:disabled) {
   background-color: var(--gold);
   color: var(--purple);
   opacity: 1;
+}
+
+.register-page .auth-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .register-page .auth-button:focus-visible {
@@ -156,8 +163,7 @@
   outline-offset: 3px;
 }
 
-.register-page .login-link,
-.register-page .register-link {
+.register-page .register-footer {
   display: block;
   width: fit-content;
   margin: 25px auto 0;
@@ -170,24 +176,18 @@
   transition: color 0.2s ease;
 }
 
-.register-page .login-link:hover,
-.register-page .register-link:hover {
+.register-page .register-footer:hover {
   color: var(--purple-2);
 }
 
-.register-footer {
-  text-align: center;
-  color: var(--purple);
-}
 
-/* Mobile */
+
 @media (max-width: 700px) {
   .register-page {
     min-height: 75vh;
     padding: 35px 15px 50px;
   }
 
-  .register-page .login-container,
   .register-page .register-container {
     max-width: 450px;
   }
@@ -209,8 +209,7 @@
   .register-page .auth-form input,
   .register-page .auth-form select,
   .register-page .auth-button,
-  .register-page .login-link,
-  .register-page .register-link {
+  .register-page .register-footer {
     transition: none;
   }
 }

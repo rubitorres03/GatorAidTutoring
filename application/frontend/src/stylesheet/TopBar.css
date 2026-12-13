@@ -43,30 +43,30 @@
   gap: 24px;
 }
 
-.navigation a {
+.top-bar .navigation a,
+.top-bar .navigation .top-bar-logout {
   color: white;
   text-decoration: none;
-  font-weight: 500;
-}
-
-.navigation a:hover,
-.navigation a.active {
-  color: var(--gold-2);
-}
-
-/* Log Out is a button because it changes the session, but it looks like the nav links */
-.top-bar-logout {
-  padding: 0;
-  border: none;
-  background: none;
-  color: white;
   font: inherit;
   font-weight: 500;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
   cursor: pointer;
 }
 
-.top-bar-logout:hover {
+.top-bar .navigation a:hover,
+.top-bar .navigation a.active,
+.top-bar .navigation .top-bar-logout:hover {
   color: var(--gold-2);
+  background: transparent;
+  text-decoration: none;
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+  transform: none;
 }
 
 .top-bar-menu-toggle {
@@ -131,8 +131,8 @@
     gap: 0;
   }
 
-  .navigation a,
-  .top-bar-logout {
+  .top-bar .navigation a,
+  .top-bar .navigation .top-bar-logout {
     display: block;
     padding: 12px 8px;
     text-align: left;

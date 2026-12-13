@@ -9,7 +9,7 @@
     align-items: center;
     gap: 48px;
     padding: 80px max(5%, calc((100vw - 1200px) / 2));
-    background: var(--purple);
+    background: var(--purple-2);
     color: white;
 }
 

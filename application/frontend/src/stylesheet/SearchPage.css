@@ -416,6 +416,14 @@
     .explore-results > h2 {
         font-size: 22px;
     }
+
+    .explore-results {
+        max-height: none;
+        overflow-y: visible;
+        overscroll-behavior-y: auto;
+        border-block: none;
+        box-shadow: none;
+    }
 }
 
 @media (max-width: 700px) {
