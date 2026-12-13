@@ -81,44 +81,36 @@ function ListingDetailsPage() {
   return (
     <main className="detail-page">
       <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
-
       <div className="detail-container">
         <Link className="detail-back" to="/listings">← Back to search results</Link>
         {loading && <p className="detail-status" role="status">Loading listing details...</p>}
         {!loading && error && <p className="detail-status" role="alert">{error}</p>}
-
         {!loading && !error && listing && (
           <>
             <section className="detail-card detail-combined">
               <ProfileIdentity title={listing.title} name={listing.tutorName} major={listing.department} picture={listing.profilePicture}>
                 {listing.course && <p className="detail-major">{listing.course} | {listing.courseName}</p>}
               </ProfileIdentity>
-              
               <div className="detail-body">
                 <DetailInformation items={[["Department", listing.department], ["Session Modality", listing.modality]]} />
                 <DetailDescription title="About This Listing" description={listing.description} />
               </div>
             </section>
-
             <section className="detail-card">
               <h2>Available Days</h2>
               <div className="detail-days">{Object.keys(days).map((day) => <span key={day} className={getDayClass(day)} title={day} aria-label={getDayLabel(day)}>{days[day]}</span>)}</div>
               <p className="detail-empty">{availabilityText}</p>
             </section>
-
             <div className="detail-grid">
               <CourseList title="Course" courses={courses} />
               <section className="detail-card"><TagList title="Listing Tags" tags={listing.tags} /></section>
             </div>
-
             <section className="detail-card detail-messaging">
-              <MessagePage key={id} mode="student" embedded={true} listingMode={true} listingId={id} tutorId={listing.tutorId} tutorName={listing.tutorName} />
+              <MessagePage key={id} mode="student" embedded={true} listingMode={true} listingId={id} listingTitle={listing.title} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
             </section>
-
           </>
         )}
       </div>
-
     </main>
   );
 }

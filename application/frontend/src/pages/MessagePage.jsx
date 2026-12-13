@@ -12,7 +12,7 @@ function validId(value) {
 }
 
 function MessagePage({ mode, embedded = false, listingMode = false,
-  tutorId, tutorName, listingId, availableTutors = [] }) {
+  tutorId, tutorName, listingId, listingTitle, availableTutors = [] }) {
   const [selectedTutor, setSelectedTutor] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState("");
@@ -28,6 +28,8 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   const showHistory = !isTutor && !listingMode && tab === "history";
   const showConversations = isTutor || showHistory;
   const currentAccountId = validId(useCurrentAccountId());
+  const hasListing = listingMode && (listingId != null || Boolean(listingTitle));
+  const currentListingId = validId(listingId);
 
   useEffect(() => {
     let active = true;
@@ -75,9 +77,17 @@ function MessagePage({ mode, embedded = false, listingMode = false,
     let name = item.tutor_name;
     if (isTutor) name = item.student_name;
 
+    const relatedListingId = validId(item.tutor_listing_id);
+    let subject = "Direct Message";
+
+    if (relatedListingId) {
+      subject = item.listing_title || `Listing #${relatedListingId}`;
+    }
+
     return {
       id: String(item.message_id), name,
-      subject: item.listing_title || "Tutoring Inquiry",
+      listingId: relatedListingId,
+      subject,
       message: item.message_text, reply: item.reply_text || ""
     };
   });
@@ -122,6 +132,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   if (!recipient || !message.trim() || message.trim().length > TEXT_MAX) { canSend = false;}
   if (sent || showHistory || loading || sending || isSelf) { canSend = false;}
   if (!currentAccountId) { canSend = false; }
+  if (hasListing && !currentListingId) { canSend = false; }
 
   function selectRecipient(id) {
     if (showConversations) setSelectedId(id);
@@ -144,9 +155,8 @@ function MessagePage({ mode, embedded = false, listingMode = false,
       if (isTutor) {
         url += `/${recipient.id}/reply`;
         body = { reply_text: message.trim() };
-      } else if (listingMode && listingId != null) {
-        body.tutor_listing_id = validId(listingId);
-        if (!body.tutor_listing_id) throw new Error("Invalid tutor listing ID.");
+      } else if (hasListing) {
+        body.tutor_listing_id = currentListingId;
       }
 
       const response = await fetch(url, {
@@ -205,6 +215,9 @@ function MessagePage({ mode, embedded = false, listingMode = false,
         <div className="message-fieldset">
           {loading && <p role="status">Loading messages...</p>}
           {error && <p role="alert">{error}</p>}
+          {hasListing && !currentListingId && (
+            <p role="alert">The listing ID is missing or invalid. Messaging is unavailable.</p>
+          )}
           {!isTutor && !listingMode && (
             <div className="message-actions">
               <button type="button" aria-pressed={tab === "new"} disabled={sending} onClick={() => setTab("new")}>
@@ -276,6 +289,21 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                 {recipient.name}
               </p>
 
+              {recipient.listingId && (
+                <div className="message-related-listing">
+                  <div className="message-listing-info">
+                    <span>Related Listing: <strong>{recipient.subject}</strong></span>
+                  </div>
+                  <Link
+                    to={`/listings/${recipient.listingId}`}
+                    className="message-listing-button"
+                  >
+                    View Listing
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              )}
+
               <div className="conversation-message">
                 <strong>{isTutor && "Student Message"}{!isTutor && "Your Message"}</strong>
                 <p>{recipient.message}</p>
@@ -299,6 +327,14 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                   <strong>To: </strong>
                   {recipient && recipient.name}
                   {!recipient && "No recipient selected"}
+                </div>
+              )}
+
+              {hasListing && currentListingId && (
+                <div className="message-related-listing">
+                  <div className="message-listing-info">
+                    <span>Related Listing: <strong>{listingTitle || `Listing #${currentListingId}`}</strong></span>
+                  </div>
                 </div>
               )}
 
