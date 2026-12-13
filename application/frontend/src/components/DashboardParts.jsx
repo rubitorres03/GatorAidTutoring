@@ -4,9 +4,10 @@ import { formatDate, formatTime } from "../utils/formatDateTime";
 
 // Small pieces shared by the student and tutor dashboards.
 
-// Colored label for an appointment or approval status
-export function StatusBadge({ status }) {
-    return <span className={`status-badge status-badge--${status.toLowerCase()}`}>{status}</span>;
+// Colored label for an appointment or approval status. The color always
+// follows `status`; `label` replaces the text shown, when given.
+export function StatusBadge({ status, label = status }) {
+    return <span className={`status-badge status-badge--${status.toLowerCase()}`}>{label}</span>;
 }
 
 // One tutoring session. `perspective` decides whose name is shown:
@@ -15,6 +16,9 @@ export function StatusBadge({ status }) {
 export function SessionCard({ appointment, perspective, error, children }) {
     const isTutorView = perspective === "tutor";
     const errorId = `session-${appointment.appointment_id}-error`;
+    const status = appointment.appointment_status;
+    // A student's request waits in the tutor's queue until the tutor confirms it
+    const statusLabel = !isTutorView && status === "Requested" ? "In queue" : status;
 
     return (
         <li className="session-card" aria-describedby={error ? errorId : undefined}>
@@ -26,7 +30,7 @@ export function SessionCard({ appointment, perspective, error, children }) {
                         appointment.tutor_name
                     )}
                 </h4>
-                <StatusBadge status={appointment.appointment_status} />
+                <StatusBadge status={status} label={statusLabel} />
             </div>
 
             <p className="session-meta">
