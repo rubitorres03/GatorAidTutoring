@@ -2,12 +2,13 @@
 import { Link } from "react-router-dom";
 import libraryImage from "../assets/librarytutoring.png";
 import "../stylesheet/TeamPage.css";
+import "../App.css";
 
 const teamMembers = [
     { id: "rubi", name: "Rubi Torres", role: "Team Lead / Frontend Developer" },
     { id: "daniel", name: "Daniel Jose Dacumos", role: "Frontend Lead / Frontend Developer" },
     { id: "lucien", name: "Lucien Lucky", role: "Backend Developer" },
-    { id: "allie", name: "Allie Young", role: "GitHub Manager" },
+    { id: "allie", name: "Allie Young", role: "GitHub Maintainer / Backend Developer " },
     { id: "john", name: "John Tatlonghari", role: "Full-Stack Developer" },
     { id: "taylor", name: "Riley Taylor Drake", role: "DevOps / Backend Developer" },
     { id: "tanya", name: "Tanya Padilla", role: "Backend Lead / Backend Developer" },
@@ -59,14 +60,14 @@ function TeamPage() {
                     <p>Meet the seven students working together on GatorAid.</p>
                 </div>
 
-                <div className="gator-team-grid">
+                <div className="gator-team-grid team-members">
                     {teamMembers.map((member) => (
                         <Link
                             key={member.id}
                             to={`/about/${member.id}`}
-                            className="gator-team-card"
+                            className="gator-team-card team-member-card"
                         >
-                            <div className="gator-team-avatar" aria-hidden="true">
+                            <div className="gator-team-avatar team-avatar" aria-hidden="true">
                                 {member.name
                                     .split(" ")
                                     .map((part) => part[0])
