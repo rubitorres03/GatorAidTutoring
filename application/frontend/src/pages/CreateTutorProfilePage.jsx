@@ -17,11 +17,17 @@ import "../stylesheet/CreateTutorProfilePage.css";
 
 // Adds the id if it's missing, removes it if it's there
 function toggleId(list, id) {
-    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+    if (list.includes(id)) {
+        return list.filter((item) => item !== id);
+    }
+    return [...list, id];
 }
 
 function FieldError({ id, message }) {
-    return message ? <p id={id} className="create-tutor-error">{message}</p> : null;
+    if (!message) {
+        return null;
+    }
+    return <p id={id} className="create-tutor-error">{message}</p>;
 }
 
 
@@ -63,18 +69,34 @@ function CreateTutorProfilePage() {
 
         let active = true;
 
-        Promise.all([getTutorProfileFormOptions(), getMyTutorProfile()])
-            .then(([formOptions, profile]) => {
+        async function loadForm() {
+            try {
+                const optionsRequest = getTutorProfileFormOptions();
+                const profileRequest = getMyTutorProfile();
+
+                optionsRequest.catch(() => {});
+                profileRequest.catch(() => {});
+
+                const formOptions = await optionsRequest;
+                const profile = await profileRequest;
+
                 if (active) {
                     setOptions(formOptions);
-                    setExistingProfile(demoMode ? null : profile);
+                    setLoadError(false);
+                    if (demoMode) {
+                        setExistingProfile(null);
+                    } else {
+                        setExistingProfile(profile);
+                    }
                 }
-            })
-            .catch(() => {
+            } catch (error) {
                 if (active) {
                     setLoadError(true);
                 }
-            });
+            }
+        }
+
+        loadForm();
 
         return () => {
             active = false;
@@ -83,14 +105,17 @@ function CreateTutorProfilePage() {
 
     const profile = { tutor_profile_bio: bio, session_modality: modality, course_ids: courseIds, tag_ids: tagIds };
     // Errors show only after the first submit attempt, then update as the user fixes them
-    const errors = triedSubmit ? validateTutorProfile(profile) : {};
+    let errors = {};
+    if (triedSubmit && options) {
+        errors = validateTutorProfile(profile, options.tags);
+    }
 
     async function handleSubmit(event) {
         event.preventDefault();
         setTriedSubmit(true);
         setSubmitError("");
 
-        if (Object.keys(validateTutorProfile(profile)).length > 0) {
+        if (Object.keys(validateTutorProfile(profile, options.tags)).length > 0) {
             return;
         }
 
@@ -137,18 +162,24 @@ function CreateTutorProfilePage() {
 
     // Each account has at most one Tutor Profile
     if (submitted || existingProfile) {
+        let statusTitle = "Application Submitted";
+        let status = "Pending";
+        let statusMessage = "Your tutor profile was submitted and is waiting for an administrator to approve it. It becomes public once it's approved.";
+        if (!submitted) {
+            statusTitle = "You Already Have a Tutor Profile";
+            status = existingProfile.approval_status;
+            statusMessage = "Each account can have one tutor profile. You can create tutoring listings from your tutor dashboard.";
+        }
         return (
             <main className="create-tutor-page">
                 <div className="create-tutor-container">
-                    <h1>{submitted ? "Application Submitted" : "You Already Have a Tutor Profile"}</h1>
+                    <h1>{statusTitle}</h1>
                     <div className="create-tutor-status" role="status">
                         <span className="create-tutor-status-badge">
-                            {submitted ? "Pending" : existingProfile.approval_status}
+                            {status}
                         </span>
                         <p>
-                            {submitted
-                                ? "Your tutor profile was submitted and is waiting for an administrator to approve it. It becomes public once it's approved."
-                                : "Each account can have one tutor profile. You can create tutoring listings from your tutor dashboard."}
+                            {statusMessage}
                         </p>
                     </div>
                     <div className="create-tutor-actions">
@@ -158,6 +189,19 @@ function CreateTutorProfilePage() {
                 </div>
             </main>
         );
+    }
+
+    let bioDescription = "tutor-bio-count tutor-bio-public-notice";
+    let courseDescription = "tutor-courses-hint";
+    let tagDescription = "tutor-tags-hint";
+    if (errors.bio) {
+        bioDescription += " tutor-bio-error";
+    }
+    if (errors.courses) {
+        courseDescription += " tutor-courses-error";
+    }
+    if (errors.tags) {
+        tagDescription += " tutor-tags-error";
     }
 
     return (
@@ -195,11 +239,7 @@ function CreateTutorProfilePage() {
                             rows={5}
                             maxLength={TUTOR_BIO_MAX}
                             aria-invalid={Boolean(errors.bio)}
-                            aria-describedby={
-                                errors.bio
-                                    ? "tutor-bio-count tutor-bio-public-notice tutor-bio-error"
-                                    : "tutor-bio-count tutor-bio-public-notice"
-                            }
+                            aria-describedby={bioDescription}
                             required
                         />
 
@@ -254,7 +294,7 @@ function CreateTutorProfilePage() {
                             <MultiSelectDropdown
                                 labelId="tutor-courses-label"
                                 placeholder="Choose courses"
-                                describedBy={errors.courses ? "tutor-courses-hint tutor-courses-error" : "tutor-courses-hint"}
+                                describedBy={courseDescription}
                                 invalid={Boolean(errors.courses)}
                                 items={options.courses.map((course) => ({
                                     id: course.course_id,
@@ -274,7 +314,7 @@ function CreateTutorProfilePage() {
                             <MultiSelectDropdown
                                 labelId="tutor-tags-label"
                                 placeholder="Choose tags"
-                                describedBy={errors.tags ? "tutor-tags-hint tutor-tags-error" : "tutor-tags-hint"}
+                                describedBy={tagDescription}
                                 invalid={Boolean(errors.tags)}
                                 items={options.tags.map((tag) => ({ id: tag.tag_id, label: tag.name, group: tag.category }))}
                                 selected={tagIds}
@@ -287,18 +327,12 @@ function CreateTutorProfilePage() {
                     {submitError && <p className="create-tutor-error" role="alert">{submitError}</p>}
 
                     <div className="create-tutor-actions">
-                        <button
-                            type="submit"
-                            className="create-tutor-submit"
-                            disabled={submitting}
-                        >
-                            {submitting ? "Submitting..." : "Submit Application"}
+                        <button type="submit" className="create-tutor-submit" disabled={submitting}>
+                            {submitting && "Submitting..."}
+                            {!submitting && "Submit Application"}
                         </button>
 
-                        <Link
-                            to="/profile"
-                            className="create-tutor-back"
-                        >
+                        <Link to="/profile" className="create-tutor-back">
                             Back to Profile
                         </Link>
                     </div>

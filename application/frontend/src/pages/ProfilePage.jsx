@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { getMyAccountProfile, getMyTutorProfile } from "../services/profileService";
+import { getMyAccountProfile, getMyTutorProfile, getProfileOptions } from "../services/profileService";
+import EditProfile from "../components/EditProfile";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
-import "../stylesheet/ProfilePage.css";
+import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList, splitTags } from "../components/ProfileListingParts";
 
 // The logged-in user's profile page. The "Student Profile" tab shows the
 // account profile and the "Tutor Profile" tab shows the tutor profile. Uses the same tutor profile lookup as the
@@ -12,6 +13,8 @@ function ProfilePage() {
     const [activeView, setActiveView] = useState("student");
     const [data, setData] = useState(null);
     const [loadError, setLoadError] = useState(false);
+    const [showEdit, setShowEdit] = useState(false);
+    const [pictureVersion, setPictureVersion] = useState(0);
 
     useEffect(() => {
         if (accountId === null) {
@@ -20,17 +23,32 @@ function ProfilePage() {
 
         let active = true;
 
-        Promise.all([getMyAccountProfile(), getMyTutorProfile()])
-            .then(([profile, tutorProfile]) => {
+        async function loadProfile() {
+            try {
+                const profileRequest = getMyAccountProfile();
+                const tutorRequest = getMyTutorProfile();
+                const optionsRequest = getProfileOptions();
+
+                profileRequest.catch(() => {});
+                tutorRequest.catch(() => {});
+                optionsRequest.catch(() => {});
+
+                const profile = await profileRequest;
+                const tutorProfile = await tutorRequest;
+                const options = await optionsRequest;
+
                 if (active) {
-                    setData({ profile, tutorProfile });
+                    setData({ accountId, profile, tutorProfile, options });
+                    setLoadError(false);
                 }
-            })
-            .catch(() => {
+            } catch (error) {
                 if (active) {
-                    setLoadError(true);
+                    setLoadError(accountId);
                 }
-            });
+            }
+        }
+
+        loadProfile();
 
         return () => {
             active = false;
@@ -42,172 +60,145 @@ function ProfilePage() {
         return <Navigate to="/login" replace />;
     }
 
-    if (loadError) {
+    if (loadError === accountId && accountId !== null) {
         return (
-            <main className="profile-page">
-                <p className="profile-loading" role="alert">We could not load your profile. Please refresh the page or log in again.</p>
+            <main className="detail-page">
+                <p className="detail-status" role="alert">We could not load your profile. Please refresh the page or log in again.</p>
             </main>
         );
     }
 
-    if (!data) {
+    if (!data || data.accountId !== accountId) {
         return (
-            <main className="profile-page">
-                <p className="profile-loading" role="status">Loading your profile...</p>
+            <main className="detail-page">
+                <p className="detail-status" role="status">Loading your profile...</p>
             </main>
         );
     }
 
-    const { profile, tutorProfile } = data;
+    const { profile, tutorProfile, options } = data;
 
     if (!profile) {
         return (
-            <main className="profile-page">
-                <p className="profile-loading">Your account could not be found.</p>
+            <main className="detail-page">
+                <p className="detail-status">Your account could not be found.</p>
             </main>
         );
     }
 
-    let profileContent;
+    function updateAccount(savedProfile) {
+        setData((previous) => ({ ...previous, profile: savedProfile }));
+    }
 
-    if (profile.profile_picture_url) {
-        profileContent = (
-            <img
-                src={profile.profile_picture_url}
-                alt={`${profile.name}'s profile`}
+    function updateTutor(savedTutor) {
+        setData((previous) => ({ ...previous, tutorProfile: savedTutor }));
+    }
+
+    function updatePicture(savedProfile) {
+        updateAccount(savedProfile);
+        setPictureVersion(Date.now());
+    }
+
+    let picture = profile.profile_picture_url;
+    if (picture && pictureVersion > 0) {
+        picture = `${picture}?v=${pictureVersion}`;
+    }
+
+    const isTutor = activeView === "tutor";
+    let current = profile;
+    let information = [["SFSU Email", profile.sfsu_email], ["Account Role", profile.role]];
+    let bioTitle = "About Me";
+    let biography = profile.account_bio;
+    let courseTitle = "My Courses";
+    let tagTitle = "My Tags";
+    let accommodationTitle = "Accommodations";
+
+    if (isTutor) {
+        current = tutorProfile;
+        bioTitle = "Tutor Biography";
+        courseTitle = "Courses Offered";
+        tagTitle = "Tutor Tags";
+        accommodationTitle = "Accommodations Offered";
+        if (tutorProfile) {
+            information = [["Application Status", tutorProfile.approval_status], ["Session Modality", tutorProfile.session_modality]];
+            biography = tutorProfile.tutor_profile_bio;
+        }
+    }
+
+    function getViewClass(view) {
+        if (activeView === view) return "active";
+        return "";
+    }
+    let courses;
+    let selectedTags;
+    if (current) {
+        courses = current.courses;
+        selectedTags = current.tags;
+        if (isTutor) {
+            courses = options.courses.filter((course) => current.course_ids.includes(course.course_id));
+            selectedTags = options.tags.filter((tag) => current.tag_ids.includes(tag.tag_id));
+        }
+    }
+    const [tags, accommodations] = splitTags(selectedTags);
+    const canEdit = !isTutor || (tutorProfile && tutorProfile.approval_status === "Approved");
+
+    if (showEdit) {
+        return (
+            <EditProfile
+                profile={profile}
+                tutorProfile={tutorProfile}
+                options={options}
+                isTutor={isTutor}
+                picture={picture}
+                onAccountSave={updateAccount}
+                onTutorSave={updateTutor}
+                onPictureSave={updatePicture}
+                onClose={() => setShowEdit(false)}
             />
-        );
-    } else {
-        profileContent = (
-            <span>{profile.name.charAt(0)}</span>
         );
     }
 
     return (
-        <main className="profile-page">
-            <header>
-                <div className="profile-container">
-                    <div>
-                        <div className="profile-name-row">
-                            <h1>{profile.name}</h1>
-
-                            <Link
-                                to="/profile/edit"
-                                className="edit-profile-icon"
-                                aria-label="Edit profile"
-                                title="Edit profile"
-                            >
-                                ✎
-                            </Link>
-                        </div>
-
-                        <p>{profile.major || "Major not given"}</p>
-                        <span>{profile.role}</span>
-                    </div>
-
-                    <div className="profile-picture">
-                        {profileContent}
-                    </div>
+        <main className="detail-page">
+            <DetailHeader title="My Profile" subtitle="Welcome to your GatorAid profile!" />
+            <div className="detail-container">
+                <div className="detail-toggle" role="group" aria-label="Profile view">
+                    {["student", "tutor"].map((view) => (
+                        <button key={view} type="button" aria-pressed={activeView === view}
+                            className={getViewClass(view)}
+                            onClick={() => setActiveView(view)}>{view === "student" && "Student Profile"}{view === "tutor" && "Tutor Profile"}</button>
+                    ))}
                 </div>
-            </header>
-
-            <div className="profile-view-toggle">
-                <button
-                    type="button"
-                    className={activeView === "student" ? "active" : ""}
-                    onClick={() => setActiveView("student")}
-                    aria-pressed={activeView === "student"}
-                >
-                    Student Profile
-                </button>
-
-                <button
-                    type="button"
-                    className={activeView === "tutor" ? "active" : ""}
-                    onClick={() => setActiveView("tutor")}
-                    aria-pressed={activeView === "tutor"}
-                >
-                    Tutor Profile
-                </button>
+                <section className="detail-card detail-combined">
+                    <ProfileIdentity name={profile.name} major={profile.major} picture={picture}>
+                        {canEdit && (
+                            <button type="button" className="detail-button" onClick={() => setShowEdit(true)}>
+                                Edit Profile
+                            </button>
+                        )}
+                    </ProfileIdentity>
+                    <div className="detail-body">
+                        <DetailInformation items={information} />
+                        {(!isTutor || tutorProfile) && <DetailDescription title={bioTitle} description={biography} />}
+                    </div>
+                </section>
+                {isTutor && !tutorProfile && (
+                    <section className="detail-card detail-cta">
+                        <h2>Become a Tutor</h2><p>Apply to become a tutor on GatorAid!</p>
+                        <Link to="/profile/tutor/create" className="detail-button">Create Tutor Profile</Link>
+                    </section>
+                )}
+                {(!isTutor || tutorProfile) && (
+                    <div className="detail-grid">
+                        <CourseList title={courseTitle} courses={courses} />
+                        <section className="detail-card">
+                            <TagList title={tagTitle} tags={tags} />
+                            <TagList title={accommodationTitle} tags={accommodations} />
+                        </section>
+                    </div>
+                )}
             </div>
 
-            {activeView === "student" && (
-                <>
-                    <section>
-                        <h2>About Me</h2>
-                        <p>{profile.account_bio || "No Bio"}</p>
-                    </section>
-
-                    <section>
-                        <h2>Profile Information</h2>
-
-                        <div className="profile-info">
-                            <div>
-                                <h3>Full Name</h3>
-                                <p>{profile.name}</p>
-                            </div>
-
-                            <div>
-                                <h3>Account Role</h3>
-                                <p>{profile.role}</p>
-                            </div>
-
-                            <div>
-                                <h3>SFSU Email</h3>
-                                <p>{profile.sfsu_email}</p>
-                            </div>
-
-                            <div>
-                                <h3>Major</h3>
-                                <p>{profile.major || "Major not given"}</p>
-                            </div>
-                        </div>
-                    </section>
-                </>
-            )}
-
-            {activeView === "tutor" && (
-                tutorProfile ? (
-                    <>
-                        <section>
-                            <h2>Tutor Biography</h2>
-                            <p>{tutorProfile.tutor_profile_bio}</p>
-                        </section>
-
-                        <section>
-                            <h2>Tutor Information</h2>
-
-                            <div className="profile-info">
-                                <div>
-                                    <h3>Session Modality</h3>
-                                    <p>{tutorProfile.session_modality}</p>
-                                </div>
-
-                                <div>
-                                    <h3>Application Status</h3>
-                                    <p>{tutorProfile.approval_status}</p>
-                                </div>
-                            </div>
-                        </section>
-                    </>
-                ) : (
-                    <section className="no-tutor-profile">
-                        <h2>Become a Tutor</h2>
-
-                        <p>
-                            You haven't created a tutor profile yet.
-                            Apply to become a tutor on GatorAid!
-                        </p>
-
-                        <Link
-                            to="/profile/tutor/create"
-                            className="create-tutor-profile-link"
-                        >
-                            Create Tutor Profile
-                        </Link>
-                    </section>
-                )
-            )}
         </main>
     );
 }

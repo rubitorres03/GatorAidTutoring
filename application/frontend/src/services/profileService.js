@@ -1,7 +1,4 @@
 // Account and Tutor Profile data for the logged-in user, from the backend API.
-// validateTutorProfile() still reads the tag categories from data/mockDb.js.
-
-import { TAG } from "../data/mockDb";
 
 export const TUTOR_BIO_MAX = 500;
 
@@ -60,10 +57,10 @@ export async function getTutorProfileFormOptions() {
 // Checks a Tutor Profile before it is submitted: a bio of 1 to 500 characters,
 // a modality, at least one tag, and at least one course or Subject tag.
 // Returns { field: message }; empty means valid.
-export function validateTutorProfile({ tutor_profile_bio, session_modality, course_ids, tag_ids }) {
+export function validateTutorProfile({ tutor_profile_bio, session_modality, course_ids, tag_ids }, tags) {
     const errors = {};
     const bio = tutor_profile_bio.trim();
-    const subjectTagIds = TAG.filter((tag) => tag.tag_category === "Subject").map((tag) => tag.tag_id);
+    const subjectTagIds = tags.filter((tag) => tag.category === "Subject").map((tag) => tag.tag_id);
 
     if (!bio) {
         errors.bio = "Write a short tutoring biography.";
@@ -109,3 +106,84 @@ export async function createTutorProfile(profile) {
     return result.profile;
 }
 
+
+async function profileRequest(url, method = "GET", body, headers) {
+    const response = await fetch(url, {
+        method,
+        credentials: "include",
+        body,
+        headers,
+    });
+
+    let result;
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("The server returned an unreadable response.");
+    }
+
+    if (!response.ok) {
+        throw new Error(result.error || "Unable to complete the profile request.");
+    }
+
+    return result;
+}
+
+export function getProfileOptions() {
+    return profileRequest("/api/profile-options");
+}
+
+export function saveAccountProfile(profile) {
+    return profileRequest("/api/me", "PUT", JSON.stringify(profile), {
+        "Content-Type": "application/json",
+    });
+}
+
+export function saveTutorProfile(profile) {
+    return profileRequest("/api/me/tutor-profile", "PUT", JSON.stringify(profile), {
+        "Content-Type": "application/json",
+    });
+}
+
+export async function uploadProfilePicture(file) {
+    const image = await createImageBitmap(file);
+    let thumbnail;
+
+    try {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 240 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+            throw new Error("Unable to prepare the picture.");
+        }
+        context.fillStyle = "white";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        for (const quality of [0.85, 0.65, 0.45, 0.25, 0.1]) {
+            thumbnail = await new Promise((resolve) => {
+                canvas.toBlob(resolve, "image/jpeg", quality);
+            });
+            if (thumbnail && thumbnail.size <= 65535) {
+                break;
+            }
+        }
+    } finally {
+        image.close();
+    }
+
+    if (!thumbnail || thumbnail.size > 65535) {
+        throw new Error("Unable to create a small enough picture thumbnail.");
+    }
+
+    const form = new FormData();
+    form.append("picture", file);
+    form.append("thumbnail", thumbnail, "thumbnail.jpg");
+    return profileRequest("/api/me/profile-picture", "PUT", form);
+}
+
+export function removeProfilePicture() {
+    return profileRequest("/api/me/profile-picture", "DELETE");
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import MessagePage from "./MessagePage";
-import "../stylesheet/TutorProfilePage.css";
+import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList, splitTags } from "../components/ProfileListingParts";
 
 function TutorProfilePage() {
   const { id } = useParams();
@@ -51,8 +51,8 @@ function TutorProfilePage() {
 
   if (loading) {
     return (
-      <div className="loading-container" role="status">
-        <div className="loading-spinner"></div>
+      <div className="detail-status" role="status">
+        
         <p>Loading...</p>
       </div>
     );
@@ -60,10 +60,10 @@ function TutorProfilePage() {
 
   if (error || !tutor) {
     return (
-      <main className="tutor-profile-page">
-        <div className="tutor-profile-container">
+      <main className="detail-page">
+        <div className="detail-container">
           <p role="alert">{error || "Tutor not found."}</p>
-          <Link className="tutor-profile-back" to="/listings">
+          <Link className="detail-back" to="/listings">
             ← Back to search results
           </Link>
         </div>
@@ -71,109 +71,33 @@ function TutorProfilePage() {
     );
   }
 
+  const [tags, accommodations] = splitTags(tutor.tags);
   return (
-    <main className="tutor-profile-page">
-      <div className="tutor-profile-header">
-        <small>GATORAID | TUTOR PROFILE</small>
-        <h1>{tutor.name}</h1>
-        <p>{tutor.major}</p>
-      </div>
+    <main className="detail-page">
+      <DetailHeader title="Tutor Profile" subtitle="Meet your fellow GatorAid tutor!" />
 
-      <div className="tutor-profile-container">
-        <Link className="tutor-profile-back" to="/listings">
-          ← Back to search results
-        </Link>
+      <div className="detail-container">
+        <Link className="detail-back" to="/listings">← Back to search results</Link>
 
-        <div className="tutor-profile-identity">
-          <div className="tutor-profile-picture">
-            {tutor.profile_picture_url && (
-              <img src={tutor.profile_picture_url} alt="Tutor profile"/>
-            )}
-
-            {!tutor.profile_picture_url && (
-              <span>{(tutor.name || "Tutor").charAt(0).toUpperCase()}</span>
-            )}
+        <section className="detail-card detail-combined">
+          <ProfileIdentity name={tutor.name} major={"Major: " + tutor.major} picture={tutor.profile_picture_url} />
+          <div className="detail-body">
+            <DetailInformation items={[["Major", tutor.major], ["Session Modality", tutor.session_modality]]} />
+            <DetailDescription title="About This Tutor" description={tutor.tutor_profile_bio} />
           </div>
+        </section>
 
-          <div>
-            <h2>{tutor.name}</h2>
-            <p>{tutor.major}</p>
-            <p>San Francisco State University</p>
-          </div>
+        <div className="detail-grid">
+          <CourseList title="Courses Offered" courses={tutor.courses} />
+          <section className="detail-card"><TagList title="Tutor Tags" tags={tags} /><TagList title="Accommodations Offered" tags={accommodations} /></section>
         </div>
 
-        <div className="tutor-profile-information">
-          <div>
-            <span>Major</span>
-            <strong>{tutor.major || "Not specified"}</strong>
-          </div>
+        <section className="detail-card detail-messaging">
+          <MessagePage key={id} mode="student" embedded={true} listingMode={true} tutorId={tutor.account_id} tutorName={tutor.name} />
+        </section>
 
-          <div>
-            <span>Session Modality</span>
-            <strong>{tutor.session_modality || "Not specified"}</strong>
-          </div>
-        </div>
-
-        <div className="tutor-profile-specialties">
-          <section className="tutor-profile-courses">
-            <h2>Courses Offered</h2>
-
-            <ul>
-              {tutor.courses.map((course) => (
-                <li key={course.course_id}>
-                  <div>
-                    <small>{course.code.split(" ")[0]}</small>
-                    <strong>{course.code.split(" ").slice(1).join(" ")}</strong>
-                  </div>
-
-                  <span>{course.name}</span>
-                </li>
-              ))}
-            </ul>
-
-            {tutor.courses.length === 0 && (
-              <p>No courses specified.</p>
-            )}
-          </section>
-
-          <section className="tutor-profile-tags">
-            <h2>Tutor Tags</h2>
-
-            <div className="tutor-tag-list">
-              {tutor.tags.map((tag) => (
-                <span key={tag.tag_id}>{tag.name}</span>
-              ))}
-            </div>
-
-            {tutor.tags.length === 0 && (
-              <p>No tags specified.</p>
-            )}
-          </section>
-        </div>
-
-        <div className="tutor-profile-content">
-          <section>
-            <h2>About this tutor</h2>
-
-            <p className="tutor-profile-bio">
-              {tutor.tutor_profile_bio || "No biography provided."}
-            </p>
-          </section>
-
-          <div className="tutor-profile-messaging">
-            <MessagePage
-              key={id}
-              mode="student"
-              embedded={true}
-              listingMode={true}
-              tutorId={tutor.account_id}
-              tutorName={tutor.name}
-            />
-          </div>
-        </div>
       </div>
     </main>
   );
 }
-
 export default TutorProfilePage;
