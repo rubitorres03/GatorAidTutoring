@@ -1,6 +1,8 @@
 // Tutoring sessions (APPOINTMENT rows) for the dashboards.
-// Reads and writes the in-memory mock tables in data/mockDb.js; when the
-// backend is ready only these function bodies change.
+// A student's own sessions come from the backend. The tutor's sessions and
+// the session actions (accept, decline, cancel, complete) still read and
+// write the in-memory mock tables in data/mockDb.js; when the backend is
+// ready only these function bodies change.
 //
 // Status flow: a listing request starts Requested, the tutor
 // confirms it (Confirmed) or declines it (Cancelled), and a Confirmed
@@ -54,12 +56,18 @@ export async function getTutorAppointments() {
     return APPOINTMENT.filter((row) => row.tutor_account_id === accountId).sort(byDateTime).map(withDetails);
 }
 
-// Sessions the logged-in account booked as a student, oldest first
-// Later: GET /api/me/student-appointments
+// Sessions the logged-in account booked as a student, oldest first, from
+// the backend. Each one has the same detail fields withDetails adds above.
 export async function getStudentAppointments() {
-    await fakeNetworkDelay();
-    const accountId = getCurrentAccountId();
-    return APPOINTMENT.filter((row) => row.student_account_id === accountId).sort(byDateTime).map(withDetails);
+    const response = await fetch("/api/me/appointments", {
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to load your sessions.");
+    }
+
+    return response.json();
 }
 
 function findOwnAppointment(appointmentId, side) {
@@ -168,8 +176,9 @@ export async function completeAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
-// One appointment with details, if the logged-in account is its student.
-// Used by the rating page.
+// One appointment with details from the backend, if the logged-in account
+// is its student. Used by the rating page. Null when the session doesn't
+// exist or belongs to someone else (400 or 404); other failures throw.
 export async function getMyStudentAppointment(appointmentId) {
     const response = await fetch(`/api/me/appointments/${appointmentId}`,
         {
@@ -178,7 +187,7 @@ export async function getMyStudentAppointment(appointmentId) {
         }
     );
 
-    if (response.status === 404) {
+    if(response.status === 404 || response.status === 400) {
         return null;
     }
 

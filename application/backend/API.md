@@ -296,3 +296,70 @@ The email address, the account profile bio, and the courses and tags picked
 on the account profile are private and never included.
 
 - **404**: `{ "error": "Tutor not found." }` unless the tutor profile is Approved and the account is Active.
+
+# Tutoring Sessions and Reviews
+
+A student's tutoring session, as the student dashboard and the Rate Tutor
+page read it:
+
+```json
+{
+    "appointment_id": 1,
+    "student_account_id": 7,
+    "tutor_account_id": 2,
+    "tutor_listing_id": 1,
+    "appointment_date": "2026-10-21",
+    "appointment_time": "18:00",
+    "end_time": "19:00",
+    "session_length": 60,
+    "appointment_status": "Completed",
+    "tutor_name": "Maya Chen",
+    "listing_title": "CSC 648 Team Project Help",
+    "course": { "code": "CSC 648" },
+    "has_review": true
+}
+```
+
+| Field | Format |
+|---|---|
+| appointment_date | `YYYY-MM-DD` |
+| appointment_time, end_time | `HH:MM`, 24-hour |
+| session_length | minutes |
+| appointment_status | `Requested`, `Confirmed`, `Cancelled`, `Completed` |
+| tutor_listing_id, listing_title | null for a direct session (not booked through a listing) |
+| course | null for a direct session or a listing with only a topic |
+| has_review | true once the session has a review, whatever its approval status |
+
+## GET /api/me/appointments
+
+Login required. Every session the logged-in account booked as a student,
+oldest first.
+
+- **200**: `[ ...sessions ]` (an empty list when there are none)
+
+## GET /api/me/appointments/:id
+
+Login required. One session, only if the logged-in account is its student.
+
+- **200**: the session
+- **400**: `{ "error": "Invalid appointment ID." }`
+- **404**: `{ "error": "Appointment not found." }`, also when the session belongs to another student.
+
+## POST /api/reviews/appointments/:appointmentId
+
+Login required. The session's student rates its tutor, once per Completed
+session. The review is saved as Pending and is public only after an
+administrator approves it.
+
+Body:
+
+| Field | Rule |
+|---|---|
+| rating | Whole number from 1 to 5 |
+| reviewText | Optional; trimmed; at most 600 characters. Empty is saved as null |
+
+- **201**: `{ "review_id": 4, "appointment_id": 7, "review_rating": 5, "review_text": "...", "approval_status": "Pending" }`
+- **400**: an invalid appointment ID, rating or review text, or `Only completed appointments can be reviewed.`
+- **403**: `Only the student assigned to this appointment can review it.`
+- **404**: `Appointment not found.`
+- **409**: `This appointment already has a review.`

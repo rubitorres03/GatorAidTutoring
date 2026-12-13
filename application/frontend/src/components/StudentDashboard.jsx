@@ -16,23 +16,25 @@ import { getMyTutorProfile } from "../services/profileService";
 // sessions with their status, cancelling, and rating a tutor after a
 // completed session.
 function StudentDashboard() {
-    const [data, setData] = useState(null);
+    const [appointments, setAppointments] = useState(null); // null = not loaded yet
     const [loadError, setLoadError] = useState(false);
+    // undefined until the lookup answers, and kept undefined if it fails, so
+    // the tutor application card is simply left out.
+    const [tutorProfile, setTutorProfile] = useState(undefined);
     const [version, setVersion] = useState(0);
     const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
 
+    // The sessions and the tutor profile load separately, so a failure in one
+    // never hides the other. After a reload fails, the sessions already shown
+    // stay on screen.
     useEffect(() => {
         let active = true;
 
-        // The tutor profile lookup is optional here: if it fails the sessions
-        // still show, and the tutor application card is simply left out.
-        const tutorProfileLookup = getMyTutorProfile().catch(() => undefined);
-
-        Promise.all([getStudentAppointments(), tutorProfileLookup])
-            .then(([appointments, tutorProfile]) => {
+        getStudentAppointments()
+            .then((rows) => {
                 if (active) {
                     setLoadError(false);
-                    setData({ appointments, tutorProfile });
+                    setAppointments(rows);
                 }
             })
             .catch(() => {
@@ -41,23 +43,33 @@ function StudentDashboard() {
                 }
             });
 
+        getMyTutorProfile()
+            .then((profile) => {
+                if (active) {
+                    setTutorProfile(profile);
+                }
+            })
+            .catch(() => {});
+
         return () => {
             active = false;
         };
     }, [version]);
 
-    if (loadError && !data) {
-        return <p className="dashboard-loading" role="alert">We could not load your dashboard. Please refresh the page or log in again.</p>;
-    }
-
-    if (!data) {
-        return <p className="dashboard-loading" role="status">Loading your dashboard...</p>;
-    }
-
-    const { appointments, tutorProfile } = data;
-    const active = appointments.filter((row) => ["Requested", "Confirmed"].includes(row.appointment_status));
+    const loaded = appointments !== null;
+    const active = loaded ? appointments.filter((row) => ["Requested", "Confirmed"].includes(row.appointment_status)) : [];
     // Most recent first
-    const past = appointments.filter((row) => ["Completed", "Cancelled"].includes(row.appointment_status)).reverse();
+    const past = loaded ? appointments.filter((row) => ["Completed", "Cancelled"].includes(row.appointment_status)).reverse() : [];
+
+    // Shown inside each session box until the sessions arrive, so the boxes
+    // are always on the page
+    const sessionsNotLoaded = loadError ? (
+        <p className="dashboard-empty" role="alert">
+            We could not load your sessions. Please refresh the page or log in again.
+        </p>
+    ) : (
+        <p className="dashboard-empty" role="status">Loading your sessions...</p>
+    );
 
     return (
         <section className="dashboard-section">
@@ -73,15 +85,17 @@ function StudentDashboard() {
             <div className="dashboard-grid">
                 <MySessionsCard
                     view="student"
-                    upcoming={active.filter((row) => row.appointment_status === "Confirmed").length}
-                    pending={active.filter((row) => row.appointment_status === "Requested").length}
+                    upcoming={loaded ? active.filter((row) => row.appointment_status === "Confirmed").length : "–"}
+                    pending={loaded ? active.filter((row) => row.appointment_status === "Requested").length : "–"}
                 />
                 <MyProfileCard />
             </div>
 
             <div className="dashboard-panel">
                 <h3>Requests & Upcoming Sessions</h3>
-                {active.length === 0 ? (
+                {!loaded ? (
+                    sessionsNotLoaded
+                ) : active.length === 0 ? (
                     <p className="dashboard-empty">
                         No requests or upcoming sessions. <Link to="/listings" className="dashboard-link">Find a tutor</Link>
                     </p>
@@ -109,7 +123,9 @@ function StudentDashboard() {
 
             <div className="dashboard-panel">
                 <h3>Past Sessions</h3>
-                {past.length === 0 ? (
+                {!loaded ? (
+                    sessionsNotLoaded
+                ) : past.length === 0 ? (
                     <p className="dashboard-empty">No past sessions yet.</p>
                 ) : (
                     <ul className="session-list">
