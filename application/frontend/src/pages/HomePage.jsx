@@ -19,25 +19,30 @@ function HomePage() {
         id: 1,
         rating: 5,
         comment: "My tutor helped me understand difficult concepts and feel more confident before my exam.",
-        tutorName: "Demo Tutor 1"
+        tutorName: "Brandon Smith",
+        subject: "Math"
     },
     {
         id: 2,
         rating: 4,
         comment: "Finding a tutor who worked with my schedule made studying much easier.",
-        tutorName: "Demo Tutor 2"
+        tutorName: "Maya Chen",
+        subject: "Economics"
+
     },
     {
         id: 3,
         rating: 5,
         comment: "The online sessions during weekends helped me understand my coursework.",
-        tutorName: "Demo Tutor 3"
+        tutorName: "Leila Haddad",
+        subject: "Physics"
     },
     {
         id: 4,
         rating: 5,
         comment: "A great way to get extra help with my courses.",
-        tutorName: "Demo Tutor 4"
+        tutorName: "David Kim",
+        subject: "Computer Science"
     }
 ];
 
@@ -130,8 +135,7 @@ function HomePage() {
             </h1>
 
             <p>
-                Find SFSU student tutors who can help
-                you succeed in your classes.
+                Find the right tutor for you.
             </p>
 
             <form onSubmit={handleSearch} className="home-search">
@@ -247,6 +251,7 @@ function HomePage() {
                                         <div>
                                             <h3>SFSU Student</h3>
                                             <p>Tutor: {review.tutorName}</p>
+                                            <p className="review-subject">{review.subject}</p>
                                         </div>
                                     </div>
 
