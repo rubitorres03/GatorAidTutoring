@@ -211,25 +211,34 @@ INSERT INTO BLOCKED_DATE (blocked_date, reason) VALUES
 ('2026-11-27', 'Thanksgiving Break');
 
 -- ---------------------------------------------------------------------
--- APPOINTMENT  (one of each status; past Completed ones get Reviews;
---               4 is a direct appointment, inside general availability)
+-- APPOINTMENT  (one of each status; past Completed ones get Reviews,
+--               except 7; 4 is a direct appointment, inside general availability)
+-- 7-10 are Maya Chen's (account 2) sessions as a student, one of each kind
+-- her Student Dashboard shows: Completed with no review yet (Rate Tutor),
+-- Completed and reviewed, Confirmed, and Requested. Each falls on a day its
+-- listing offers.
 -- ---------------------------------------------------------------------
 INSERT INTO APPOINTMENT (appointment_id, student_account_id, tutor_account_id, tutor_listing_id, appointment_date, appointment_time, session_length, appointment_status) VALUES
-(1, 7,  2, 1,    '2026-10-21', '18:00:00', 60, 'Completed'),
-(2, 9,  3, 3,    '2026-10-22', '15:00:00', 60, 'Completed'),
-(3, 11, 5, 5,    '2026-10-25', '13:00:00', 60, 'Completed'),
-(4, 7,  2, NULL, '2026-11-16', '14:00:00', 60, 'Confirmed'),
-(5, 8,  4, 4,    '2026-12-15', '18:00:00', 60, 'Requested'),
-(6, 10, 2, 2,    '2026-11-22', '10:00:00', 60, 'Cancelled');
+(1,  7,  2,  1,    '2026-10-21', '18:00:00', 60, 'Completed'),
+(2,  9,  3,  3,    '2026-10-22', '15:00:00', 60, 'Completed'),
+(3,  11, 5,  5,    '2026-10-25', '13:00:00', 60, 'Completed'),
+(4,  7,  2,  NULL, '2026-11-16', '14:00:00', 60, 'Confirmed'),
+(5,  8,  4,  4,    '2026-12-15', '18:00:00', 60, 'Requested'),
+(6,  10, 2,  2,    '2026-11-22', '10:00:00', 60, 'Cancelled'),
+(7,  2,  3,  3,    '2026-11-19', '15:00:00', 60, 'Completed'),   -- not reviewed yet
+(8,  2,  5,  5,    '2026-11-24', '13:00:00', 60, 'Completed'),
+(9,  2,  3,  3,    '2026-12-17', '15:00:00', 60, 'Confirmed'),
+(10, 2,  13, 6,    '2026-12-16', '13:00:00', 60, 'Requested');
 
 -- ---------------------------------------------------------------------
 -- REVIEW  (only Completed appointments; one per appointment;
---          one of each approval status)
+--          one of each approval status; 4 is Maya Chen's review)
 -- ---------------------------------------------------------------------
 INSERT INTO REVIEW (review_id, appointment_id, review_rating, review_text, approval_status, reviewed_by_account_id, reviewed_date, rejection_reason) VALUES
 (1, 1, 4, 'Really helpful with our Git workflow. Session went a little over time.',   'Approved', 1, '2026-10-22 09:00:00', NULL),
 (2, 2, 5, 'Patient explanations, and the practice problems were exactly what I needed.', 'Pending',  NULL, NULL, NULL),
-(3, 3, 1, 'Worst tutor ever, total waste of time!!! (contains personal attacks)',     'Rejected', 1, '2026-10-26 10:00:00', 'Review contains personal attacks and no constructive feedback.');
+(3, 3, 1, 'Worst tutor ever, total waste of time!!! (contains personal attacks)',     'Rejected', 1, '2026-10-26 10:00:00', 'Review contains personal attacks and no constructive feedback.'),
+(4, 8, 5, 'Great help restructuring my essay outline before the deadline.',             'Approved', 1, '2026-11-25 09:00:00', NULL);
 
 -- ---------------------------------------------------------------------
 -- MESSAGE  (student -> tutor, with at most one reply from the tutor on the
