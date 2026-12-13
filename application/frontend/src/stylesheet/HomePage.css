@@ -1,7 +1,7 @@
 .home-background {
     position: relative;
     z-index: 1;
-    background-color: #f2eefa;
+    background-color: var(--purple-2);
     padding: 30px 25px;
     text-align: center;
 }
@@ -13,7 +13,7 @@
 }
 
 .home-background p {
-    color: black;
+    color: white;
     font-family: inherit;
     font-weight: 400;
     font-size: 15px;
@@ -640,6 +640,7 @@
 /* first line welcome to */
 .welcome-text {
     display: block;
+    color: white;
     font-size: 0.85em;
 
 }
@@ -647,6 +648,7 @@
 /* second line GatorAid */
 .gator-text {
     display: block;
+    color: white;
     font-size: 1.15em;
 }
 
