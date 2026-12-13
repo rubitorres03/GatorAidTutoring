@@ -67,6 +67,22 @@ function RateTutorPage() {
     }
   }
 
+  if (loadError) {
+    return (
+      <main className="profile-action-page">
+        <section className="profile-action-panel">
+          <h1>Rate Tutor</h1>
+          <p role="alert">We could not load this session. Please refresh the page or log in again.</p>
+          <div className="profile-action-buttons">
+            <Link className="profile-action-secondary" to="/dashboard">
+              Back to Dashboard
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   if (appointment === undefined) {
     return (
       <main className="profile-action-page">

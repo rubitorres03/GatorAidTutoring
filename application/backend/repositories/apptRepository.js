@@ -1,29 +1,40 @@
 const db = require("../db");
 
+// Columns for a student's session card and the Rate Tutor page.
+// The date and time are formatted in SQL: mysql2 would otherwise turn the
+// DATE column into a JS Date, which is sent as a full UTC timestamp.
+const STUDENT_APPT_SELECT = `
+    SELECT
+        a.appointment_id,
+        a.student_account_id,
+        a.tutor_account_id,
+        a.tutor_listing_id,
+        DATE_FORMAT(a.appointment_date, '%Y-%m-%d') AS appointment_date,
+        TIME_FORMAT(a.appointment_time, '%H:%i') AS appointment_time,
+        a.session_length,
+        a.appointment_status,
+        tutor.name AS tutor_name,
+        tl.title AS listing_title,
+        CONCAT(d.department_abbreviation, ' ', c.course_number) AS course_code,
+        CASE
+            WHEN r.review_id IS NULL THEN FALSE
+            ELSE TRUE
+        END AS has_review
+     FROM APPOINTMENT a
+     JOIN ACCOUNT tutor
+       ON tutor.account_id = a.tutor_account_id
+     LEFT JOIN TUTOR_LISTING tl
+       ON tl.tutor_listing_id = a.tutor_listing_id
+     LEFT JOIN COURSE c
+       ON c.course_id = tl.course_id
+     LEFT JOIN DEPARTMENT d
+       ON d.department_id = c.department_id
+     LEFT JOIN REVIEW r
+       ON r.appointment_id = a.appointment_id`;
+
 async function findMyStudentAppt(accId, apptId) {
     const [rows] = await db.execute(
-        `SELECT
-            a.appointment_id,
-            a.student_account_id,
-            a.tutor_account_id,
-            a.tutor_listing_id,
-            a.appointment_date,
-            a.appointment_time,
-            a.session_length,
-            a.appointment_status,
-            tutor.name AS tutor_name,
-            tl.title AS listing_title,
-            CASE
-                WHEN r.review_id IS NULL THEN FALSE
-                ELSE TRUE
-            END AS has_review
-         FROM APPOINTMENT a
-         JOIN ACCOUNT tutor
-           ON tutor.account_id = a.tutor_account_id
-         LEFT JOIN TUTOR_LISTING tl
-           ON tl.tutor_listing_id = a.tutor_listing_id
-         LEFT JOIN REVIEW r
-           ON r.appointment_id = a.appointment_id
+        `${STUDENT_APPT_SELECT}
          WHERE a.appointment_id = ?
            AND a.student_account_id = ?
          LIMIT 1`,
@@ -33,6 +44,19 @@ async function findMyStudentAppt(accId, apptId) {
     return rows[0] || null;
 }
 
+// Every session the account booked as a student, oldest first
+async function findMyStudentAppts(accId) {
+    const [rows] = await db.execute(
+        `${STUDENT_APPT_SELECT}
+         WHERE a.student_account_id = ?
+         ORDER BY a.appointment_date, a.appointment_time, a.appointment_id`,
+        [accId]
+    );
+
+    return rows;
+}
+
 module.exports = {
     findMyStudentAppt,
+    findMyStudentAppts,
 };
