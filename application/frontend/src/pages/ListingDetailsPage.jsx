@@ -8,6 +8,7 @@ import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, Co
 function ListingDetailsPage() {
   const { id } = useParams();
   const [listing, setListing] = useState(null);
+  const [tutor, setTutor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
@@ -42,6 +43,7 @@ function ListingDetailsPage() {
       setLoading(true);
       setError("");
       setListing(null);
+      setTutor(null);
 
       try {
         const response = await fetch(
@@ -62,6 +64,24 @@ function ListingDetailsPage() {
         if (!controller.signal.aborted) {
           setListing(data);
         }
+
+        if (data.tutorId && !controller.signal.aborted) {
+          try {
+            const tutorResponse = await fetch(
+              `/api/tutors/${encodeURIComponent(data.tutorId)}`,
+              { signal: controller.signal }
+            );
+
+            if (tutorResponse.ok) {
+              const tutorData = await tutorResponse.json();
+              if (!controller.signal.aborted) {
+                setTutor(tutorData);
+              }
+            }
+          } catch (tutorError) {
+            // The listing remains available if its tutor details cannot load.
+          }
+        }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== "AbortError") {
           setError(err.message);
@@ -78,6 +98,19 @@ function ListingDetailsPage() {
     return () => controller.abort();
   }, [id]);
 
+  let tutorMajor = "Not specified";
+  let tutorPicture = null;
+  let sessionLength = "Not specified";
+
+  if (tutor) {
+    tutorMajor = tutor.major || "Not specified";
+    tutorPicture = tutor.profile_picture_url;
+  }
+
+  if (listing && listing.sessionLength) {
+    sessionLength = `${listing.sessionLength} minutes`;
+  }
+
   return (
     <main className="detail-page">
       <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
@@ -87,12 +120,20 @@ function ListingDetailsPage() {
         {!loading && error && <p className="detail-status" role="alert">{error}</p>}
         {!loading && !error && listing && (
           <>
-            <section className="detail-card detail-combined">
-              <ProfileIdentity title={listing.title} name={listing.tutorName} major={listing.department} picture={listing.profilePicture}>
-                {listing.course && <p className="detail-major">{listing.course} | {listing.courseName}</p>}
+            <section className="detail-card detail-combined detail-profile-header">
+              <ProfileIdentity
+                title={listing.title}
+                name={listing.tutorName}
+                picture={tutorPicture}
+                headerDetails={<DetailInformation items={[["Major", tutorMajor], ["Session Length", sessionLength], ["Session Modality", listing.sessionModality || listing.modality]]} />}
+              >
+                {listing.tutorId && (
+                  <Link className="detail-button" to={`/tutors/${listing.tutorId}`}>
+                    View Tutor Profile
+                  </Link>
+                )}
               </ProfileIdentity>
               <div className="detail-body">
-                <DetailInformation items={[["Department", listing.department], ["Session Modality", listing.modality]]} />
                 <DetailDescription title="About This Listing" description={listing.description} />
               </div>
             </section>

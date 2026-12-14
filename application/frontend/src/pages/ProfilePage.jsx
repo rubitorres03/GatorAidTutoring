@@ -106,7 +106,7 @@ function ProfilePage() {
 
     const isTutor = activeView === "tutor";
     let current = profile;
-    let information = [["SFSU Email", profile.sfsu_email], ["Account Role", profile.role]];
+    const information = [["Major", profile.major], ["SFSU Email", profile.sfsu_email], ["Account Role", profile.role]];
     let bioTitle = "About Me";
     let biography = profile.account_bio;
     let courseTitle = "My Courses";
@@ -120,7 +120,7 @@ function ProfilePage() {
         tagTitle = "Tutor Tags";
         accommodationTitle = "Accommodations Offered";
         if (tutorProfile) {
-            information = [["Application Status", tutorProfile.approval_status], ["Session Modality", tutorProfile.session_modality]];
+            information.push(["Session Modality", tutorProfile.session_modality]);
             biography = tutorProfile.tutor_profile_bio;
         }
     }
@@ -141,6 +141,10 @@ function ProfilePage() {
     }
     const [tags, accommodations] = splitTags(selectedTags);
     const canEdit = !isTutor || (tutorProfile && tutorProfile.approval_status === "Approved");
+    let approvalStatus = "";
+    if (isTutor && tutorProfile) {
+        approvalStatus = tutorProfile.approval_status;
+    }
 
     if (showEdit) {
         return (
@@ -169,16 +173,21 @@ function ProfilePage() {
                             onClick={() => setActiveView(view)}>{view === "student" && "Student Profile"}{view === "tutor" && "Tutor Profile"}</button>
                     ))}
                 </div>
-                <section className="detail-card detail-combined">
-                    <ProfileIdentity name={profile.name} major={profile.major} picture={picture}>
+                <section className="detail-card detail-combined detail-profile-header">
+                    <ProfileIdentity name={profile.name} picture={picture}
+                        approvalStatus={approvalStatus} headerDetails={<DetailInformation items={information} />}>
                         {canEdit && (
                             <button type="button" className="detail-button" onClick={() => setShowEdit(true)}>
                                 Edit Profile
                             </button>
                         )}
+                        {isTutor && tutorProfile && !canEdit && (
+                            <p className="detail-status">
+                                Not Approved Tutor | Become a Tutor First
+                            </p>
+                        )}
                     </ProfileIdentity>
                     <div className="detail-body">
-                        <DetailInformation items={information} />
                         {(!isTutor || tutorProfile) && <DetailDescription title={bioTitle} description={biography} />}
                     </div>
                 </section>
@@ -189,7 +198,7 @@ function ProfilePage() {
                     </section>
                 )}
                 {(!isTutor || tutorProfile) && (
-                    <div className="detail-grid">
+                    <div className="detail-grid detail-profile-grid">
                         <CourseList title={courseTitle} courses={courses} />
                         <section className="detail-card">
                             <TagList title={tagTitle} tags={tags} />
