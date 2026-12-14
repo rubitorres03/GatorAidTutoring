@@ -22,18 +22,33 @@ function TutorDashboard() {
     useEffect(() => {
         let active = true;
 
-        Promise.all([getMyTutorProfile(), getTutorAppointments(), getMyListings()])
-            .then(([profile, appointments, listings]) => {
+        async function loadDashboard() {
+            try {
+                const profile = await getMyTutorProfile();
+                const appointments = await getTutorAppointments();
+                let listings = [];
+                let listingsError = "";
+
+                if (profile) {
+                    try {
+                        listings = await getMyListings();
+                    } catch (error) {
+                        listingsError = error.message || "Unable to load your listings.";
+                    }
+                }
+
                 if (active) {
                     setLoadError(false);
-                    setData({ profile, appointments, listings });
+                    setData({ profile, appointments, listings, listingsError });
                 }
-            })
-            .catch(() => {
+            } catch (error) {
                 if (active) {
                     setLoadError(true);
                 }
-            });
+            }
+        }
+
+        loadDashboard();
 
         return () => {
             active = false;
@@ -48,7 +63,7 @@ function TutorDashboard() {
         return <p className="dashboard-loading" role="status">Loading your tutor dashboard...</p>;
     }
 
-    const { profile, appointments, listings } = data;
+    const { profile, appointments, listings, listingsError } = data;
     const requests = appointments.filter((row) => row.appointment_status === "Requested");
     const upcoming = appointments.filter((row) => row.appointment_status === "Confirmed");
     const past = appointments.filter((row) => ["Completed", "Cancelled", "Rejected"].includes(row.appointment_status)).reverse();
@@ -91,9 +106,11 @@ function TutorDashboard() {
                             <h3>My Listings</h3>
                             <Link to="/listings/new" className="dashboard-link">+ New listing</Link>
                         </div>
-                        {listings.length === 0 ? (
+                        {listingsError && <p className="dashboard-empty" role="alert">{listingsError}</p>}
+                        {!listingsError && listings.length === 0 && (
                             <p className="dashboard-empty">You haven't created any listings yet.</p>
-                        ) : (
+                        )}
+                        {!listingsError && listings.length > 0 && (
                             <ul className="session-list">
                                 {listings.map((listing) => (
                                     <ListingCard key={listing.tutor_listing_id} listing={listing} />
@@ -167,7 +184,8 @@ function ListingCard({ listing }) {
                         )}
                     </div>
                 ))}
-                {availability.length === 0 && <p className="session-meta">No availability listed.</p>}
+                {!Array.isArray(listing.availability) && <p className="session-meta">Schedule information is not available from the server.</p>}
+                {Array.isArray(listing.availability) && availability.length === 0 && <p className="session-meta">No availability listed.</p>}
             </div>
             {reason && <div id={reasonId} className="session-reason" hidden={!reasonOpen}>
                 <strong>Rejection Reason</strong><p>{reason}</p>
