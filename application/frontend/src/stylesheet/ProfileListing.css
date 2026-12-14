@@ -773,3 +773,143 @@
 .detail-page .detail-approval-badge.approved {
     background-color: #218838;
 }
+/* Upcoming Tutoring Sessions */
+
+.detail-page .listing-session-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--purple-3);
+}
+
+.detail-page .listing-session-row:last-child {
+    border-bottom: none;
+}
+
+.detail-page .listing-session-info {
+    min-width: 0;
+}
+
+.detail-page .listing-session-info h3 {
+    color: var(--purple);
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.detail-page .listing-session-info p {
+    color: var(--text);
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+.detail-page .listing-session-button {
+    background-color: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.detail-page .listing-session-button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.detail-page .listing-session-button:disabled {
+    background-color: #e9e9ee;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.detail-page .listing-session-button:focus-visible {
+    outline: 3px solid var(--purple-2);
+    outline-offset: 3px;
+}
+
+/* Upcoming Sessions - Mobile responsiveness */
+
+@media (max-width: 700px) {
+    .detail-page .listing-session-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .detail-page .listing-session-button {
+        width: 100%;
+    }
+}
+
+/* Session request feedback */
+
+.detail-page .listing-request-success {
+    background-color: #edf7ed;
+    color: #276738;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    margin: 16px 0;
+}
+
+.detail-page .listing-request-error {
+    background-color: #fceeee;
+    color: #a32121;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    margin: 16px 0;
+}
+
+/* Session scheduling conflict */
+
+.detail-page .listing-conflict-warning {
+    background-color: #fff8e6;
+    border: 1px solid #e5ce91;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+    color: #665126;
+}
+
+.detail-page .listing-conflict-warning h3 {
+    color: #805800;
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.detail-page .listing-conflict-item {
+    background-color: white;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+}
+
+.detail-page .listing-conflict-item strong {
+    color: var(--purple);
+}
+
+.detail-page .listing-conflict-item p {
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+.detail-page .listing-conflict-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .detail-page .listing-conflict-actions {
+        flex-direction: column;
+    }
+
+    .detail-page .listing-conflict-actions button {
+        width: 100%;
+    }
+}

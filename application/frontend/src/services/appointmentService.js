@@ -198,3 +198,89 @@ export async function getMyStudentAppointment(appointmentId) {
     }
     return data;
 }
+
+// Retrieves upcoming sessions for a tutoring listing.
+// Temporary mock data until GET /api/listings/:id/sessions is ready.
+export async function getListingSessions(listingId) {
+    await fakeNetworkDelay();
+
+    return [
+        {
+            tutor_listing_id: Number(listingId),
+            session_date: "2026-12-23",
+            session_time: "18:00",
+            end_time: "19:00",
+            queue_count: 3,
+            is_booked: false,
+            is_full: false,
+            my_status: null,
+        },
+        {
+            tutor_listing_id: Number(listingId),
+            session_date: "2026-12-30",
+            session_time: "18:00",
+            end_time: "19:00",
+            queue_count: 5,
+            is_booked: true,
+            is_full: false,
+            my_status: null,
+        },
+        {
+            tutor_listing_id: Number(listingId),
+            session_date: "2027-01-06",
+            session_time: "18:00",
+            end_time: "19:00",
+            queue_count: 10,
+            is_booked: false,
+            is_full: true,
+            my_status: null,
+        },
+        {
+            tutor_listing_id: Number(listingId),
+            session_date: "2027-01-13",
+            session_time: "18:00",
+            end_time: "19:00",
+            queue_count: 2,
+            is_booked: false,
+            is_full: false,
+            my_status: "Requested",
+        },
+    ];
+}
+
+// Request a tutoring session.
+// Temporary mock response until POST /api/me/appointments is ready.
+export async function requestAppointment(requestData) {
+    await fakeNetworkDelay();
+
+    // Simulate an overlapping appointment for testing.
+    if (!requestData.allow_overlap) {
+        const error = new Error(
+            "This session overlaps with an existing appointment."
+        );
+
+        error.status = 409;
+
+        error.conflicts = [
+            {
+                appointment_id: 99,
+                listing_title: "Calculus I",
+                appointment_date: requestData.appointment_date,
+                appointment_time: "18:00",
+                end_time: "19:00",
+                appointment_status: "Confirmed",
+            }
+        ];
+
+        throw error;
+    }
+
+    return {
+        appointment_id: Date.now(),
+        student_account_id: getCurrentAccountId(),
+        tutor_listing_id: requestData.tutor_listing_id,
+        appointment_date: requestData.appointment_date,
+        appointment_time: requestData.appointment_time,
+        appointment_status: "Requested",
+    };
+}
