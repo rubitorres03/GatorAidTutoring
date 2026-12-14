@@ -159,6 +159,26 @@ export async function cancelAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
+//student cancels their own tutoring appointment
+export async function cancelStudentAppointment (appointmentId) {
+    const response = await fetch (
+        `/api/me/appointments/${appointmentId}/cancel`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to cancel this session.");
+    }
+
+    return data;
+
+}
+
 // Tutor marks a confirmed session as completed after it ends
 // Later: POST /api/appointments/:id/complete
 export async function completeAppointment(appointmentId) {

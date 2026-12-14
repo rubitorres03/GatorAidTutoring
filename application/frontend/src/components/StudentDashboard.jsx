@@ -9,7 +9,7 @@ import {
     TutorApplicationCard,
 } from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
-import { cancelAppointment, getStudentAppointments } from "../services/appointmentService";
+import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
 import { getMyTutorProfile } from "../services/profileService";
 
 // Student side of the dashboard: the student's session requests and booked
@@ -109,8 +109,8 @@ function StudentDashboard() {
                                     <button
                                         type="button"
                                         className="session-action session-action--danger"
-                                        onClick={() => run(id, cancelAppointment)}
-                                        disabled={busyId === id}
+                                        onClick={() => run(id, cancelStudentAppointment)}
+                                        disabled={busyId !== null}
                                     >
                                         {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Session"}
                                     </button>
