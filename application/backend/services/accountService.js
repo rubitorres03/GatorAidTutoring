@@ -30,9 +30,9 @@ async function cleanOptionalPicks(courseIds = [], tagIds = []) {
 // Creates an account, and saves the courses and tags picked at sign-up in
 // the same transaction, so a failed save never leaves a half-made account.
 // course_ids and tag_ids are optional; without them registration works
-// exactly as before.
+// exactly as before. terms_accepted must be true.
 async function registerAccount(data) {
-    const { name, email, password, major, course_ids, tag_ids } = data || {};
+    const { name, email, password, major, course_ids, tag_ids, terms_accepted } = data || {};
 
     if (
         typeof name !== "string" ||
@@ -67,6 +67,12 @@ async function registerAccount(data) {
         );
         error.status = 400;
         throw error;
+    }
+
+    // No account is created until the terms and conditions are accepted.
+    // Only the boolean true counts, so a value like "false" is not read as yes.
+    if (terms_accepted !== true) {
+        throw badRequest("You must accept the terms and conditions.");
     }
 
     const { courseIds, tagIds } = await cleanOptionalPicks(course_ids, tag_ids);

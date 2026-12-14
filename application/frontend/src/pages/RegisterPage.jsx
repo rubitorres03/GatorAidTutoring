@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import TermsDialog from "../components/TermsDialog";
 import "../stylesheet/RegisterPage.css";
 
 function RegisterPage() {
@@ -10,17 +11,19 @@ function RegisterPage() {
     major: "",
     email: "",
     password: "",
+    terms_accepted: false,
   });
 
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   function handleChange(event) {
-    const { name, value } = event.target;
+    const { name, type, value, checked } = event.target;
 
     setForm((current) => ({
       ...current,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   }
 
@@ -112,6 +115,31 @@ function RegisterPage() {
                 required
             />
 
+            {/* The checkbox is named by both the label and the link, so a
+                screen reader reads "I agree to the Terms and Conditions" */}
+            <div className="register-terms">
+              <input
+                  type="checkbox"
+                  id="register-terms"
+                  name="terms_accepted"
+                  checked={form.terms_accepted}
+                  onChange={handleChange}
+                  aria-labelledby="register-terms-label register-terms-link"
+                  required
+              />
+              <label id="register-terms-label" htmlFor="register-terms">
+                I agree to the
+              </label>
+              <button
+                  type="button"
+                  id="register-terms-link"
+                  className="register-terms-link"
+                  onClick={() => setShowTerms(true)}
+              >
+                Terms and Conditions
+              </button>
+            </div>
+
             {error && (
                 <p role="alert" style={{ color: "#b91c1c" }}>
                   {error}
@@ -128,6 +156,8 @@ function RegisterPage() {
           </form>
           <Link to="/login" className="register-footer">Already have an account? Log in</Link>
         </div>
+
+        <TermsDialog open={showTerms} onClose={() => setShowTerms(false)} />
       </main>
   );
 }
