@@ -1,5 +1,6 @@
-const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus }
- = require("../repositories/apptRepository");
+const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus,
+        findStudentApptForCancel, findTutorApptForCancel, cancelStudentAppt, cancelTutorAppt }
+    = require("../repositories/apptRepository");
 
 function errorWithStatus(msg, status) {
     const error = new Error(msg);
@@ -95,9 +96,73 @@ async function declineTutorAppt(tutorAccId, apptId) {
     return updateTutorApptStatusService(tutorAccId, apptId, "Cancelled");
 }
 
+async function cancelApptAsStudent(studentAccId, apptId) {
+    const validStudentId = validId(studentAccId);
+    const validApptId = validId(apptId);
+
+    // check student and appt id are valid
+    if(!validStudentId || !validApptId) {
+        throw errorWithStatus("Invalid appointment ID.", 400);
+    }
+
+    const appt = await findStudentApptForCancel(validApptId, validStudentId);
+
+    // not in db or query fail
+    if(!appt) {
+        throw errorWithStatus("Appointment not found.", 404);
+    }
+
+    // check appt has status "Requested" or "Confirmed"
+    if(!["Requested", "Confirmed"].includes(
+        appt.appointment_status
+    )) {
+        throw errorWithStatus("Only requested or confirmed appointments can be cancelled.", 409);
+    }
+
+    // ok, proceed :)
+    await cancelStudentAppt(validApptId, validStudentId);
+
+    return {
+        ...appt,
+        appointment_status: "Cancelled"
+    };
+}
+
+async function cancelApptAsTutor(tutorAccountId, apptId) {
+    const validTutorId = validId(tutorAccountId);
+    const validApptId = validId(apptId);
+
+    // check tutor and appt id are valid
+    if(!validTutorId || !validApptId) {
+        throw errorWithStatus("Invalid appointment ID.", 400);
+    }
+
+    const appt = await findTutorApptForCancel(validApptId, validTutorId);
+
+    // not in db or query fail
+    if(!appt) {
+        throw errorWithStatus("Appointment not found.", 404);
+    }
+
+    // check appt has status "Confirmed"
+    if(appt.appointment_status !== "Confirmed") {
+        throw errorWithStatus("Only confirmed appointments can be cancelled by a tutor.", 409);
+    }
+
+    // ok, proceed :)
+    await cancelTutorAppt(validApptId, validTutorId);
+
+    return {
+        ...appt,
+        appointment_status: "Cancelled"
+    };
+}
+
 module.exports = {
     getMyStudentAppt,
     getMyStudentAppts,
     confirmTutorAppt,
-    declineTutorAppt
+    declineTutorAppt, 
+    cancelApptAsStudent,
+    cancelApptAsTutor
 };

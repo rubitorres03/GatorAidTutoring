@@ -82,9 +82,65 @@ async function updateTutorApptStatus(apptId, tutorAccId, status) {
     return result.affectedRows;
 }
 
+async function findStudentApptForCancel(apptId, studentAccId) {
+    const [rows] = await db.execute(
+        `SELECT *
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+           AND student_account_id = ?
+         LIMIT 1`,
+        [apptId, studentAccId]
+    );
+
+    return rows[0] || null;
+}
+
+async function findTutorApptForCancel(apptId, tutorAccId) {
+    const [rows] = await db.execute(
+        `SELECT *
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+         LIMIT 1`,
+        [apptId, tutorAccId]
+    );
+
+    return rows[0] || null;
+}
+
+async function cancelStudentAppt(apptId, studentAccId) {
+    const [result] = await db.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = 'Cancelled'
+         WHERE appointment_id = ?
+           AND student_account_id = ?
+           AND appointment_status IN ('Requested', 'Confirmed')`,
+        [apptId, studentAccId]
+    );
+
+    return result.affectedRows;
+}
+
+async function cancelTutorAppt(apptId, tutorAccId) {
+    const [result] = await db.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = 'Cancelled'
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+           AND appointment_status = 'Confirmed'`,
+        [apptId, tutorAccId]
+    );
+
+    return result.affectedRows;
+}
+
 module.exports = {
     findMyStudentAppt,
     findMyStudentAppts,
     findRequestedTutorAppt,
-    updateTutorApptStatus
+    updateTutorApptStatus,
+    findStudentApptForCancel,
+    findTutorApptForCancel,
+    cancelStudentAppt,
+    cancelTutorAppt
 };
