@@ -1,6 +1,10 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+
+const { requireAuth } = require("./middleware/requireAuth");
+const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
+
 const authRoutes = require("./routes/authRoutes");
 const tutorProfileRoutes = require("./routes/tutorProfileRoutes");
 const listingRoutes = require("./routes/listingRoutes");
@@ -10,7 +14,7 @@ const tutorRoutes = require("./routes/tutorRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
 const { studentRouter, tutorRouter } = require("./routes/apptRoutes");
 const messageRoutes = require("./routes/messageRoutes");
-const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
+const { getMyListingsController } = require("./controllers/listingController");
 
 const app = express();
 
@@ -32,6 +36,9 @@ app.use("/api/messages", messageRoutes);
 app.get("/api/test", (req, res) => {
     res.json({ message: "Backend is connected!" });
 });
+// the listings route mounts on /api/listings and we want this url so this is here as
+// an exception. it's ugly i know 
+app.get("/api/me/listings", requireAuth, getMyListingsController);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
