@@ -1,15 +1,28 @@
 const express = require("express");
 const { requireAuth } = require("../middleware/requireAuth");
-const { getMyStudentApptController, listMyStudentApptsController } = require("../controllers/apptController");
+const { getMyStudentApptController, listMyStudentApptsController, confirmTutorApptController,
+        declineTutorApptController }
+    = require("../controllers/apptController");
 
-const router = express.Router();
+const studentRouter = express.Router();
+const tutorRouter = express.Router();
 
-router.use(requireAuth);
+studentRouter.use(requireAuth);
+tutorRouter.use(requireAuth);
 
 // list the logged-in student's appts, oldest first
-router.get("/", listMyStudentApptsController);
+studentRouter.get("/", listMyStudentApptsController);
 
 // get appt verifying it belongs to student
-router.get("/:appointmentId", getMyStudentApptController);
+studentRouter.get("/:appointmentId", getMyStudentApptController);
 
-module.exports = router;
+// confirm appt request as a tutor
+tutorRouter.post("/:id/confirm", confirmTutorApptController);
+
+// decline appt request as a tutor
+tutorRouter.post("/:id/decline", declineTutorApptController);
+
+module.exports = {
+    studentRouter,
+    tutorRouter
+};

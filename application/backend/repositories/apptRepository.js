@@ -56,7 +56,35 @@ async function findMyStudentAppts(accId) {
     return rows;
 }
 
+async function findRequestedTutorAppt(apptId, tutorAccId) {
+    const [rows] = await db.execute(
+        `SELECT *
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+         LIMIT 1`,
+        [apptId, tutorAccId]
+    );
+
+    return rows[0] || null;
+}
+
+async function updateTutorApptStatus(apptId, tutorAccId, status) {
+    const [result] = await db.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = ?
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+           AND appointment_status = 'Requested'`,
+        [status, apptId, tutorAccId]
+    );
+
+    return result.affectedRows;
+}
+
 module.exports = {
     findMyStudentAppt,
     findMyStudentAppts,
+    findRequestedTutorAppt,
+    updateTutorApptStatus
 };

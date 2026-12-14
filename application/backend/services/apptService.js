@@ -1,9 +1,15 @@
-const { findMyStudentAppt, findMyStudentAppts } = require("../repositories/apptRepository");
+const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus }
+ = require("../repositories/apptRepository");
 
 function errorWithStatus(msg, status) {
     const error = new Error(msg);
     error.status = status;
     return error;
+}
+
+function validId(value) {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 // "14:30" + 60 minutes -> "15:30" (same day)
@@ -51,7 +57,47 @@ async function getMyStudentAppts(accId) {
     return appts.map(withDetails);
 }
 
+async function updateTutorApptStatusService(tutorAccId, apptId, newStatus) {
+    const validTutorId = validId(tutorAccId);
+    const validApptId = validId(apptId);
+
+    // check tutor and appt id are valid
+    if(!validTutorId || !validApptId) {
+        throw errorWithStatus("Invalid appointment ID.", 400);
+    }
+
+    const appt = await findRequestedTutorAppt(validApptId, validTutorId);
+
+    // not in db or query fail
+    if(!appt) {
+        throw errorWithStatus("Appointment not found.", 404);
+    }
+
+    // appt not "requested" status
+    if(appt.appointment_status !== "Requested") {
+        throw errorWithStatus("Only requested appointments can be confirmed or declined.", 409);
+    }
+
+    // ok, proceed :)
+    await updateTutorApptStatus(validApptId, validTutorId, newStatus);
+
+    return {
+        ...appt,
+        appointment_status: newStatus
+    };
+}
+
+async function confirmTutorAppt(tutorAccId, apptId) {
+    return updateTutorApptStatusService(tutorAccId, apptId, "Confirmed");
+}
+
+async function declineTutorAppt(tutorAccId, apptId) {
+    return updateTutorApptStatusService(tutorAccId, apptId, "Cancelled");
+}
+
 module.exports = {
     getMyStudentAppt,
     getMyStudentAppts,
+    confirmTutorAppt,
+    declineTutorAppt
 };
