@@ -2,6 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../stylesheet/RegisterPage.css";
 
+// The backend's rule for registration emails: no spaces, one @, and the
+// address ends in @sfsu.edu. Checked after trimming and lowercasing.
+const SFSU_EMAIL = /^[^\s@]+@sfsu\.edu$/;
+
 function RegisterPage() {
   const navigate = useNavigate();
 
@@ -27,6 +31,13 @@ function RegisterPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+
+    // Catch a non-SFSU email here instead of waiting for the server to reject it
+    if (!SFSU_EMAIL.test(form.email.trim().toLowerCase())) {
+      setError("Enter your SFSU email, ending in @sfsu.edu.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
