@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import MessagePage from "./MessagePage";
 import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList } from "../components/ProfileListingParts";
-import { getListingSessions, requestAppointment } from "../services/appointmentService";
+import { getListingSessions, getStudentAppointments, requestAppointment } from "../services/appointmentService";
 import { formatShortDate, formatTime } from "../utils/formatDateTime";
 import { getCurrentAccountId, onCurrentAccountChange } from "../services/currentAccount";
 
@@ -19,6 +19,8 @@ function ListingDetailsPage() {
   const [sessionsLoading, setSessionsLoading] = useState(true);       //variables store the upcoming sessions and their loading/error states
   const [sessionsError, setSessionsError] = useState("");
   const [accountId, setAccountId] = useState(getCurrentAccountId);
+  const [appointmentHistory, setAppointmentHistory] = useState(null);
+  const [appointmentHistoryError, setAppointmentHistoryError] = useState("");
   const [requesting, setRequesting] = useState(false);
   const [requestError, setRequestError] = useState("");
   const [requestSuccess, setRequestSuccess] = useState("");
@@ -153,7 +155,38 @@ function ListingDetailsPage() {
     });
   }, []);
 
-  //determine whether current user can request a session
+  useEffect(() => {
+    let active = true;
+    setAppointmentHistory(null);
+    setAppointmentHistoryError("");
+
+    async function loadAppointmentHistory() {
+      if (!accountId) return;
+
+      try {
+        const data = await getStudentAppointments();
+        if (!Array.isArray(data)) {
+          throw new Error("Unable to verify existing requests.");
+        }
+        if (active) {
+          setAppointmentHistory({ accountId, listingId: id, appointments: data });
+        }
+      } catch (error) {
+        if (active) {
+          setAppointmentHistoryError(error.message || "Unable to verify existing requests.");
+        }
+      }
+    }
+
+    loadAppointmentHistory();
+    return () => {
+      active = false;
+    };
+  }, [accountId, id]);
+
+  //determine whether current user can request a session and this checks
+  // based off if it can go through or if it can verify their history to see
+  // if they already requested one.
   function getRequestProblem(session) {
     if (!accountId) {
       return "Log in to request";
@@ -166,6 +199,20 @@ function ListingDetailsPage() {
     }
     if (session.my_status === "Requested") {
       return "In Queue";
+    }
+    if (appointmentHistoryError) {
+      return "Unable to verify requests";
+    }
+    if (!appointmentHistory || appointmentHistory.accountId !== accountId || appointmentHistory.listingId !== id) {
+      return "Checking requests...";
+    }
+    const existingRequest = appointmentHistory.appointments.some((appointment) => {
+      return Number(appointment.tutor_listing_id) === Number(session.tutor_listing_id) &&
+        appointment.appointment_date === session.session_date &&
+        String(appointment.appointment_time).slice(0, 5) === String(session.session_time).slice(0, 5);
+    });
+    if (existingRequest || session.my_status) {
+      return "Already requested";
     }
     if (session.is_booked) {
       return "Booked";
@@ -300,7 +347,7 @@ function ListingDetailsPage() {
                 <button
                 type="button"
                 className="listing-session-button"
-                disabled={requesting}
+                disabled={requesting || Boolean(getRequestProblem(pendingSession))}
                 onClick={() => handleRequest(pendingSession, true)}
                 >
                   Request Anyway
