@@ -12,17 +12,13 @@ export function DetailHeader({ title, subtitle }) {
 
 
 // Displays the profile picture and personal information.
-export function ProfileIdentity({ name, major, picture, children, title }) {
+export function ProfileIdentity({ name, major, picture, children, title, headerDetails, approvalStatus }) {
     const displayName = name || "Not specified";
-    const displayMajor = major || "Not specified";
     const initial = (name || "User").charAt(0).toUpperCase();
+    const heading = title || displayName;
 
     return (
         <div className="detail-identity">
-
-            {title && (
-                <h2>{title}</h2>
-            )}
 
             <div className="detail-avatar">
                 {picture && (
@@ -36,15 +32,34 @@ export function ProfileIdentity({ name, major, picture, children, title }) {
                 )}
             </div>
 
-            <h2>{displayName}</h2>
+            <div className="detail-identity-info">
+                <div className="detail-identity-name">
+                    <h2>{heading}</h2>
+                    {approvalStatus && (
+                        <span className={`detail-approval-badge ${String(approvalStatus).toLowerCase()}`}>
+                            {approvalStatus}
+                        </span>
+                    )}
+                </div>
 
-            <p className="detail-major">
-                {displayMajor}
-            </p>
+                {title && (
+                    <p className="detail-major">Tutor: {displayName}</p>
+                )}
 
-            <p>San Francisco State University</p>
+                {major && (
+                    <p className="detail-major">{major}</p>
+                )}
 
-            {children}
+                <p>San Francisco State University</p>
+
+                {children}
+            </div>
+
+            {headerDetails && (
+                <div className="detail-header-details">
+                    {headerDetails}
+                </div>
+            )}
 
         </div>
     );

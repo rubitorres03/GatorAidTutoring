@@ -265,7 +265,7 @@
     color: var(--rock);
 }
 
-/* ===== Session and listing panels ===== */
+
 .dashboard-panel {
     margin-top: 24px;
     padding: 28px;
@@ -403,7 +403,7 @@
     font-size: 14px;
 }
 
-/* ===== Status badges (appointment and approval statuses) ===== */
+
 .status-badge {
     flex-shrink: 0;
     padding: 3px 10px;
@@ -562,5 +562,135 @@
         min-width: 0;
         padding: 12px 10px;
         font-size: 14px;
+    }
+}
+
+.session-summary-row,
+.session-date-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.session-summary-row {
+    justify-content: space-between;
+}
+
+.session-date-row {
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 8px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.status-badge {
+    border-radius: 5px;
+    padding: 4px 8px;
+}
+
+.status-badge--cancelled,
+.status-badge--rejected {
+    background-color: #b42318;
+    color: white;
+}
+
+.status-badge-toggle,
+.listing-schedule-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+.status-chevron {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-bottom: 3px;
+}
+
+[aria-expanded="true"] > .status-chevron {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+}
+
+.listing-schedule-toggle {
+    margin-left: auto;
+    background-color: transparent;
+    color: var(--purple);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 0;
+}
+
+.status-badge-toggle:focus-visible,
+.listing-schedule-toggle:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+.session-reason {
+    background-color: #fff1f0;
+    color: #8b2929;
+    border: 1px solid #e8baba;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.session-reason p {
+    margin: 4px 0 0;
+}
+
+.session-reason[hidden] {
+    display: none;
+}
+
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    row-gap: 8px;
+    align-items: center;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child h3 {
+    grid-column: 1;
+    margin: 0;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child p {
+    grid-column: 1;
+    margin: 0;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child .dashboard-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child .dashboard-button {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+        margin-top: 6px;
     }
 }

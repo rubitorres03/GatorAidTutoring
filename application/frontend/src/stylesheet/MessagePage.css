@@ -104,13 +104,16 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.message-fieldset > .message-actions button:hover {
+.message-fieldset > .message-actions button:hover:not(:disabled) {
     background-color: #f1edf8;
+    color: var(--purple);
 }
 
-.message-fieldset > .message-actions button[aria-pressed="true"] {
+.message-fieldset > .message-actions button[aria-pressed="true"],
+.message-fieldset > .message-actions button[aria-pressed="true"]:hover:not(:disabled) {
     background-color: var(--purple);
     color: white;
 }
@@ -126,15 +129,20 @@
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.message-submit:hover:not(:disabled),
-.message-cancel:hover {
-    opacity: 0.85;
+.message-page .message-submit:hover:not(:disabled),
+.message-page .message-cancel:hover {
+    background-color: var(--purple-2);
     color: white;
+    opacity: 1;
 }
 
-.message-submit:disabled {
+.message-page .message-submit:disabled,
+.message-page .message-submit:disabled:hover {
+    background-color: var(--purple);
+    color: white;
     opacity: 0.6;
     cursor: not-allowed;
 }
@@ -171,6 +179,10 @@
 
 .message-inbox tr:last-child td {
     border-bottom: none;
+}
+
+.message-inbox tbody tr {
+    transition: background-color 0.2s ease;
 }
 
 .message-inbox tbody tr:hover,
@@ -362,6 +374,7 @@
     font-weight: 600;
     text-decoration: none;
     flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .message-related-listing .message-listing-button:hover {
@@ -372,4 +385,14 @@
 .message-listing-button:focus-visible {
     outline: 2px solid var(--purple);
     outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message-fieldset > .message-actions button,
+    .message-page .message-submit,
+    .message-page .message-cancel,
+    .message-related-listing .message-listing-button,
+    .message-inbox tbody tr {
+        transition: none;
+    }
 }

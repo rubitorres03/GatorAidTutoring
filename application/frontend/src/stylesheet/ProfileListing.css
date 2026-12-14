@@ -443,3 +443,333 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.detail-page .detail-identity .detail-average-rating {
+    color: var(--gold-2);
+    font-weight: 600;
+}
+
+.detail-page .detail-review {
+    flex: 0 0 calc((100% - 32px) / 3);
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 16px;
+    background-color: #f8f7fc;
+    border: 1px solid var(--purple-3);
+    border-radius: 10px;
+    scroll-snap-align: start;
+}
+
+.detail-page .detail-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--purple);
+}
+
+.detail-page .detail-review-stars {
+    color: #946711;
+    letter-spacing: 2px;
+}
+
+.detail-page .detail-review p {
+    margin: 8px 0 0;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-page .detail-review-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.detail-page .detail-review-controls button {
+    background-color: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.detail-page .detail-review-controls button:hover {
+    background-color: var(--purple-2);
+}
+
+.detail-page .detail-review-controls button:focus-visible,
+.detail-page .detail-review-scroll:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+.detail-page .detail-review-scroll {
+    display: flex;
+    gap: 16px;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple-3) transparent;
+}
+
+@media (max-width: 900px) {
+    .detail-page .detail-review {
+        flex-basis: calc((100% - 16px) / 2);
+    }
+}
+
+@media (max-width: 600px) {
+    .detail-page .detail-review {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-page .detail-review-scroll {
+        scroll-behavior: auto;
+    }
+}
+
+.detail-page .detail-profile-grid {
+    align-items: stretch;
+}
+
+.detail-page .detail-profile-grid > .detail-card {
+    min-height: 220px;
+    box-sizing: border-box;
+}
+
+.detail-page .detail-profile-grid > .detail-card:first-child {
+    display: flex;
+    flex-direction: column;
+    contain: size;
+}
+
+.detail-page .detail-profile-grid .detail-courses {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple-3) transparent;
+    overflow-x: hidden;
+}
+
+.detail-page .detail-profile-grid .detail-course {
+    flex-shrink: 0;
+    min-height: 60px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .detail-page .detail-profile-grid > .detail-card {
+        min-height: 0;
+    }
+
+    .detail-page .detail-profile-grid > .detail-card:first-child {
+        contain: none;
+    }
+
+    .detail-page .detail-profile-grid .detail-courses {
+        max-height: 300px;
+    }
+}
+
+.detail-page .detail-identity-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.detail-page .detail-profile-header .detail-identity {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 28px 32px;
+    text-align: left;
+}
+
+.detail-page .detail-profile-header .detail-avatar {
+    flex-shrink: 0;
+}
+
+.detail-page .detail-profile-header .detail-identity-info {
+    align-items: flex-start;
+    flex: 1;
+}
+
+.detail-page .detail-profile-header .detail-identity-info h2,
+.detail-page .detail-profile-header .detail-identity-info .detail-status {
+    text-align: left;
+}
+
+@media (max-width: 480px) {
+    .detail-page .detail-profile-header .detail-identity {
+        gap: 14px;
+        padding: 20px 14px;
+    }
+
+    .detail-page .detail-profile-header .detail-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 32px;
+    }
+
+    .detail-page .detail-profile-header .detail-button {
+        padding: 8px 12px;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.detail-page .detail-profile-header .detail-information > div:only-child {
+    grid-column: 1 / -1;
+}
+
+
+.detail-page .detail-profile-header .detail-header-details {
+    flex: 0 1 30%;
+    min-width: 0;
+    border-left: 1px solid var(--purple-3);
+    padding-left: 24px;
+    box-sizing: border-box;
+}
+
+.detail-page .detail-header-details .detail-information {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.detail-page .detail-header-details .detail-information div {
+    background: transparent;
+    padding: 0;
+}
+
+.detail-page .detail-header-details .detail-information dt {
+    color: var(--gold-2);
+    font-weight: 700;
+    margin-bottom: 2px;
+    font-size: 15px;
+}
+
+.detail-page .detail-header-details .detail-information dd {
+    color: white;
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.detail-page .detail-profile-header .detail-description {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.detail-page .detail-review-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--purple-3);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.detail-page .detail-review-title h2 {
+    margin: 0;
+    text-align: left;
+}
+
+.detail-page .detail-rating-box {
+    background: #eee9f5;
+    color: var(--purple);
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.detail-page .detail-review {
+    background-color: white;
+}
+
+.detail-page .detail-review-heading {
+    justify-content: flex-start;
+    margin-bottom: 8px;
+}
+
+.detail-page .detail-review-avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background: #eee9f5;
+    color: var(--purple);
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .detail-page .detail-profile-header .detail-identity {
+        flex-wrap: wrap;
+    }
+
+    .detail-page .detail-profile-header .detail-header-details {
+        flex: 0 0 100%;
+        border-left: none;
+        border-top: 1px solid var(--purple-3);
+        padding-left: 0;
+        padding-top: 16px;
+    }
+}
+
+
+.detail-page .detail-identity-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.detail-page .detail-profile-header .detail-identity-name {
+    justify-content: flex-start;
+}
+
+.detail-page .detail-identity-name h2 {
+    margin: 0;
+}
+
+.detail-page .detail-approval-badge {
+    display: inline-block;
+    background-color: #7963b5;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.detail-page .detail-approval-badge.approved {
+    background-color: #218838;
+}
