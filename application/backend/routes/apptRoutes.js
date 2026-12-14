@@ -1,7 +1,8 @@
 const express = require("express");
 const { requireAuth } = require("../middleware/requireAuth");
 const { getMyStudentApptController, listMyStudentApptsController, confirmTutorApptController,
-        declineTutorApptController, cancelStudentApptController, cancelTutorApptController }
+        declineTutorApptController, cancelStudentApptController, cancelTutorApptController,
+        getMyTutorApptsController, completeTutorApptController }
     = require("../controllers/apptController");
 
 const studentRouter = express.Router();
@@ -19,6 +20,9 @@ studentRouter.get("/:appointmentId", getMyStudentApptController);
 // cancel appt as a student
 studentRouter.post("/:id/cancel", cancelStudentApptController);
 
+// list the logged in tutor's appts
+tutorRouter.get("/", getMyTutorApptsController);
+
 // confirm appt request as a tutor
 tutorRouter.post("/:id/confirm", confirmTutorApptController);
 
@@ -27,6 +31,9 @@ tutorRouter.post("/:id/decline", declineTutorApptController);
 
 // cancel appt as a tutor (works on confirmed sessions)
 tutorRouter.post("/:id/cancel-session", cancelTutorApptController);
+
+// set confirmed appt to complete
+tutorRouter.post("/:id/complete", completeTutorApptController);
 
 module.exports = {
     studentRouter,

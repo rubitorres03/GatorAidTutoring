@@ -1,7 +1,7 @@
 const express = require("express");
 const db = require("../db");
 
-const { getListings, getListing } = require("../controllers/listingController");
+const { getListings, getListing, getMyListingsController } = require("../controllers/listingController");
 const { validateListingSearch } = require("../middleware/validateListingSearch");
 
 const router = express.Router();

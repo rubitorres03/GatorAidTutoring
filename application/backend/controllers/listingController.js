@@ -1,4 +1,4 @@
-const { searchListings, getListingById } = require("../services/listingService");
+const { searchListings, getListingById, getMyListings } = require("../services/listingService");
 const { splitFilterList } = require("../middleware/validateListingSearch");
 
 async function getListings(req, res) {
@@ -35,7 +35,23 @@ async function getListing(req, res) {
     res.json(listing);
 }
 
+async function getMyListingsController(req, res, next) {
+    try {
+        const listings = await getMyListings(req.account.account_id);
+        res.json(listings);
+    } catch(error) {
+        if(error.status) {
+            return res.status(error.status).json({
+                error: error.message
+            });
+        }
+
+        next(error);
+    }
+}
+
 module.exports = {
     getListings,
-    getListing
+    getListing,
+    getMyListingsController
 };

@@ -95,7 +95,7 @@ async function findStudentApptForCancel(apptId, studentAccId) {
     return rows[0] || null;
 }
 
-async function findTutorApptForCancel(apptId, tutorAccId) {
+async function findTutorAppt(apptId, tutorAccId) {
     const [rows] = await db.execute(
         `SELECT *
          FROM APPOINTMENT
@@ -134,13 +134,83 @@ async function cancelTutorAppt(apptId, tutorAccId) {
     return result.affectedRows;
 }
 
+// this is db maintenance: sets status to "Cancelled" once appt starts
+async function cancelStartedRequestedTutorAppts(tutorAccId) {
+    const [result] = await db.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = 'Cancelled'
+         WHERE tutor_account_id = ?
+           AND appointment_status = 'Requested'
+           AND TIMESTAMP(appointment_date, appointment_time) <= CURRENT_TIMESTAMP`,
+        [tutorAccId]
+    );
+
+    return result.affectedRows;
+}
+
+async function findMyTutorAppts(tutorAccId) {
+    const [rows] = await db.execute(
+        `SELECT
+            ap.appointment_id,
+            ap.student_account_id,
+            ap.tutor_account_id,
+            ap.tutor_listing_id,
+            ap.appointment_date,
+            ap.appointment_time,
+            ap.session_length,
+            ap.appointment_status,
+            student.name AS student_name,
+            tl.title AS listing_title,
+            CONCAT(d.department_abbreviation, ' ', c.course_number)
+                AS course_code,
+            CASE
+                WHEN r.review_id IS NULL THEN 0
+                ELSE 1
+            END AS has_review
+         FROM APPOINTMENT ap
+         JOIN ACCOUNT student
+           ON student.account_id = ap.student_account_id
+         LEFT JOIN TUTOR_LISTING tl
+           ON tl.tutor_listing_id = ap.tutor_listing_id
+         LEFT JOIN COURSE c
+           ON c.course_id = tl.course_id
+         LEFT JOIN DEPARTMENT d
+           ON d.department_id = c.department_id
+         LEFT JOIN REVIEW r
+           ON r.appointment_id = ap.appointment_id
+         WHERE ap.tutor_account_id = ?
+         ORDER BY ap.appointment_date ASC, ap.appointment_time ASC`,
+        [tutorAccId]
+    );
+
+    return rows;
+}
+
+async function completeTutorAppt(tutorAccId, apptId) {
+    const [result] = await db.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = 'Completed'
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+           AND appointment_status = 'Confirmed'
+           AND TIMESTAMP(appointment_date, appointment_time)
+               <= CURRENT_TIMESTAMP`,
+        [apptId, tutorAccId]
+    );
+
+    return result.affectedRows;
+}
+
 module.exports = {
     findMyStudentAppt,
     findMyStudentAppts,
     findRequestedTutorAppt,
     updateTutorApptStatus,
     findStudentApptForCancel,
-    findTutorApptForCancel,
+    findTutorAppt,
     cancelStudentAppt,
-    cancelTutorAppt
+    cancelTutorAppt,
+    cancelStartedRequestedTutorAppts,
+    findMyTutorAppts,
+    completeTutorAppt
 };
