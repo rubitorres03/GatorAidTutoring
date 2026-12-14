@@ -6,8 +6,10 @@ import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
 import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
-import { cancelAppointment, completeAppointment, confirmAppointment, declineAppointment, getTutorAppointments, hasSessionEnded } from "../services/appointmentService";
+//import { cancelAppointment, completeAppointment, confirmAppointment, declineAppointment, getTutorAppointments, hasSessionEnded } from "../services/appointmentService";
+import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
+import TutorSessionsPanel from "./TutorSessionsPanel";
 
 // Tutor side of the dashboard: session requests to accept or decline,
 // upcoming sessions to cancel or mark completed, and the tutor's listings.
@@ -77,83 +79,12 @@ function TutorDashboard() {
                 </div>
             ) : (
                 <>
-                    <div className="dashboard-panel">
-                        <h3>Session Requests</h3>
-                        {requests.length === 0 ? (
-                            <p className="dashboard-empty">No new session requests.</p>
-                        ) : (
-                            <ul className="session-list">
-                                {requests.map((appointment) => {
-                                    const id = appointment.appointment_id;
-                                    const busy = busyId === id;
-
-                                    return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" error={errors[id]}>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--primary"
-                                                onClick={() => run(id, confirmAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Accept
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="session-action"
-                                                onClick={() => run(id, declineAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Decline
-                                            </button>
-                                        </SessionCard>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
-
-                    <div className="dashboard-panel">
-                        <h3>Upcoming Sessions</h3>
-                        {upcoming.length === 0 ? (
-                            <p className="dashboard-empty">No confirmed sessions.</p>
-                        ) : (
-                            <ul className="session-list">
-                                {upcoming.map((appointment) => {
-                                    const id = appointment.appointment_id;
-                                    const busy = busyId === id;
-                                    const ended = hasSessionEnded(appointment);
-                                    const hintId = `session-${id}-complete-hint`;
-
-                                    return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" error={errors[id]}>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--primary"
-                                                onClick={() => run(id, completeAppointment)}
-                                                disabled={busy || !ended}
-                                                aria-describedby={ended ? undefined : hintId}
-                                            >
-                                                Mark Completed
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--danger"
-                                                onClick={() => run(id, cancelAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Cancel Session
-                                            </button>
-                                            {!ended && (
-                                                <span id={hintId} className="session-hint">
-                                                    Available after the session ends
-                                                </span>
-                                            )}
-                                        </SessionCard>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
+                    <TutorSessionsPanel
+                        appointments={appointments}
+                        busyId={busyId}
+                        errors={errors}
+                        run={run} 
+                    />
 
                     <div className="dashboard-panel">
                         <div className="dashboard-panel-title">
