@@ -240,10 +240,12 @@ function SearchPage() {
           </select>
 
           <input
-            type="text"
+            type="search"
             placeholder="Search by course number or tutor name"
             value={search}
+            maxLength={40}
             onChange={(event) => setSearch(event.target.value)}
+            autoFocus
           />
 
           <button onClick={() => updateSearch(search)}>

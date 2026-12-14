@@ -141,6 +141,7 @@ function HomePage() {
             <form onSubmit={handleSearch} className="home-search">
                 <input
                     type="search"
+                    maxLength={40}
                     placeholder="Search by Course # or Tutor"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
