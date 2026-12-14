@@ -8,7 +8,7 @@
 //   - the Course is one on the tutor's profile; modality fits the profile's
 //   - session length is a positive number of minutes
 //   - at least one time range, offered once or repeating daily, weekly, or
-//     every two weeks until an optional end date; end time after start time;
+//     every two weeks until an optional end date; end time is start time plus session length on the same day;
 //     ranges must not overlap on any date they share; blocked dates offer nothing
 // Max lengths match the TUTOR_LISTING columns in backend/db/schema.sql.
 
@@ -89,8 +89,20 @@ export function validateListing(form, tutor, today, blockedDates = []) {
     const blocked = new Set(blockedReasons.keys());
 
     const timeErrors = form.times.map((slot) => {
-        if (!slot.startDate || !slot.start || !slot.end) {
-            return "Fill in the start date, start time, and end time.";
+        if (!slot.startDate || !slot.start) {
+            return "Fill in the start date and start time.";
+        }
+        if (toMinutes(slot.start) + sessionLength >= 24 * 60) {
+            return "A session cannot reach or extend past midnight.";
+        }
+        if (!slot.end) {
+            return "Choose a valid session length and start time.";
+        }
+        if (toMinutes(slot.start) < toMinutes("09:00") || toMinutes(slot.end) > toMinutes("19:00")) {
+            return "Tutoring times must be between 9:00 AM and 7:00 PM.";
+        }
+        if (slot.fromProfile && slot.profileEnd && toMinutes(slot.end) > toMinutes(slot.profileEnd)) {
+            return "This session is longer than the imported profile time. Choose a shorter session or adjust the time.";
         }
         if (slot.startDate < today) {
             return "Pick a start date that hasn't passed.";
@@ -104,8 +116,8 @@ export function validateListing(form, tutor, today, blockedDates = []) {
         if (toMinutes(slot.end) <= toMinutes(slot.start)) {
             return "End time must be after the start time.";
         }
-        if (sessionLength > 0 && toMinutes(slot.end) - toMinutes(slot.start) < sessionLength) {
-            return `This range is shorter than one ${sessionLength}-minute session.`;
+        if (sessionLength > 0 && toMinutes(slot.end) - toMinutes(slot.start) !== sessionLength) {
+            return `This range must be exactly ${sessionLength} minutes.`;
         }
         if (slot.recurrence === "Once" && blocked.has(slot.startDate)) {
             return `${formatDate(slot.startDate)} is blocked (${blockedReasons.get(slot.startDate)}). Pick another date.`;
@@ -119,9 +131,10 @@ export function validateListing(form, tutor, today, blockedDates = []) {
     // Two ranges overlap when they share a date and, on that date, each starts
     // before the other ends. Repeating ranges are expanded into their dates
     // (open-ended ones about a semester ahead) to find a shared date.
+    const invalidTimes = timeErrors.map(Boolean);
     form.times.forEach((a, i) => {
         form.times.forEach((b, j) => {
-            if (j <= i || timeErrors[i] || timeErrors[j]) {
+            if (j <= i || invalidTimes[i] || invalidTimes[j]) {
                 return;
             }
 
@@ -138,7 +151,7 @@ export function validateListing(form, tutor, today, blockedDates = []) {
             const datesA = new Set(expandOccurrences(a, from, to, blocked));
             const shared = expandOccurrences(b, from, to, blocked).find((date) => datesA.has(date));
 
-            if (shared) {
+            if (shared && !timeErrors[j]) {
                 timeErrors[j] = `Overlaps with time #${i + 1} on ${formatDate(shared)}.`;
             }
         });

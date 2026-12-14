@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import "../stylesheet/Dashboard.css";
 import StudentDashboard from "../components/StudentDashboard";
 import TutorDashboard from "../components/TutorDashboard";
@@ -7,7 +7,21 @@ import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import { getMyTutorProfile } from "../services/profileService";
 
 function Dashboard() {
-    const [activeView, setActiveView] = useState("student");
+    const [searchParams, setSearchParams] = useSearchParams();
+    let activeView = "student";
+    if (searchParams.get("view") === "tutor") {
+        activeView = "tutor";
+    }
+
+    function setActiveView(view) {
+        const nextParams = new URLSearchParams(searchParams);
+        if (view === "tutor") {
+            nextParams.set("view", "tutor");
+        } else {
+            nextParams.delete("view");
+        }
+        setSearchParams(nextParams, { replace: true });
+    }
     const accountId = useCurrentAccountId();
 
     // Only accounts with a tutor profile get the Tutor Dashboard.
@@ -44,6 +58,14 @@ function Dashboard() {
     const isTutor = isCurrent && checked.isTutor;
     const lookupFailed = isCurrent && checked.failed;
     const view = isTutor ? activeView : "student";
+
+    if (activeView === "tutor" && !isCurrent) {
+        return (
+            <main className="student-dashboard">
+                <p className="dashboard-loading">Loading dashboard...</p>
+            </main>
+        );
+    }
 
     return (
         <main className="student-dashboard">

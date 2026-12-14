@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { getMyAccountProfile, getMyTutorProfile, getProfileOptions } from "../services/profileService";
 import EditProfile from "../components/EditProfile";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
@@ -10,7 +10,21 @@ import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, Co
 // Create Tutor Profile page, so both agree on whether a tutor profile exists.
 function ProfilePage() {
     const accountId = useCurrentAccountId();
-    const [activeView, setActiveView] = useState("student");
+    const [searchParams, setSearchParams] = useSearchParams();
+    let activeView = "student";
+    if (searchParams.get("view") === "tutor") {
+        activeView = "tutor";
+    }
+
+    function setActiveView(view) {
+        const nextParams = new URLSearchParams(searchParams);
+        if (view === "tutor") {
+            nextParams.set("view", "tutor");
+        } else {
+            nextParams.delete("view");
+        }
+        setSearchParams(nextParams, { replace: true });
+    }
     const [data, setData] = useState(null);
     const [loadError, setLoadError] = useState(false);
     const [showEdit, setShowEdit] = useState(false);

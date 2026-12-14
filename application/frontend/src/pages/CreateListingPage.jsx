@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getListingFormOptions } from "../services/listingService";
 import { validateListing, errorsForStep, TITLE_MAX, DESCRIPTION_MAX } from "../utils/validateListing";
-import { RECURRENCES, describeDates, importProfileRows, recurrenceLabel, rowToSlot } from "../utils/listingAvailability";
-import { formatTime, getToday, timeOptions } from "../utils/formatDateTime";
+import { RECURRENCES, calculateEndTime, describeDates, importProfileRows, recurrenceLabel, rowToSlot } from "../utils/listingAvailability";
+import { formatTime, getToday, timeOptions, toMinutes } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
 
@@ -54,7 +54,11 @@ function selectedServices(form, options) {
 }
 
 function getSchedule(form, key) {
-  return form.schedules[key] || [emptyTimeSlot()];
+  const slots = form.schedules[key] || [emptyTimeSlot()];
+  return slots.map((slot) => ({
+    ...slot,
+    end: calculateEndTime(slot.start, form.sessionLength),
+  }));
 }
 
 function sortSlots(slots) {
@@ -233,7 +237,17 @@ function CreateListingPage() {
 
   function importFromProfile(key) {
     // Repeating profile times stay repeating, starting from their next date
-    const imported = importProfileRows(profileAvailability, today);
+    const profileSlots = importProfileRows(profileAvailability, today);
+    const imported = [];
+    let skipped = 0;
+    for (const slot of profileSlots) {
+      const end = calculateEndTime(slot.start, form.sessionLength);
+      if (!end || toMinutes(end) > toMinutes(slot.end)) {
+        skipped += 1;
+      } else {
+        imported.push({ ...slot, end, profileEnd: slot.end });
+      }
+    }
 
     // Drop blank rows, then add profile slots that aren't already in the list
     const kept = getSchedule(form, key).filter((slot) => slot.startDate || slot.start || slot.end);
@@ -250,6 +264,12 @@ function CreateListingPage() {
       message = `Added ${added.length} time slot(s) from your profile. Adjust them if needed.`;
     } else if (imported.length > 0) {
       message = "Your profile times are already in the list.";
+    }
+    if (skipped > 0) {
+      if (imported.length === 0) {
+        message = "";
+      }
+      message = `${message} ${skipped} profile time slot(s) were too short for this session length.`.trim();
     }
     setImportMessage((current) => ({ ...current, [key]: message }));
   }
@@ -582,18 +602,14 @@ function CreateListingPage() {
                               </label>
 
                               <label>
-                                End
-                                <select
-                                  value={slot.end}
-                                  onChange={(event) => updateTimeSlot(service.key, index, "end", event.target.value)}
+                                End (automatic)
+                                <input
+                                  type="text"
+                                  value={formatTime(slot.end)}
+                                  readOnly
                                   aria-invalid={Boolean(slotError)}
                                   aria-describedby={slotError ? errorId : undefined}
-                                >
-                                  <option value="">Select time</option>
-                                  {timeOptions(slot.end).map((option) => (
-                                    <option key={option.value} value={option.value}>{option.label}</option>
-                                  ))}
-                                </select>
+                                />
                               </label>
 
                               {/* Only repeating times have an end date; empty = no end */}

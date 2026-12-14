@@ -8,7 +8,7 @@
 // and the data layer uses the schema's column names:
 //   { start_date, start_time, end_time, recurrence, end_date }
 
-import { formatDate, formatShortDate, parseDate, toDateString, weekdayName } from "./formatDateTime";
+import { formatDate, formatShortDate, parseDate, toDateString, weekdayName, toMinutes } from "./formatDateTime";
 
 export const RECURRENCES = ["Once", "Daily", "Weekly", "Biweekly"];
 
@@ -27,6 +27,21 @@ export function addDays(date, days) {
 // Whole days from `a` to `b` (both "YYYY-MM-DD")
 export function daysBetween(a, b) {
     return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+}
+
+// Calculates an end time on the same date without wrapping into tomorrow.
+export function calculateEndTime(start, sessionLength) {
+    const length = Number(sessionLength);
+    if (!start || !Number.isInteger(length) || length <= 0) {
+        return "";
+    }
+    const total = toMinutes(start) + length;
+    if (!Number.isFinite(total) || total >= 24 * 60) {
+        return "";
+    }
+    const hours = String(Math.floor(total / 60)).padStart(2, "0");
+    const minutes = String(total % 60).padStart(2, "0");
+    return `${hours}:${minutes}`;
 }
 
 // Schema row <-> form slot
