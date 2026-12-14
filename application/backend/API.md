@@ -97,6 +97,16 @@ registration, account profile and tutor profile forms.
 
 - **200**: `{ "courses": [{ "course_id", "code", "name" }], "tags": [{ "tag_id", "name", "category" }], "modalities": ["Online", "In Person", "Both"] }`
 
+## POST /api/register (terms and conditions)
+
+No login needed. Registration requires the terms and conditions to be accepted:
+
+| Field | Type | Description |
+|---|---|---|
+| terms_accepted | boolean | Must be `true`. Left out, `false` or any other value creates no account |
+
+- **400**: `{ "error": "You must accept the terms and conditions." }`
+
 ## POST /api/register (course and tag picks)
 
 Registration also accepts two optional fields, saved together with the

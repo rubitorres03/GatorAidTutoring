@@ -65,6 +65,7 @@ test("POST /api/register without course and tag picks works as before", async ()
         email: testEmail(),
         password: "Password123!",
         major: "Biology",
+        terms_accepted: true,
     });
 
     assert.equal(response.status, 201);
@@ -79,6 +80,7 @@ test("POST /api/register saves the picked courses and tags", async () => {
         password: "Password123!",
         course_ids: [2, 3],
         tag_ids: [4],
+        terms_accepted: true,
     });
 
     assert.equal(response.status, 201);
@@ -94,11 +96,29 @@ test("POST /api/register with an unknown course creates no account", async () =>
         email,
         password: "Password123!",
         course_ids: [999999],
+        terms_accepted: true,
     });
 
     assert.equal(response.status, 400);
     const [rows] = await db.execute("SELECT 1 FROM ACCOUNT WHERE sfsu_email = ?", [email]);
     assert.equal(rows.length, 0);
+});
+
+test("POST /api/register without accepting the terms creates no account", async () => {
+    for (const terms_accepted of [undefined, false, "true"]) {
+        const email = testEmail();
+        const response = await asGuest().post("/api/register").send({
+            name: "Test Student",
+            email,
+            password: "Password123!",
+            terms_accepted,
+        });
+
+        assert.equal(response.status, 400);
+        assert.equal(response.body.error, "You must accept the terms and conditions.");
+        const [rows] = await db.execute("SELECT 1 FROM ACCOUNT WHERE sfsu_email = ?", [email]);
+        assert.equal(rows.length, 0);
+    }
 });
 
 test("PUT /api/me requires a login", async () => {

@@ -180,6 +180,137 @@
   color: var(--purple-2);
 }
 
+/* Terms and conditions checkbox row */
+.register-page .register-terms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.register-page .auth-form .register-terms input {
+  width: 18px;
+  height: 18px;
+  margin: 0 4px 0 0;
+  padding: 0;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+
+.register-page .auth-form .register-terms label {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Looks like a link; it is a button because it opens the popup */
+.register-page .register-terms-link {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.register-page .register-terms-link:hover {
+  color: var(--purple-2);
+}
+
+.register-page .register-terms-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Terms and conditions popup */
+.register-page .terms-dialog {
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background-color: white;
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.register-page .terms-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* Fills the dialog, so only backdrop clicks land on the dialog itself */
+.register-page .terms-dialog-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.register-page .terms-dialog h2 {
+  color: var(--purple);
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+/* Only the text scrolls; the title and Close button stay in view */
+.register-page .terms-dialog-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.register-page .terms-dialog h3 {
+  color: var(--purple);
+  font-size: 16px;
+  margin: 16px 0 6px;
+}
+
+.register-page .terms-dialog section:first-child h3 {
+  margin-top: 0;
+}
+
+.register-page .terms-dialog p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.register-page .terms-dialog-close {
+  align-self: flex-end;
+  margin: 20px 0 0;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--purple);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.register-page .terms-dialog-close:hover {
+  background-color: var(--gold);
+  color: var(--purple);
+}
+
+.register-page .terms-dialog-close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
 
 
 @media (max-width: 700px) {
@@ -209,7 +340,8 @@
   .register-page .auth-form input,
   .register-page .auth-form select,
   .register-page .auth-button,
-  .register-page .register-footer {
+  .register-page .register-footer,
+  .register-page .terms-dialog-close {
     transition: none;
   }
 }
