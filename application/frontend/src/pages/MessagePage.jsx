@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import "../stylesheet/MessagePage.css";
@@ -22,6 +22,12 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(!listingMode);
   const [sending, setSending] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+  const [deleteItem, setDeleteItem] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const deleteDialog = useRef(null);
+  const deleteTitleId = useId();
+  const deleteDescriptionId = useId();
   const [error, setError] = useState("");
 
   const isTutor = mode === "tutor" && !listingMode;
@@ -35,6 +41,8 @@ function MessagePage({ mode, embedded = false, listingMode = false,
     let active = true;
     setMessages([]);
     setSelectedId("");
+    setDeleteItem(null);
+    setDeleteError("");
     setError("");
 
     if (listingMode || !currentAccountId) {
@@ -67,7 +75,20 @@ function MessagePage({ mode, embedded = false, listingMode = false,
       });
 
     return () => { active = false; };
+
   }, [currentAccountId, listingMode]);
+
+  useEffect(() => {
+    const dialog = deleteDialog.current;
+    if (!dialog) return;
+
+    if (deleteItem && !dialog.open) {
+      dialog.showModal();
+    } else if (!deleteItem && dialog.open) {
+      dialog.close();
+    }
+
+  }, [deleteItem]);
 
   const conversations = messages.filter((item) => {
     if (!currentAccountId) return false;
@@ -130,15 +151,80 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   let canSend = true;
 
   if (!recipient || !message.trim() || message.trim().length > TEXT_MAX) { canSend = false;}
-  if (sent || showHistory || loading || sending || isSelf) { canSend = false;}
+  if (sent || showHistory || loading || sending || deletingId || isSelf) { canSend = false;}
   if (!currentAccountId) { canSend = false; }
   if (hasListing && !currentListingId) { canSend = false; }
 
   function selectRecipient(id) {
-    if (showConversations) setSelectedId(id);
-    else setSelectedTutor(id);
-    if (!showHistory) setMessage("");
+    if (showConversations) {
+      setSelectedId(id);
+    } else { 
+      setSelectedTutor(id); 
+    }
+    
+    if (!showHistory) {
+      setMessage("");
+      setError("");
+    }
+  }
+
+  function getDeleteButtonMessage(item) {
+      if (!isTutor) {
+        return "Deletion is not available in student history.";
+      }
+
+      if (!item.reply.trim()){
+        return "Send a reply before deleting this conversation.";
+      }
+      return "Delete conversation";
+  }
+
+  function openDeletePopup(item) {
+    if (!isTutor || loading || sending || deletingId || !currentAccountId) return;
+    if (!validId(item.id) || !item.reply.trim()) return;
+
+    setDeleteError("");
+    setDeleteItem(item);
+  }
+
+  function closeDeletePopup() {
+    if (deletingId) return;
+    setDeleteItem(null);
+    setDeleteError("");
+  }
+
+  async function handleDelete() {
+    const item = deleteItem;
+    if (!item) return;
+    if (!isTutor || loading || sending || deletingId || !currentAccountId) return;
+    if (!validId(item.id) || !item.reply.trim()) return;
+
+    setDeletingId(item.id);
+    setDeleteError("");
     setError("");
+
+    try {
+      const response = await fetch(`/api/messages/${item.id}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error((data && data.error) || `Could not delete message (${response.status}).`);
+      }
+
+      setMessages((current) => current.filter((entry) => String(entry.message_id) !== item.id));
+      if (recipient && recipient.id === item.id) {
+        setSelectedId("");
+        setMessage("");
+      }
+      setDeleteItem(null);
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeletingId("");
+    }
   }
 
   async function handleSubmit(event) {
@@ -232,6 +318,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
           {!listingMode && (
             <div className="message-inbox">
               <table>
+
                 <thead>
                   <tr>
                     <th>{isTutor && "From"}{!isTutor && "Tutor"}</th>
@@ -240,41 +327,48 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                     {showConversations && <th className="message-delete-cell">Delete</th>}
                   </tr>
                 </thead>
+
                 <tbody>
                   {tableRows.map((item) => (
                     <tr key={item.id} data-selected={recipient === item}>
                       <td>
                         <label>
                           <input type="radio" name="recipient" checked={recipient === item}
-                            disabled={sending} onChange={() => selectRecipient(String(item.id))}/>
+                            disabled={sending || Boolean(deletingId)} onChange={() => selectRecipient(String(item.id))}/>
                           {item.name}
                         </label>
                       </td>
                       <td>{item.subject || item.major}</td>
+
                       {showConversations && (
                         <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
                       )}
+
                       {showConversations && (
                         <td className="message-delete-cell">
                           <button
                             type="button"
                             className="message-delete"
-                            title="Message deletion is not implemented yet"
-                            disabled>
-                            Delete
+                            title={getDeleteButtonMessage(item)}
+                            disabled={!isTutor || !item.reply.trim() || loading || sending || Boolean(deletingId)}
+                            onClick={() => openDeletePopup(item)}>
+                            {deletingId === item.id && "Deleting..."}
+                            {deletingId !== item.id && "Delete"}
                           </button>
                         </td>
                       )}
+
                     </tr>
                   ))}
                   {!loading && tableRows.length === 0 && (
                     <tr>
-                      <td colSpan={2 + Number(showConversations)}>
+                      <td colSpan={2 + 2 * Number(showConversations)}>
                         {showConversations && "No messages yet."}
                         {!showConversations && "No tutors available."}
                       </td>
                     </tr>
                   )}
+
                 </tbody>
               </table>
             </div>
@@ -346,7 +440,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                 placeholder="Write your message here..."
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                disabled={!recipient || sending || loading || isSelf || !currentAccountId}
+                disabled={!recipient || sending || Boolean(deletingId) || loading || isSelf || !currentAccountId}
                 required/>
 
               <div className="message-actions">
@@ -368,6 +462,35 @@ function MessagePage({ mode, embedded = false, listingMode = false,
           )}
         </div>
       </div>
+
+      <dialog ref={deleteDialog} className="message-delete-dialog" aria-labelledby={deleteTitleId} aria-describedby={deleteDescriptionId}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeDeletePopup();
+        }}>
+
+        <h2 id={deleteTitleId}>Delete Conversation?</h2>
+        <p id={deleteDescriptionId}>
+          This will permanently delete the message and reply for both users.
+        </p>
+
+        {deleteError && <p className="message-delete-error" role="alert">{deleteError}</p>}
+        
+        <div className="message-delete-dialog-actions">
+
+          <button type="button" className="message-delete-cancel"
+            autoFocus disabled={Boolean(deletingId)} onClick={closeDeletePopup}>
+            Cancel
+          </button>
+
+          <button type="button" className="message-delete-confirm"
+            disabled={!deleteItem || Boolean(deletingId)} onClick={handleDelete}>
+            {deletingId && "Deleting..."}
+            {!deletingId && "Delete"}
+          </button>
+
+        </div>
+      </dialog>
     </div>
   );
 }
