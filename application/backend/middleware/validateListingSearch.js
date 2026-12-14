@@ -40,7 +40,7 @@ function validateSearchQuery(req, res, next) {
         });
     }
 
-    const { department, modality, availability } = req.query;
+    const { search, department, modality, availability } = req.query;
 
     if (search !== undefined && search.trim().length > SEARCH_MAX) {
         return res.status(400).json({

@@ -150,6 +150,21 @@ test("GET /api/listings rejects repeated search parameters", async () => {
     assert.equal(response.body.error, "Search filters must be strings.");
 });
 
+test("GET /api/listings accepts search text of 40 characters, not counting outer spaces", async () => {
+    const exact = await request(app).get("/api/listings").query({ search: "a".repeat(40) });
+    assert.equal(exact.status, 200);
+
+    const padded = await request(app).get("/api/listings").query({ search: `  ${"a".repeat(40)}  ` });
+    assert.equal(padded.status, 200);
+});
+
+test("GET /api/listings rejects search text over 40 characters", async () => {
+    const response = await request(app).get("/api/listings").query({ search: "a".repeat(41) });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error, "Search text must be 40 characters or fewer.");
+});
+
 test("GET /api/listings rejects unsupported parameters", async () => {
     const response = await request(app)
         .get("/api/listings?search[]=CSC");

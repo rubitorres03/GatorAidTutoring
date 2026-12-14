@@ -7,6 +7,9 @@ import librarytutoring from "../assets/librarytutoring.png";
 import glassesstudent from "../assets/glassesstudent.png";
 import becomeatutor from "../assets/becomeatutor.png";
 
+// Longest search text a user can type
+const SEARCH_MAX = 40;
+
 function HomePage() {
 
     const [search, setSearch] = useState("");
@@ -139,14 +142,19 @@ function HomePage() {
             </p>
 
             <form onSubmit={handleSearch} className="home-search">
-                <input
-                    type="search"
-                    maxLength={40}
-                    placeholder="Search by Course # or Tutor"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    autoFocus
-                />
+                <div className="search-field">
+                    <input
+                        type="search"
+                        maxLength={SEARCH_MAX}
+                        placeholder="Search by Course # or Tutor"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        autoFocus
+                    />
+                    <span className="search-char-count">
+                        {search.length}/{SEARCH_MAX}
+                    </span>
+                </div>
 
                 <button type="submit">Find a Tutor</button>
             </form>

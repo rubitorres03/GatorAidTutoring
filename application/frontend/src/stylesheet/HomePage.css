@@ -909,3 +909,26 @@
 
 
 
+
+/* Search bar with its character count shown inside, on the right */
+.home-search .search-field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.home-search .search-field input {
+    width: 100%;
+    padding-right: 72px;
+}
+
+.home-search .search-char-count {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--purple-2);
+    pointer-events: none;
+}

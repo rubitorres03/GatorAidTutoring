@@ -109,3 +109,18 @@ test("GET /api/tutors rejects unsupported and repeated parameters", async () => 
     assert.equal(repeated.status, 400);
     assert.equal(repeated.body.error, "Search filters must be strings.");
 });
+
+test("GET /api/tutors accepts search text of 40 characters, not counting outer spaces", async () => {
+    const exact = await asGuest().get("/api/tutors").query({ search: "a".repeat(40) });
+    assert.equal(exact.status, 200);
+
+    const padded = await asGuest().get("/api/tutors").query({ search: `  ${"a".repeat(40)}  ` });
+    assert.equal(padded.status, 200);
+});
+
+test("GET /api/tutors rejects search text over 40 characters", async () => {
+    const response = await asGuest().get("/api/tutors").query({ search: "a".repeat(41) });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error, "Search text must be 40 characters or fewer.");
+});

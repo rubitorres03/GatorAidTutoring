@@ -19,7 +19,7 @@ list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`) |
+| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`). At most 40 characters after trimming |
 | course | string | Exact course code, e.g. `CSC 220` |
 | department | list | Exact department names, e.g. `Computer Science` |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return listings offered `Both` ways |
@@ -69,6 +69,7 @@ It uses the same rule as the `availability` filter.
 
 - `{ "error": "Unsupported query parameters.", "invalidParams": [...] }`
 - `{ "error": "Search filters must be strings." }`: for example, a repeated parameter (`?search=a&search=b`)
+- `{ "error": "Search text must be 40 characters or fewer." }`: `search` is over 40 characters after spaces are trimmed from both ends
 - `{ "error": "Invalid search filter value." }`: an unknown modality or weekday, or a department name over 100 characters, anywhere in a list
 
 
@@ -235,7 +236,7 @@ tutor matches a list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile |
+| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile. At most 40 characters after trimming |
 | course | string | Exact course code on the tutor profile, e.g. `CSC 220` |
 | department | list | Exact department names of courses on the tutor profile |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return tutors offering `Both` |
