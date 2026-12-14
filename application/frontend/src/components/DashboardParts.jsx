@@ -1,3 +1,4 @@
+import { useState, useId } from "react";
 import { Link } from "react-router-dom";
 import MessagePage from "../pages/MessagePage";
 import { formatDate, formatTime } from "../utils/formatDateTime";
@@ -6,42 +7,76 @@ import { formatDate, formatTime } from "../utils/formatDateTime";
 
 // Colored label for an appointment or approval status. The color always
 // follows `status`; `label` replaces the text shown, when given.
-export function StatusBadge({ status, label = status }) {
-    return <span className={`status-badge status-badge--${status.toLowerCase()}`}>{label}</span>;
+export function StatusBadge({ status, label = status, reason, expanded = false, onToggle, reasonId }) {
+    const className = `status-badge status-badge--${status.toLowerCase()}`;
+
+    if (reason && onToggle) {
+        return (
+            <button type="button" className={`${className} status-badge-toggle`}
+                aria-expanded={expanded} aria-controls={reasonId} onClick={onToggle}>
+                {label}<span className="status-chevron" aria-hidden="true" />
+            </button>
+        );
+    }
+
+    return <span className={className}>{label}</span>;
 }
 
-// One tutoring session. `perspective` decides whose name is shown:
-// tutors see the student (linked to their profile), students see the tutor.
-// `children` are the action buttons.
 export function SessionCard({ appointment, perspective, error, children }) {
+    const [expanded, setExpanded] = useState(false);
+    const reasonId = useId();
     const isTutorView = perspective === "tutor";
     const errorId = `session-${appointment.appointment_id}-error`;
     const status = appointment.appointment_status;
-    // A student's request waits in the tutor's queue until the tutor confirms it
-    const statusLabel = !isTutorView && status === "Requested" ? "In queue" : status;
+    let statusLabel = status;
+    let reason = "";
+    let reasonLabel = "Cancellation Reason";
+    let person = appointment.tutor_name;
+    let personLabel = "Tutor";
+    let descriptionId;
+
+    if (isTutorView) {
+        person = appointment.student_name;
+        personLabel = "Student";
+    }
+    if (!isTutorView && status === "Requested") {
+        statusLabel = "In queue";
+    }
+    if (status === "Cancelled") {
+        reason = appointment.cancellation_reason;
+    } else if (status === "Rejected") {
+        reason = appointment.rejection_reason;
+        reasonLabel = "Rejection Reason";
+    }
+    if (error) {
+        descriptionId = errorId;
+    }
 
     return (
-        <li className="session-card" aria-describedby={error ? errorId : undefined}>
+        <li className="session-card" aria-describedby={descriptionId}>
             <div className="session-card-header">
-                <h4>
-                    {isTutorView ? (
-                        <Link to={`/students/${appointment.student_account_id}`}>{appointment.student_name}</Link>
-                    ) : (
-                        appointment.tutor_name
-                    )}
-                </h4>
-                <StatusBadge status={status} label={statusLabel} />
+                <h4>{appointment.listing_title || "Direct session"}</h4>
+                <StatusBadge status={status} label={statusLabel} reason={reason}
+                    expanded={expanded} onToggle={() => setExpanded(!expanded)} reasonId={reasonId} />
             </div>
-
-            <p className="session-meta">
-                {appointment.listing_title || "Direct session"}
-                {appointment.course && ` · ${appointment.course.code}`}
-            </p>
-            <p className="session-meta">
-                {formatDate(appointment.appointment_date)} · {formatTime(appointment.appointment_time)}–
-                {formatTime(appointment.end_time)} · {appointment.session_length} min
-            </p>
-
+            <div className="session-summary-row">
+                <p className="session-meta">
+                    {appointment.course && `${appointment.course.code} · `}
+                    {appointment.session_modality && `${appointment.session_modality} · `}
+                    {appointment.session_length} min
+                </p>
+                <p className="session-meta">
+                    {personLabel}: {isTutorView && <Link to={`/students/${appointment.student_account_id}`}>{person}</Link>}
+                    {!isTutorView && person}
+                </p>
+            </div>
+            <div className="session-date-row">
+                <span>{formatDate(appointment.appointment_date)}</span>
+                <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
+            </div>
+            {reason && <div id={reasonId} className="session-reason" hidden={!expanded}>
+                <strong>{reasonLabel}</strong><p>{reason}</p>
+            </div>}
             {children && <div className="session-actions">{children}</div>}
             {error && <p id={errorId} className="session-error" role="alert">{error}</p>}
         </li>

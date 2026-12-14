@@ -1,28 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useId } from "react";
 import { Link } from "react-router-dom";
-import AvailabilityManager from "./AvailabilityManager";
-import {
-    CreateListingCard,
-    DashboardMessages,
-    MyProfileCard,
-    MySessionsCard,
-    SessionCard,
-    StatusBadge,
-    TutorApplicationCard,
-} from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
-import {
-    cancelAppointment,
-    completeAppointment,
-    confirmAppointment,
-    declineAppointment,
-    getTutorAppointments,
-    hasSessionEnded,
-} from "../services/appointmentService";
 import { getMyListings } from "../services/listingService";
 import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
+import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
+import { cancelAppointment, completeAppointment, confirmAppointment, declineAppointment, getTutorAppointments, hasSessionEnded } from "../services/appointmentService";
+import AvailabilityManager from "./AvailabilityManager";
 
 // Tutor side of the dashboard: session requests to accept or decline,
 // upcoming sessions to cancel or mark completed, and the tutor's listings.
@@ -64,6 +49,7 @@ function TutorDashboard() {
     const { profile, appointments, listings } = data;
     const requests = appointments.filter((row) => row.appointment_status === "Requested");
     const upcoming = appointments.filter((row) => row.appointment_status === "Confirmed");
+    const past = appointments.filter((row) => ["Completed", "Cancelled", "Rejected"].includes(row.appointment_status)).reverse();
 
     return (
         <section className="dashboard-section">
@@ -179,23 +165,19 @@ function TutorDashboard() {
                         ) : (
                             <ul className="session-list">
                                 {listings.map((listing) => (
-                                    <li key={listing.tutor_listing_id} className="session-card">
-                                        <div className="session-card-header">
-                                            <h4>{listing.title}</h4>
-                                            <StatusBadge status={listing.approval_status} />
-                                        </div>
-                                        <p className="session-meta">
-                                            {listing.course ? `${listing.course.code} – ${listing.course.name}` : "Topic listing"}
-                                            {` · ${listing.session_length} min · ${listing.session_modality}`}
-                                        </p>
-                                        <ul className="listing-schedule">
-                                            {listing.availability.map((row) => (
-                                                <li key={row.availability_id}>
-                                                    {describeDates(rowToSlot(row))}, {formatTime(row.start_time)}–{formatTime(row.end_time)}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </li>
+                                    <ListingCard key={listing.tutor_listing_id} listing={listing} />
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <div className="dashboard-panel">
+                        <h3>Past Sessions</h3>
+                        {past.length === 0 && <p className="dashboard-empty">No past sessions yet.</p>}
+                        {past.length > 0 && (
+                            <ul className="session-list">
+                                {past.map((appointment) => (
+                                    <SessionCard key={appointment.appointment_id} appointment={appointment} perspective="tutor" />
                                 ))}
                             </ul>
                         )}
@@ -207,6 +189,59 @@ function TutorDashboard() {
                 </>
             )}
         </section>
+    );
+}
+
+function ListingCard({ listing }) {
+    const [reasonOpen, setReasonOpen] = useState(false);
+    const [scheduleOpen, setScheduleOpen] = useState(false);
+    const reasonId = useId();
+    const scheduleId = useId();
+    const availability = listing.availability || [];
+    let course = "Topic listing";
+    let reason = "";
+    let schedule = availability.slice(0, 1);
+    let scheduleLabel = `+${availability.length - 1} more`;
+
+    if (listing.course) {
+        course = `${listing.course.code} – ${listing.course.name}`;
+    }
+    if (listing.approval_status === "Rejected") {
+        reason = listing.rejection_reason;
+    }
+    if (scheduleOpen) {
+        schedule = availability;
+        scheduleLabel = "Show less";
+    }
+
+    return (
+        <li className="session-card">
+            <div className="session-card-header">
+                <h4>{listing.title}</h4>
+                <StatusBadge status={listing.approval_status} reason={reason}
+                    expanded={reasonOpen} onToggle={() => setReasonOpen(!reasonOpen)} reasonId={reasonId} />
+            </div>
+            <p className="session-meta">{course} · {listing.session_modality} · {listing.session_length} min</p>
+            <div className="listing-schedule-compact" id={scheduleId}>
+                {schedule.map((row, index) => (
+                    <div className="session-date-row" key={row.availability_id || index}>
+                        <span>{describeDates(rowToSlot(row))}</span>
+                        <span>{formatTime(row.start_time)}–{formatTime(row.end_time)}</span>
+                        {index === 0 && availability.length > 1 && (
+                            <button type="button" className="listing-schedule-toggle"
+                                aria-expanded={scheduleOpen} aria-controls={scheduleId}
+                                onClick={() => setScheduleOpen(!scheduleOpen)}>
+                                {scheduleLabel}<span className="status-chevron" aria-hidden="true" />
+                            </button>
+                        )}
+                    </div>
+                ))}
+                {availability.length === 0 && <p className="session-meta">No availability listed.</p>}
+            </div>
+            {reason && <div id={reasonId} className="session-reason" hidden={!reasonOpen}>
+                <strong>Rejection Reason</strong><p>{reason}</p>
+            </div>}
+        </li>
     );
 }
 
