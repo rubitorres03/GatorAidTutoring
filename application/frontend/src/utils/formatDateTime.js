@@ -3,9 +3,20 @@
 // the time dropdowns, and and the mock data stores.
 
 // "2026-11-16" -> local Date (not UTC, so the weekday is right)
-export function parseDate(text) {
+/*export function parseDate(text) {
     const [year, month, day] = text.split("-").map(Number);
-    return new Date(year, month - 1, day);
+    return new Date(year, month - 1, day); } */
+
+//fixed date
+export function parseDate(text) {
+    if (!text) {
+        return new Date(NaN);
+    }
+
+    const dateOnly = text.split("T")[0];
+    const [year, month, day] = dateOnly.split("-").map(Number);
+
+    return new Date(year, month -1, day);
 }
 
 // Date -> "2026-11-16"

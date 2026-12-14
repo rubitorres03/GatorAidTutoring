@@ -49,11 +49,19 @@ export function hasSessionEnded(appointment, now = new Date()) {
 }
 
 // Sessions the logged-in account teaches, oldest first
-// Later: GET /api/me/tutor-appointments
+// using GET /api/me/tutor-appointments
 export async function getTutorAppointments() {
-    await fakeNetworkDelay();
-    const accountId = getCurrentAccountId();
-    return APPOINTMENT.filter((row) => row.tutor_account_id === accountId).sort(byDateTime).map(withDetails);
+    const response = await fetch("/api/me/tutor-appointments", {
+        method: "GET",
+        credentials: "include",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to load tutor sessions.");
+    }
+    return data;
 }
 
 // Sessions the logged-in account booked as a student, oldest first, from
@@ -98,55 +106,43 @@ function overlaps(a, b) {
 
 // Tutor accepts a request. Rejected if it would overlap another of
 // the tutor's Confirmed sessions or falls on a blocked date.
-// Later: POST /api/appointments/:id/confirm
+// using POST /api/me/tutor-appointments/:id/confirm
 export async function confirmAppointment(appointmentId) {
-    await fakeNetworkDelay();
-    const appointment = findOwnAppointment(appointmentId, "tutor");
-
-    if (appointment.appointment_status !== "Requested") {
-        throw new Error("Only requested sessions can be accepted.");
-    }
-
-    const blocked = BLOCKED_DATE.find((row) => row.blocked_date === appointment.appointment_date);
-    if (blocked) {
-        throw new Error(`No sessions can happen on this date (${blocked.reason}).`);
-    }
-
-    const conflict = APPOINTMENT.find(
-        (other) =>
-            other.appointment_id !== appointment.appointment_id &&
-            other.tutor_account_id === appointment.tutor_account_id &&
-            other.appointment_status === "Confirmed" &&
-            overlaps(appointment, other)
+    const response = await fetch(
+        `/api/me/tutor-appointments/${appointmentId}/confirm`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
     );
+    const data = await response.json();
 
-    if (conflict) {
-        const other = withDetails(conflict);
-        throw new Error(
-            `This overlaps your confirmed session with ${other.student_name}, ${formatTime(other.appointment_time)}–${formatTime(other.end_time)}. Decline it or cancel the other session first.`
-        );
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to accept this session.");
     }
 
-    appointment.appointment_status = "Confirmed";
-    return withDetails(appointment);
+    return data;
 }
 
 // Tutor turns down a request
-// Later: POST /api/appointments/:id/decline
+// using POST /api/me/tutor-appointments/:id/decline
 export async function declineAppointment(appointmentId) {
-    await fakeNetworkDelay();
-    const appointment = findOwnAppointment(appointmentId, "tutor");
-
-    if (appointment.appointment_status !== "Requested") {
-        throw new Error("Only requested sessions can be declined.");
+    const response = await fetch(
+        `/api/me/tutor-appointments/${appointmentId}/decline`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to decline this session.");
     }
-
-    appointment.appointment_status = "Cancelled";
-    return withDetails(appointment);
+    return data;
 }
 
 // Student or tutor cancels a requested or confirmed session
-// Later: POST /api/appointments/:id/cancel
+// POST /api/appointments/:id/cancel
 export async function cancelAppointment(appointmentId) {
     await fakeNetworkDelay();
     const appointment = findOwnAppointment(appointmentId, "either");
@@ -159,21 +155,42 @@ export async function cancelAppointment(appointmentId) {
     return withDetails(appointment);
 }
 
+//student cancels their own tutoring appointment
+export async function cancelStudentAppointment (appointmentId) {
+    const response = await fetch (
+        `/api/me/appointments/${appointmentId}/cancel`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to cancel this session.");
+    }
+
+    return data;
+
+}
+
 // Tutor marks a confirmed session as completed after it ends
-// Later: POST /api/appointments/:id/complete
+// using POST /api/me/tutor-appointments/:id/complete
 export async function completeAppointment(appointmentId) {
-    await fakeNetworkDelay();
-    const appointment = findOwnAppointment(appointmentId, "tutor");
+    const response = await fetch(
+        `/api/me/tutor-appointments/${appointmentId}/complete`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
+    );
+    const data = await response.json();
 
-    if (appointment.appointment_status !== "Confirmed") {
-        throw new Error("Only confirmed sessions can be marked completed.");
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to complete this session.");
     }
-    if (!hasSessionEnded(appointment)) {
-        throw new Error("You can mark this session completed after it ends.");
-    }
-
-    appointment.appointment_status = "Completed";
-    return withDetails(appointment);
+    return data;
 }
 
 // One appointment with details from the backend, if the logged-in account
@@ -283,4 +300,23 @@ export async function requestAppointment(requestData) {
         appointment_time: requestData.appointment_time,
         appointment_status: "Requested",
     };
+}
+
+// Tutor cancels an entire tutoring session.
+export async function cancelTutorSession(appointmentId) {
+    const response = await fetch(
+        `/api/me/tutor-appointments/${appointmentId}/cancel-session`,
+        {
+            method: "POST",
+            credentials: "include",
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Unable to cancel this session.");
+    }
+
+    return data;
 }

@@ -694,3 +694,54 @@
         margin-top: 6px;
     }
 }
+
+/* Grouped Tutor Sessions */
+
+.tutor-session-group {
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #f8f7fc;
+}
+
+.tutor-session-group:last-child {
+    margin-bottom: 0;
+}
+
+.tutor-session-group-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--purple-3);
+}
+
+.tutor-session-group-header h4 {
+    color: var(--purple);
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.tutor-session-group-header p {
+    font-size: 14px;
+    color: var(--text);
+    margin: 5px 0;
+}
+
+.tutor-session-group .session-list {
+    margin: 0;
+    padding: 0;
+}
+
+.tutor-session-group .session-card {
+    background: white;
+}
+
+@media (max-width: 700px) {
+    .tutor-session-group {
+        padding: 12px;
+    }
+
+    .tutor-session-group-header h4 {
+        font-size: 16px;
+    }
+}
