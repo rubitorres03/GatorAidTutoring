@@ -24,7 +24,9 @@ function ListingDetailsPage() {
   const [requestSuccess, setRequestSuccess] = useState("");
   const [conflicts, setConflicts] = useState([]);
   const [pendingSession, setPendingSession] = useState(null);
-
+  const tutorPicture = tutor?.profile_picture || tutor?.profilePicture || "";
+  const tutorMajor = tutor?.major || "Not specified";
+  const sessionLength = listing?.session_length || listing?.sessionLength || "Not specified";
 
   let availableDays = [];
   if (listing && Array.isArray(listing.available_days)) {
