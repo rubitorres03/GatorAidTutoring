@@ -1,4 +1,4 @@
-const {createMsg, getMyMsgs, replyToMsg} 
+const {createMsg, getMyMsgs, replyToMsg, deleteMsg } 
     = require("../services/messageService");
 
 async function createMsgController(req, res, next) {
@@ -43,8 +43,34 @@ async function replyToMsgController(req, res, next) {
     }
 }
 
+async function deleteMsgController(req, res, next) {
+    try {
+        const msgId = Number(req.params.messageId);
+
+        if(!Number.isInteger(msgId) || msgId <= 0) {
+            return res.status(400).json({
+                error: "Invalid message ID",
+            });
+        }
+
+        await deleteMsg(req.account.account_id, msgId);
+
+        // ok, no content
+        res.status(204).send();
+    } catch(error) {
+        if(error.status) {
+            return res.status(error.status).json({
+                error: error.message,
+            });
+        }
+
+        next(error);
+    }
+}
+
 module.exports = {
     createMsgController,
     getMyMsgsController,
     replyToMsgController,
+    deleteMsgController
 };
