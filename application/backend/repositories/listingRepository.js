@@ -105,7 +105,14 @@ async function findAllListings(search = "", course = "", filters = {}) {
             a.name AS tutorName,
             d.department_name AS department,
             tl.session_modality AS modality,
-            ${availableDaysSelect(LISTING_AVAILABILITY_ROWS)} AS available_days
+            ${availableDaysSelect(LISTING_AVAILABILITY_ROWS)} AS available_days,
+            (
+                SELECT JSON_ARRAYAGG(t.tag_name)
+                FROM TUTOR_LISTING_TAG tlt
+                JOIN TAG t
+                ON t.tag_id = tlt.tag_id
+                WHERE tlt.tutor_listing_id = tl.tutor_listing_id
+            ) AS tags
         ${PUBLIC_LISTING_JOINS}
         WHERE ${conditions.map((condition) => condition.sql).join("\n            AND ")}
         ORDER BY tl.tutor_listing_id;
@@ -120,6 +127,7 @@ async function findAllListings(search = "", course = "", filters = {}) {
     return rows.map((row) => ({
         ...row,
         available_days: splitAvailableDays(row.available_days),
+        tags: row.tags ? (Array.isArray(row.tags) ? row.tags : JSON.parse(row.tags)) : [],
     }));
 }
 
@@ -142,7 +150,14 @@ async function findListingById(id) {
             tl.approval_status AS approvalStatus,
             d.department_name AS department,
             tl.session_modality AS modality,
-            ${availableDaysSelect(LISTING_AVAILABILITY_ROWS)} AS available_days
+            ${availableDaysSelect(LISTING_AVAILABILITY_ROWS)} AS available_days,
+            (
+                SELECT JSON_ARRAYAGG(t.tag_name)
+                FROM TUTOR_LISTING_TAG tlt
+                JOIN TAG t
+                  ON t.tag_id = tlt.tag_id
+                WHERE tlt.tutor_listing_id = tl.tutor_listing_id
+            ) AS tags
         ${PUBLIC_LISTING_JOINS}
         WHERE
             tl.tutor_listing_id = ?
@@ -157,10 +172,43 @@ async function findListingById(id) {
     return {
         ...rows[0],
         available_days: splitAvailableDays(rows[0].available_days),
+        tags: rows[0].tags ? (Array.isArray(rows[0].tags) ? rows[0].tags : JSON.parse(rows[0].tags)) : [],
     };
+}
+
+async function findMyListings(tutorAccId) {
+    const [rows] = await db.execute(
+        `SELECT
+            tl.tutor_listing_id,
+            tl.tutor_account_id,
+            tl.title,
+            tl.description,
+            tl.course_id,
+            tl.session_length,
+            tl.session_modality,
+            tl.approval_status,
+            tl.reviewed_by_account_id,
+            tl.reviewed_date,
+            tl.rejection_reason,
+            CONCAT(d.department_abbreviation, ' ', c.course_number)
+                AS course_code,
+            c.course_name
+         FROM TUTOR_LISTING tl
+         LEFT JOIN COURSE c
+           ON c.course_id = tl.course_id
+         LEFT JOIN DEPARTMENT d
+           ON d.department_id = c.department_id
+         WHERE tl.tutor_account_id = ?
+           AND tl.approval_status <> 'Removed'
+         ORDER BY tl.tutor_listing_id DESC`,
+        [tutorAccId]
+    );
+
+    return rows;
 }
 
 module.exports = {
     findAllListings,
-    findListingById
+    findListingById,
+    findMyListings
 };
