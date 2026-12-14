@@ -1,5 +1,5 @@
 const { findApprovedTutor, findApprovedListing, insertMsg, findMsgsForAcc, 
-        findMsgById, addTutorReply} 
+        findMsgById, addTutorReply, removeMsg} 
     = require("../repositories/messageRepository");
 
 const TEXT_MAX = 600;
@@ -105,8 +105,28 @@ async function replyToMsg(tutorAccId, msgId, data) {
     return findMsgById(numMsgId);
 }
 
+async function deleteMsg(accId, msgId) {
+    const numAccId = validId(accId);
+    const numMsgId = validId(msgId);
+
+    // invalid account or message id
+    if(!numAccId || !numMsgId) {
+        throw errorWithStatus("Invalid message ID.", 400);
+    }
+
+    const deleted = await removeMsg(numMsgId, numAccId);
+
+    // doesn't exist in db or query fail
+    if(!deleted) {
+        throw errorWithStatus("Message not found.", 404);
+    }
+
+    return true;
+}
+
 module.exports = {
     createMsg,
     getMyMsgs,
     replyToMsg,
+    deleteMsg
 };

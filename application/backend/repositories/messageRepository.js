@@ -97,6 +97,21 @@ async function addTutorReply(msgId, tutorAccId, text) {
     return result.affectedRows;
 }
 
+async function removeMsg(msgId, accId) {
+    const [result] = await db.execute(
+        `DELETE FROM MESSAGE
+            WHERE message_id = ?
+            AND (
+                student_account_id = ?
+                OR tutor_account_id = ?
+            )
+        `,
+        [msgId, accId, accId]
+    );
+
+    return result.affectedRows > 0;
+}
+
 module.exports = {
     findApprovedTutor,
     findApprovedListing,
@@ -104,4 +119,5 @@ module.exports = {
     findMsgsForAcc,
     findMsgById,
     addTutorReply,
+    removeMsg
 };
