@@ -1,5 +1,6 @@
 const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus,
-        findStudentApptForCancel, findTutorApptForCancel, cancelStudentAppt, cancelTutorAppt }
+        findStudentApptForCancel, findTutorAppt, cancelStudentAppt, cancelTutorAppt,
+        cancelStartedRequestedTutorAppts, findMyTutorAppts, completeTutorAppt }
     = require("../repositories/apptRepository");
 
 function errorWithStatus(msg, status) {
@@ -137,7 +138,7 @@ async function cancelApptAsTutor(tutorAccountId, apptId) {
         throw errorWithStatus("Invalid appointment ID.", 400);
     }
 
-    const appt = await findTutorApptForCancel(validApptId, validTutorId);
+    const appt = await findTutorAppt(validApptId, validTutorId);
 
     // not in db or query fail
     if(!appt) {
@@ -158,11 +159,68 @@ async function cancelApptAsTutor(tutorAccountId, apptId) {
     };
 }
 
+async function getMyTutorAppts(tutorAccId) {
+    const validTutorId = validId(tutorAccId);
+
+    // check tutor id is valid
+    if(!validTutorId) {
+        throw errorWithStatus("Invalid tutor account ID.", 400);
+    }
+
+    // db maintenance: requested appts are automatically set to cancelled once they start
+    await cancelStartedRequestedTutorAppts(validTutorId);
+
+    const appts = await findMyTutorAppts(validTutorId);
+
+    return appts.map(withDetails);
+}
+
+async function completeTutorApptService(tutorAccId, apptId) {
+    const validTutorId = validId(tutorAccId);
+    const validApptId = validId(apptId);
+
+    // check tutor and appt id are valid
+    if(!validTutorId || !validApptId) {
+        throw errorWithStatus("Invalid appointment ID.", 400);
+    }
+
+    // db maintenance: requested appts are automatically set to cancelled once they start
+    await cancelStartedRequestedTutorAppts(validTutorId);
+
+    const appt = await findTutorAppt(validApptId, validTutorId);
+
+    // not in db or query fail
+    if(!appt) {
+        throw errorWithStatus("Appointment not found.", 404);
+    }
+
+    // check appt status is "Confirmed"
+    if(appt.appointment_status !== "Confirmed") {
+        throw errorWithStatus("Only confirmed appointments can be completed.", 409);
+    }
+
+    // check appt start time makes sense before setting to "Completed"
+    const apptStart = new Date(`${appt.appointment_date}T${appt.appointment_time}`);
+    if(apptStart > new Date()) {
+        throw errorWithStatus("An appointment cannot be completed before it starts.", 409);
+    }
+
+    // ok, proceed :)
+    await completeTutorAppt(validTutorId, validApptId);
+
+    return {
+        ...appt,
+        appointment_status: "Completed"
+    };
+}
+
 module.exports = {
     getMyStudentAppt,
     getMyStudentAppts,
     confirmTutorAppt,
     declineTutorAppt, 
     cancelApptAsStudent,
-    cancelApptAsTutor
+    cancelApptAsTutor,
+    getMyTutorAppts,
+    completeTutorApptService
 };
