@@ -12,7 +12,7 @@ function splitFilterList(value) {
 const VALID_MODALITIES = ["Online", "In Person", "Both"];
 const VALID_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DEPARTMENT_MAX = 100;
-
+const SEARCH_MAX = 40;
 const SEARCH_PARAMS = ["search", "course", "department", "modality", "availability"];
 
 // Checks the query of a search endpoint: only known params, each given once
@@ -40,8 +40,13 @@ function validateSearchQuery(req, res, next) {
         });
     }
 
-    const { department, modality, availability } = req.query;
+    const { search, department, modality, availability } = req.query;
 
+    if (search !== undefined && search.trim().length > SEARCH_MAX) {
+        return res.status(400).json({
+            error: `Search text must be ${SEARCH_MAX} characters or fewer.`
+        });
+    }
     if (
         splitFilterList(department).some((value) => value.length > DEPARTMENT_MAX) ||
         splitFilterList(modality).some((value) => !VALID_MODALITIES.includes(value)) ||

@@ -193,14 +193,15 @@ INSERT INTO AVAILABILITY (availability_id, tutor_account_id, tutor_listing_id, s
 (5,  5,  NULL, '2026-08-29', '11:00:00', '15:00:00', 'Biweekly', NULL),          -- every other Saturday
 (6,  13, NULL, '2026-08-25', '13:00:00', '16:00:00', 'Weekly',   '2026-12-18'),  -- Tuesdays
 (7,  14, NULL, '2026-08-27', '15:00:00', '18:00:00', 'Weekly',   '2026-12-18'),  -- Thursdays
--- listing schedules
-(8,  2,  1,    '2026-11-18', '18:00:00', '20:00:00', 'Weekly',   '2026-12-16'),  -- Wednesdays
-(9,  2,  2,    '2026-11-22', '10:00:00', '12:00:00', 'Once',     NULL),
-(10, 3,  3,    '2026-11-19', '15:00:00', '17:00:00', 'Weekly',   '2026-12-17'),  -- Thursdays
-(11, 4,  4,    '2026-11-17', '18:00:00', '20:00:00', 'Biweekly', '2026-12-15'),  -- every other Tuesday
-(12, 5,  5,    '2026-11-23', '13:00:00', '16:00:00', 'Daily',    '2026-11-28'),  -- 26th and 27th are blocked
-(13, 13, 6,    '2026-11-18', '13:00:00', '15:00:00', 'Weekly',   '2026-12-16'),  -- Wednesdays
-(14, 14, 7,    '2026-11-21', '11:00:00', '12:00:00', 'Biweekly', NULL);          -- every other Saturday, no end
+-- listing schedules: every session starts after Dec 18, and each time is
+-- exactly one session long (end_time = start_time + the listing's session_length)
+(8,  2,  1,    '2026-12-23', '18:00:00', '19:00:00', 'Weekly',   '2027-01-27'),  -- Wednesdays
+(9,  2,  2,    '2026-12-20', '10:00:00', '11:00:00', 'Once',     NULL),          -- a Sunday
+(10, 3,  3,    '2026-12-24', '15:00:00', '16:00:00', 'Weekly',   '2027-01-28'),  -- Thursdays
+(11, 4,  4,    '2026-12-22', '18:00:00', '19:00:00', 'Biweekly', '2027-01-26'),  -- every other Tuesday
+(12, 5,  5,    '2026-12-21', '13:00:00', '14:00:00', 'Daily',    '2026-12-26'),  -- the 25th is blocked
+(13, 13, 6,    '2026-12-23', '13:00:00', '14:00:00', 'Weekly',   '2027-01-27'),  -- Wednesdays
+(14, 14, 7,    '2026-12-19', '11:00:00', '11:45:00', 'Biweekly', NULL);          -- every other Saturday, no end
 
 -- ---------------------------------------------------------------------
 -- BLOCKED_DATE  (campus holidays; no sessions offered or requested)
@@ -208,27 +209,67 @@ INSERT INTO AVAILABILITY (availability_id, tutor_account_id, tutor_listing_id, s
 INSERT INTO BLOCKED_DATE (blocked_date, reason) VALUES
 ('2026-11-11', 'Veterans Day'),
 ('2026-11-26', 'Thanksgiving Break'),
-('2026-11-27', 'Thanksgiving Break');
+('2026-11-27', 'Thanksgiving Break'),
+('2026-12-25', 'Christmas Day');
 
 -- ---------------------------------------------------------------------
--- APPOINTMENT  (one of each status; past Completed ones get Reviews,
---               except 7; 4 is a direct appointment, inside general availability)
+-- APPOINTMENT
+-- A session is one listing + date + start time; each row is one student
+-- attached to it. A session's queue is its Requested and Confirmed rows
+-- (at most 10).
+--
+-- Past (before the listing schedules above; kept as history):
+--   1-3, 7, 8 Completed, all reviewed except 7 (Rate Tutor);
+--   4 a Confirmed direct appointment, inside general availability;
+--   6 Cancelled; 26 still Requested after its start (cancelled at start);
+--   27 Confirmed and already ended (ready to be marked Completed).
+-- Upcoming sessions, one of each queue state:
+--   listing 4, Dec 22 18:00 - reopened: its Confirmed student (5) cancelled,
+--                             backup 11 is still Requested;
+--   listing 1, Dec 23 18:00 - several Requested (14-16), none Confirmed;
+--   listing 6, Dec 23 13:00 - full: 10 Requested (10, 17-25);
+--   listing 3, Dec 24 15:00 - booked: 9 Confirmed, backups 12 and 13.
+--   Every other upcoming session has an empty queue.
+-- Overlap warning: account 8 is in listing 6's Dec 23 13:00 queue, so its
+-- request for listing 5 on Dec 23 at 13:00 overlaps.
 -- 7-10 are Maya Chen's (account 2) sessions as a student, one of each kind
 -- her Student Dashboard shows: Completed with no review yet (Rate Tutor),
--- Completed and reviewed, Confirmed, and Requested. Each falls on a day its
--- listing offers.
+-- Completed and reviewed, Confirmed, and Requested.
+-- Account 7 has no upcoming rows, so its appointment list stays 1 and 4.
 -- ---------------------------------------------------------------------
 INSERT INTO APPOINTMENT (appointment_id, student_account_id, tutor_account_id, tutor_listing_id, appointment_date, appointment_time, session_length, appointment_status) VALUES
 (1,  7,  2,  1,    '2026-10-21', '18:00:00', 60, 'Completed'),
 (2,  9,  3,  3,    '2026-10-22', '15:00:00', 60, 'Completed'),
 (3,  11, 5,  5,    '2026-10-25', '13:00:00', 60, 'Completed'),
 (4,  7,  2,  NULL, '2026-11-16', '14:00:00', 60, 'Confirmed'),
-(5,  8,  4,  4,    '2026-12-15', '18:00:00', 60, 'Requested'),
+(5,  8,  4,  4,    '2026-12-22', '18:00:00', 60, 'Cancelled'),   -- was Confirmed, so the session reopened
 (6,  10, 2,  2,    '2026-11-22', '10:00:00', 60, 'Cancelled'),
 (7,  2,  3,  3,    '2026-11-19', '15:00:00', 60, 'Completed'),   -- not reviewed yet
 (8,  2,  5,  5,    '2026-11-24', '13:00:00', 60, 'Completed'),
-(9,  2,  3,  3,    '2026-12-17', '15:00:00', 60, 'Confirmed'),
-(10, 2,  13, 6,    '2026-12-16', '13:00:00', 60, 'Requested');
+(9,  2,  3,  3,    '2026-12-24', '15:00:00', 60, 'Confirmed'),
+(10, 2,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+-- reopened session: the backup left after the Confirmed student cancelled
+(11, 11, 4,  4,    '2026-12-22', '18:00:00', 60, 'Requested'),
+-- booked session: backups behind Maya Chen's Confirmed row (9)
+(12, 9,  3,  3,    '2026-12-24', '15:00:00', 60, 'Requested'),
+(13, 11, 3,  3,    '2026-12-24', '15:00:00', 60, 'Requested'),
+-- several Requested, none Confirmed yet
+(14, 8,  2,  1,    '2026-12-23', '18:00:00', 60, 'Requested'),
+(15, 9,  2,  1,    '2026-12-23', '18:00:00', 60, 'Requested'),
+(16, 10, 2,  1,    '2026-12-23', '18:00:00', 60, 'Requested'),
+-- full queue: with Maya Chen's row (10), 10 students are attached
+(17, 3,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(18, 4,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(19, 5,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(20, 6,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(21, 8,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(22, 9,  13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(23, 10, 13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(24, 11, 13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+(25, 14, 13, 6,    '2026-12-23', '13:00:00', 60, 'Requested'),
+-- past sessions for the start-time and completion rules
+(26, 10, 2,  1,    '2026-12-09', '18:00:00', 60, 'Requested'),   -- start has passed, still Requested
+(27, 11, 3,  3,    '2026-12-10', '15:00:00', 60, 'Confirmed');   -- ended, not marked Completed yet
 
 -- ---------------------------------------------------------------------
 -- REVIEW  (only Completed appointments; one per appointment;

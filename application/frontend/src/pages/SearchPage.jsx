@@ -4,6 +4,9 @@ import "../stylesheet/SearchPage.css";
 
 // NOTE: For adding Courses check /data/courses.js
 
+// Longest search text a user can type
+const SEARCH_MAX = 40;
+
 // The day badges on a card: the API gives day names Monday first
 function DayBadges({ days, singleDay }) {
   if (!Array.isArray(days) || days.length === 0) {
@@ -21,7 +24,7 @@ function SearchPage() {
 
   // The search text and course come from the URL, so the home page and
   // links can open this page already searched
-  const currentSearch = searchParams.get("search") || "";
+  const currentSearch = (searchParams.get("search") || "").trim().slice(0, SEARCH_MAX);
   const currentCourse = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
@@ -229,7 +232,14 @@ function SearchPage() {
         <h1>Find a Tutor</h1>
         <p>Search for SFSU students who can help you succeed.</p>
 
-        <div className="search-items">
+        {/* A form, so pressing Enter in the search bar runs the search */}
+        <form
+          className="search-items"
+          onSubmit={(event) => {
+            event.preventDefault();
+            updateSearch(search);
+          }}
+        >
           <select
             value={searchType}
             onChange={(event) => setSearchType(event.target.value)}
@@ -239,17 +249,24 @@ function SearchPage() {
             <option value="tutors">Tutors</option>
           </select>
 
-          <input
-            type="text"
-            placeholder="Search by course number or tutor name"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <div className="search-field">
+            <input
+              type="search"
+              placeholder="Search by course number or tutor name"
+              value={search}
+              maxLength={SEARCH_MAX}
+              onChange={(event) => setSearch(event.target.value)}
+              autoFocus
+            />
+            <span className="search-char-count">
+              {search.length}/{SEARCH_MAX}
+            </span>
+          </div>
 
-          <button onClick={() => updateSearch(search)}>
+          <button type="submit">
             Search
           </button>
-        </div>
+        </form>
       </div>
 
       <div className="explore-layout">

@@ -505,3 +505,26 @@
         transform: none;
     }
 }
+
+/* Search bar with its character count shown inside, on the right */
+.search-items .search-field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.search-items .search-field input {
+    width: 100%;
+    padding-right: 72px;
+}
+
+.search-items .search-char-count {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--purple-2);
+    pointer-events: none;
+}

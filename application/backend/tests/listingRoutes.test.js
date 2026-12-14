@@ -1,17 +1,94 @@
 // API tests for listing search. They run against the database in .env,
 // which must be the test database, loaded with db/schema.sql and
-// db/mockdata.sql. Listing ids below are the ones in mockdata.sql.
+// db/mockdata.sql. Listing ids below are the ones in mockdata.sql. One test
+// replaces listing 2's schedule with dates relative to today; the original
+// rows are restored afterwards so the tests can be rerun.
 //
 // Run: npm test   (from application/backend)
 
-const { test, after } = require("node:test");
+const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const app = require("../server");
 const db = require("../db");
 
-// Close the MySQL pool so the test run can exit
-after(() => db.end());
+// Listing 2's schedule as loaded from mockdata.sql
+let listing2Rows;
+
+before(async () => {
+    [listing2Rows] = await db.execute(
+        `SELECT availability_id, tutor_account_id, tutor_listing_id,
+                DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date, start_time, end_time,
+                recurrence, DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+         FROM AVAILABILITY
+         WHERE tutor_listing_id = 2`
+    );
+});
+
+// Restore listing 2's schedule, then close the MySQL pool even when
+// restoring fails, so the test run can exit
+after(async () => {
+    try {
+        await setListing2Schedule(listing2Rows);
+    } finally {
+        await db.end();
+    }
+});
+
+// Replaces every AVAILABILITY row of listing 2 with the given rows
+async function setListing2Schedule(rows) {
+    await db.execute("DELETE FROM AVAILABILITY WHERE tutor_listing_id = 2");
+
+    for (const row of rows) {
+        await db.execute(
+            `INSERT INTO AVAILABILITY
+             (availability_id, tutor_account_id, tutor_listing_id, start_date,
+              start_time, end_time, recurrence, end_date)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [row.availability_id, row.tutor_account_id, row.tutor_listing_id, row.start_date,
+             row.start_time, row.end_time, row.recurrence, row.end_date]
+        );
+    }
+}
+
+// A one-time row for listing 2 (tutor account 2) on the given YYYY-MM-DD date;
+// a null availability_id lets MySQL assign one
+function onceRow(date) {
+    return {
+        availability_id: null,
+        tutor_account_id: 2,
+        tutor_listing_id: 2,
+        start_date: date,
+        start_time: "10:00:00",
+        end_time: "11:00:00",
+        recurrence: "Once",
+        end_date: null,
+    };
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// Today plus the given number of days, as YYYY-MM-DD and its weekday name
+function dateFromToday(days) {
+    const now = new Date();
+    const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + days));
+
+    return { iso: date.toISOString().slice(0, 10), weekday: WEEKDAYS[date.getUTCDay()] };
+}
+
+// The first date at least a week ahead that is not a blocked date. A week
+// of margin keeps it ahead even if Node and MySQL disagree on today's date.
+async function upcomingOpenDate() {
+    for (let days = 7; ; days++) {
+        const date = dateFromToday(days);
+        const [blocked] = await db.execute(
+            "SELECT 1 FROM BLOCKED_DATE WHERE blocked_date = ?",
+            [date.iso]
+        );
+
+        if (blocked.length === 0) return date;
+    }
+}
 
 // GET /api/listings with the given query; returns the listing ids
 async function searchIds(query) {
@@ -124,8 +201,25 @@ test("GET /api/listings results carry department, modality and available days", 
     assert.equal(byId[2].department, null);
     // Every other Saturday with no end date
     assert.ok(byId[7].available_days.includes("Saturday"));
-    // A single date that has passed
-    assert.deepEqual(byId[2].available_days, []);
+});
+
+test("GET /api/listings shows a single date's weekday only until the date passes", async () => {
+    async function listing2Days() {
+        const response = await request(app).get("/api/listings");
+        return response.body.results.find((listing) => listing.id === 2).available_days;
+    }
+
+    try {
+        const upcoming = await upcomingOpenDate();
+        await setListing2Schedule([onceRow(upcoming.iso)]);
+        assert.deepEqual(await listing2Days(), [upcoming.weekday]);
+
+        await setListing2Schedule([onceRow(dateFromToday(-7).iso)]);
+        assert.deepEqual(await listing2Days(), []);
+    } finally {
+        // Later tests read listing 2 as mockdata.sql has it
+        await setListing2Schedule(listing2Rows);
+    }
 });
 
 test("GET /api/listings rejects an unknown day inside a list", async () => {
@@ -148,6 +242,21 @@ test("GET /api/listings rejects repeated search parameters", async () => {
 
     assert.equal(response.status, 400);
     assert.equal(response.body.error, "Search filters must be strings.");
+});
+
+test("GET /api/listings accepts search text of 40 characters, not counting outer spaces", async () => {
+    const exact = await request(app).get("/api/listings").query({ search: "a".repeat(40) });
+    assert.equal(exact.status, 200);
+
+    const padded = await request(app).get("/api/listings").query({ search: `  ${"a".repeat(40)}  ` });
+    assert.equal(padded.status, 200);
+});
+
+test("GET /api/listings rejects search text over 40 characters", async () => {
+    const response = await request(app).get("/api/listings").query({ search: "a".repeat(41) });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error, "Search text must be 40 characters or fewer.");
 });
 
 test("GET /api/listings rejects unsupported parameters", async () => {
