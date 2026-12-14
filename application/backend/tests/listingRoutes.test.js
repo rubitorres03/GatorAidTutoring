@@ -124,8 +124,8 @@ test("GET /api/listings results carry department, modality and available days", 
     assert.equal(byId[2].department, null);
     // Every other Saturday with no end date
     assert.ok(byId[7].available_days.includes("Saturday"));
-    // A single date that has passed
-    assert.deepEqual(byId[2].available_days, []);
+    // A single date, still ahead, on a Sunday
+    assert.deepEqual(byId[2].available_days, ["Sunday"]);
 });
 
 test("GET /api/listings rejects an unknown day inside a list", async () => {
