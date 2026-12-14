@@ -8,7 +8,7 @@ const accountRoutes = require("./routes/accountRoutes");
 const availabilityRoutes = require("./routes/availabilityRoutes");
 const tutorRoutes = require("./routes/tutorRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
-const apptRoutes = require("./routes/apptRoutes");
+const { studentRouter, tutorRouter } = require("./routes/apptRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
@@ -25,7 +25,8 @@ app.use("/api/me/tutor-profile", tutorProfileRoutes);
 app.use("/api/me/availability", availabilityRoutes);
 app.use("/api/tutors", tutorRoutes);
 app.use("/api/reviews", reviewRoutes);
-app.use("/api/me/appointments", apptRoutes);
+app.use("/api/me/appointments", studentRouter);
+app.use("/api/me/tutor-appointments", tutorRouter);
 app.use("/api/messages", messageRoutes);
 
 app.get("/api/test", (req, res) => {
