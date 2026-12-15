@@ -1,4 +1,5 @@
 import Loading from "../components/Loading";
+import SubjectFilter from "../components/SubjectFilter";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
@@ -105,16 +106,15 @@ function SearchPage() {
   // filters for tutoring preferences
   const [modality, setModality] = useState([]);
   const [availability, setAvailability] = useState([]);
-  const [department, setDepartment] = useState([]);
-
-  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
-  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
+  // Course subjects (e.g. Computer Science for CSC), sent to the API as its
+  // department filter
+  const [subjects, setSubjects] = useState([]);
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
 
   function clearFilters() {
-    setDepartment([]);
+    setSubjects([]);
     setModality([]);
     setAvailability([]);
   }
@@ -184,8 +184,8 @@ function SearchPage() {
       if (currentCourse.trim()) {
         parameters.set("course", currentCourse.trim());
       }
-      if (department.length) {
-        parameters.set("department", department.join(","));
+      if (subjects.length) {
+        parameters.set("department", subjects.join(","));
       }
       if (modality.length) {
         parameters.set("modality", modality.join(","));
@@ -220,7 +220,7 @@ function SearchPage() {
     loadResults();
 
     return () => controller.abort();
-  }, [currentSearch, currentCourse, searchType, department, modality, availability]);
+  }, [currentSearch, currentCourse, searchType, subjects, modality, availability]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -441,14 +441,9 @@ function SearchPage() {
           <div className="filter-items">
 
             <div className="filter-group">
-              <h3>Department</h3>
+              <h3>Subject</h3>
 
-              {departmentOptions.map((option) => (
-                <label key={option}>
-                  <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>
-                  {option}
-                </label>
-              ))}
+              <SubjectFilter value={subjects} onChange={setSubjects} />
             </div>
 
             <div className="filter-group">
