@@ -247,27 +247,21 @@ function ListingDetailsPage() {
           allow_overlap: allowOverlap,
       });
 
-      // Temporarily update the session displayed on the page
-      setSessions((previousSessions) =>
-          previousSessions.map((item) =>
-              item.tutor_listing_id === session.tutor_listing_id &&
-              item.session_date === session.session_date &&
-              item.session_time === session.session_time
-                  ? {
-                      ...item,
-                      queue_count: item.queue_count + 1,
-                      my_status: "Requested",
-                  }
-                  : item
-          )
-      );
-
+      // reload session availability 
+      try {
+        const updatedSessions = await getListingSessions(id);
+        setSessions(updatedSessions);
+        setSessionsError("");
+      } catch {
+        setSessionsError("Your request was submitted, but availability could not be refreshed. Please refresh the page.");
+      }
+      
       setRequestSuccess(
           "Session requested successfully! You are now in the queue."
       );
 
   } catch (error) {
-    //display overlap appoitments
+    //display overlap appointments
     if (error.status === 409 && Array.isArray(error.conflicts) && error.conflicts.length > 0) {
       setConflicts(error.conflicts);
       setPendingSession(session);
