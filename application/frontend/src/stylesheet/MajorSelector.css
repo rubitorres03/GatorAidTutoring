@@ -1,0 +1,78 @@
+.major-selector {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.major-selector input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding-right: 36px !important;
+}
+
+.major-chevron {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    color: #442c8b;
+    font-size: 24px;
+    pointer-events: none;
+}
+
+.major-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid #b8a8d9;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(68, 44, 139, 0.12);
+}
+
+.major-options li {
+    padding: 12px 14px;
+    color: #302447;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.major-options li:hover,
+.major-options li.active {
+    background: #f0ebfa;
+    color: #442c8b;
+}
+
+.major-options strong {
+    color: #442c8b;
+    font-weight: 700;
+}
+
+.major-options .major-empty {
+    color: #685e76;
+    cursor: default;
+}
+
+/* Keep autocomplete aligned with existing profile fields. */
+.detail-page .detail-information .major-selector {
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    text-align: left;
+}
+
+.detail-page .major-selector input {
+    padding-right: 36px;
+}
+
+.detail-page .major-selector .major-options {
+    font-weight: 400;
+    text-align: left;
+}

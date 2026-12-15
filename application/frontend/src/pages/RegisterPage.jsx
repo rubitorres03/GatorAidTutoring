@@ -1,3 +1,5 @@
+import MajorSelector from "../components/MajorSelector";
+import { MAJORS } from "../data/majors";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TermsDialog from "../components/TermsDialog";
@@ -28,7 +30,12 @@ function RegisterPage() {
 
     setForm((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox"
+        ? checked
+        : name === "name"
+          ? value.replace(/(^|[\s'’-])(\p{L})/gu,
+              (_, prefix, letter) => prefix + letter.toUpperCase())
+          : value,
     }));
 
     // An error describes the form as it was submitted, so it is cleared as
@@ -48,8 +55,8 @@ function RegisterPage() {
     }
 
     // The browser's required check lets a major of only spaces through
-    if (!form.major.trim()) {
-      setError("Enter your major.");
+    if (!MAJORS.includes(form.major)) {
+      setError("Select a valid major.");
       return;
     }
 
@@ -102,6 +109,8 @@ function RegisterPage() {
                 type="text"
                 id="register-name"
                 name="name"
+                autoCapitalize="words"
+                autoComplete="name"
                 placeholder="Enter your full name"
                 value={form.name}
                 onChange={handleChange}
@@ -110,14 +119,11 @@ function RegisterPage() {
             />
 
             <label htmlFor="register-major">Major</label>
-            <input
-                type="text"
+            <MajorSelector
                 id="register-major"
                 name="major"
-                placeholder="Enter your major"
                 value={form.major}
                 onChange={handleChange}
-                maxLength={100}
                 required
             />
 
