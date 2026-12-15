@@ -1,11 +1,11 @@
-.subject-filter {
+.department-filter {
     display: flex;
     flex-direction: column;
     gap: 10px;
     width: 100%;
 }
 
-.subject-filter .major-selector input {
+.department-filter .major-selector input {
     padding: 10px 12px;
     border: 1px solid var(--purple-3);
     border-radius: 8px;
@@ -15,13 +15,13 @@
     font-size: 14px;
 }
 
-.subject-filter .major-selector input:focus {
+.department-filter .major-selector input:focus {
     outline: 2px solid var(--gold-2);
     outline-offset: 2px;
 }
 
 /* Centered on the input's height, whatever that height is */
-.subject-chevron {
+.department-chevron {
     position: absolute;
     top: 50%;
     right: 12px;
@@ -30,7 +30,7 @@
     pointer-events: none;
 }
 
-.subject-chips {
+.department-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -39,7 +39,7 @@
     list-style: none;
 }
 
-.subject-chips li {
+.department-chips li {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -52,7 +52,7 @@
 }
 
 /* Overrides the sidebar's Clear Filters button style */
-.filter-section .subject-chips button {
+.filter-section .department-chips button {
     display: grid;
     place-items: center;
     width: 20px;
@@ -67,6 +67,6 @@
     line-height: 1;
 }
 
-.filter-section .subject-chips button:hover {
+.filter-section .department-chips button:hover {
     background-color: var(--purple-3);
 }

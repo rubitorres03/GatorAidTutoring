@@ -1,5 +1,5 @@
 import Loading from "../components/Loading";
-import SubjectFilter from "../components/SubjectFilter";
+import DepartmentFilter from "../components/DepartmentFilter";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
@@ -106,15 +106,15 @@ function SearchPage() {
   // filters for tutoring preferences
   const [modality, setModality] = useState([]);
   const [availability, setAvailability] = useState([]);
-  // Course subjects (e.g. Computer Science for CSC), sent to the API as its
+  // Department names (e.g. Computer Science for CSC), sent to the API's
   // department filter
-  const [subjects, setSubjects] = useState([]);
+  const [department, setDepartment] = useState([]);
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
 
   function clearFilters() {
-    setSubjects([]);
+    setDepartment([]);
     setModality([]);
     setAvailability([]);
   }
@@ -184,8 +184,8 @@ function SearchPage() {
       if (currentCourse.trim()) {
         parameters.set("course", currentCourse.trim());
       }
-      if (subjects.length) {
-        parameters.set("department", subjects.join(","));
+      if (department.length) {
+        parameters.set("department", department.join(","));
       }
       if (modality.length) {
         parameters.set("modality", modality.join(","));
@@ -220,7 +220,7 @@ function SearchPage() {
     loadResults();
 
     return () => controller.abort();
-  }, [currentSearch, currentCourse, searchType, subjects, modality, availability]);
+  }, [currentSearch, currentCourse, searchType, department, modality, availability]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -441,9 +441,9 @@ function SearchPage() {
           <div className="filter-items">
 
             <div className="filter-group">
-              <h3>Subject</h3>
+              <h3>Department</h3>
 
-              <SubjectFilter value={subjects} onChange={setSubjects} />
+              <DepartmentFilter value={department} onChange={setDepartment} />
             </div>
 
             <div className="filter-group">
