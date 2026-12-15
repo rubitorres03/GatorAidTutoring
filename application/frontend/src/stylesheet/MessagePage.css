@@ -1,0 +1,534 @@
+.message-page {
+    min-height: 80vh;
+    padding: 50px 20px 80px;
+    box-sizing: border-box;
+}
+
+.message-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: white;
+}
+
+.message-container > header {
+    padding: 0 0 20px;
+    background-color: transparent;
+}
+
+.message-container > header h2 {
+    color: var(--purple);
+    font-size: 24px;
+    margin: 0 0 6px;
+}
+
+.message-container > header p {
+    color: var(--rock);
+    font-size: 14px;
+    margin: 0;
+}
+
+.message-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.message-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.message-recipient {
+    padding: 14px;
+    border-radius: 8px;
+    background-color: #f1edf8;
+    color: var(--purple);
+}
+
+.message-form label {
+    color: var(--purple);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.message-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 130px;
+    padding: 13px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    background-color: white;
+    color: var(--rock);
+    font: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.message-form textarea:focus-visible {
+    outline: none;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 2px rgba(75, 39, 116, 0.2);
+}
+
+.message-form textarea:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.message-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.message-actions small {
+    color: var(--rock);
+    font-size: 12px;
+}
+
+.message-fieldset > .message-actions button {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid var(--purple);
+    border-radius: 8px;
+    background-color: white;
+    color: var(--purple);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.message-fieldset > .message-actions button:hover:not(:disabled) {
+    background-color: #f1edf8;
+    color: var(--purple);
+}
+
+.message-fieldset > .message-actions button[aria-pressed="true"],
+.message-fieldset > .message-actions button[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--purple);
+    color: white;
+}
+
+.message-submit,
+.message-cancel {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--purple);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.message-page .message-submit:hover:not(:disabled),
+.message-page .message-cancel:hover {
+    background-color: var(--purple-2);
+    color: white;
+    opacity: 1;
+}
+
+.message-page .message-submit:disabled,
+.message-page .message-submit:disabled:hover {
+    background-color: var(--purple);
+    color: white;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message-cancel {
+    align-self: flex-start;
+}
+
+.message-inbox {
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.message-inbox:has(th.message-delete-cell) {
+    max-height: 360px;
+    overflow-y: auto;
+    scrollbar-color: var(--purple-3) transparent;
+}
+
+.message-inbox:has(th.message-delete-cell) th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.message-inbox table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.message-inbox th {
+    padding: 14px 18px;
+    background-color: var(--purple);
+    color: white;
+    font-weight: 600;
+}
+
+.message-inbox td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--purple-3);
+    color: var(--rock);
+}
+
+.message-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.message-status--replied {
+    background-color: var(--forest);
+    color: white;
+}
+
+.message-status--awaiting {
+    background-color: var(--gold-3);
+    color: var(--purple);
+}
+
+.message-inbox tr:last-child td {
+    border-bottom: none;
+}
+
+.message-inbox tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.message-inbox tbody tr:hover,
+.message-inbox tr[data-selected="true"] {
+    background-color: #f1edf8;
+}
+
+.message-inbox label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--purple);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.message-inbox input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--purple);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.conversation-display {
+    padding: 16px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    background-color: #f8f7fc;
+    color: var(--rock);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.conversation-display h3 {
+    color: var(--purple);
+    font-size: 20px;
+    margin: 0 0 10px;
+}
+
+.conversation-display > p {
+    margin: 0 0 16px;
+}
+
+.conversation-message {
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    background-color: white;
+}
+
+.conversation-message:last-child {
+    margin-bottom: 0;
+}
+
+.conversation-message strong {
+    color: var(--purple);
+}
+
+.conversation-message p {
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+}
+
+.conversation-display small {
+    display: block;
+    color: var(--purple);
+    font-weight: 600;
+    text-align: center;
+    margin-top: 16px;
+}
+
+.tutor-message {
+    background-color: #eee8f7;
+}
+
+.embedded-message-page {
+    min-height: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.embedded-message-page .message-container {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    background-color: transparent;
+}
+
+.embedded-message-page .message-form {
+    gap: 12px;
+}
+
+.embedded-message-page .message-submit {
+    padding: 10px 18px;
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    .message-page {
+        padding: 30px 15px 50px;
+    }
+
+    .embedded-message-page {
+        padding: 0;
+    }
+
+    .message-container > header h2 {
+        font-size: 20px;
+    }
+
+    .message-inbox th,
+    .message-inbox td {
+        padding: 10px;
+    }
+
+    .message-form .message-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .message-submit,
+    .message-cancel {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+
+.message-inbox table th.message-delete-cell,
+.message-inbox table td.message-delete-cell {
+    width: 120px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.message-inbox button.message-delete {
+    display: block;
+    margin: 0 auto;
+    background-color: #c62828;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.message-inbox button.message-delete:hover:not(:disabled) {
+    background-color: #a51e1e;
+    color: white;
+    box-shadow: none;
+}
+
+.message-inbox button.message-delete:disabled {
+    background-color: #c62828;
+    color: white;
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.message-inbox button.message-delete:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+.message-related-listing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    background-color: #eee9f5;
+    border: 1px solid var(--purple-3);
+    border-radius: 6px;
+    margin: 8px 0;
+}
+
+.message-listing-info {
+    flex: 1;
+    min-width: 0;
+    color: var(--purple);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.message-related-listing .message-listing-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: var(--purple);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.message-related-listing .message-listing-button:hover {
+    background-color: var(--purple-2);
+    color: white;
+}
+
+.message-listing-button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message-fieldset > .message-actions button,
+    .message-page .message-submit,
+    .message-page .message-cancel,
+    .message-related-listing .message-listing-button,
+    .message-inbox tbody tr {
+        transition: none;
+    }
+}
+
+.message-page .message-delete-dialog {
+    width: min(400px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+    margin: auto;
+    padding: 24px;
+    border: 0;
+    border-radius: 12px;
+    background-color: white;
+    color: var(--text);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+.message-delete-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.message-page .message-delete-dialog h2 {
+    color: var(--purple);
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.message-page .message-delete-dialog p {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+}
+
+.message-delete-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.message-page .message-delete-dialog-actions button {
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.message-page .message-delete-dialog-actions .message-delete-cancel {
+    background-color: white;
+    border-color: var(--purple);
+    color: var(--purple);
+}
+
+.message-page .message-delete-dialog-actions .message-delete-cancel:hover:not(:disabled) {
+    background-color: #f1edf8;
+    color: var(--purple);
+}
+
+.message-page .message-delete-dialog-actions .message-delete-confirm {
+    background-color: #b42318;
+    color: white;
+}
+
+.message-page .message-delete-dialog-actions .message-delete-confirm:hover:not(:disabled) {
+    background-color: #921c14;
+    color: white;
+}
+
+.message-page .message-delete-dialog-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.message-page .message-delete-dialog-actions button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+.message-page .message-delete-dialog .message-delete-error {
+    color: #b42318;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message-page .message-delete-dialog-actions button {
+        transition: none;
+    }
+}

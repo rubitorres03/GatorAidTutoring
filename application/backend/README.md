@@ -152,43 +152,60 @@ expected response:
 | method | endpoint | desc |
 |---|---|---|
 | GET | `/api/test` | verifies backend is running |
-| GET | `/api/listings` | retrieves tutor listings, optionally filtered by search text/category |
+| GET | `/api/listings` | retrieves tutor listings, optionally filtered by search text, course, department, modality and day |
+| GET | `/api/tutors` | retrieves public tutor profiles, with the same filters |
 
 example request:
 
 ```text
-GET /api/listings?search=CSC&category=Computer%20Science
+GET /api/listings?search=CSC&department=Computer%20Science,Mathematics&modality=Online
 ```
 
-The listing endpoint supports optional `search` and `category` parameters. 
-Search matches listing titles or descriptions w/o case sensitivity. Category filtering can be combined with text searching.
-Successful responses contain search parameters, result count, and matching listings. 
+Both search endpoints take optional `search`, `course`, `department`,
+`modality` and `availability` parameters. `department`, `modality` and
+`availability` accept a comma-separated list; a result matches a list when
+it matches any value in it, and the different filters combine.
+Search matches text without case sensitivity.
+Successful responses contain the search parameters, result count, and
+matching results.
 For full request and response specifications, see [API.md](./API.md).
 
 ## Automated Testing
 
 The backend uses node.js built-in test runner with supertest.
-Run the listing API tests from backend directory:
+Run all API tests from backend directory:
 
 ```bash
-node --test tests/listingRoutes.test.js
+npm test
 ```
 
-Current tests cover:
+The tests must run against the test database, `team_app_test`, never the
+real `team_app`. The tests change data, and `db/mockdata.sql` empties
+every table before it reloads the mock data.
 
-- Returning listings w/o filters
-- Searching listing titles
-- Searching listing descriptions
-- Combining search/category filters
+Set up the test database once (needs a MySQL user allowed to create it):
+
+1. `CREATE DATABASE team_app_test;` and give the backend's database user
+   access to it.
+2. Run `db/schema.sql` with `team_app_test` selected.
+3. Run `db/mockdata.sql`. It switches to `team_app_test` itself, empties
+   every table, and reloads the mock data, so rerun it whenever the tests
+   need fresh data.
+
+The listing and tutor search tests (`tests/listingRoutes.test.js`,
+`tests/tutorSearch.test.js`) cover:
+
+- Returning all public results w/o filters
+- Searching text, course codes and tag names
+- Filtering by course, department, modality and day, including lists
+- Available days shown on results
 - Rejecting invalid/repeated parameters
 - Rejecting unsupported parameters
 - Returning http 404 for unknown endpoints
 
-Existing tests use predictable mock listing data. Need to be adapted when database-backed integration is introduced.
-
 ## Database Integration
 
-`db.js` loads the database configuration from .env and creates a mySQL connection pool using `mysql2/promise`.
+`db.js` loads the database configuration and creates a mySQL connection pool using `mysql2/promise`.
 
 The connection pool allows the backend to reuse database connections. It is configured with a max of 10 connections so we do not need to do a new database login for every query.
 
@@ -198,7 +215,7 @@ The current implementation:
 
 - retrieves tutor listings from Mysql
 - searches titles/descs using sql `LIKE` queries
-- combines search/category conditions
+- combines search, course, department, modality and day conditions
 - preserves frontend facing api response format where possible
 
 ## Development Status

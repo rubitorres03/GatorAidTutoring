@@ -1,10 +1,12 @@
+
 import { Link, useParams } from "react-router-dom";
+import "../stylesheet/TeamPage.css";
 
 const teamMembers = {
   rubi: {
     name: "Rubi Torres",
     role: "Team Lead / Frontend Developer",
-    bio: "Computer Science student at SFSU graduating in December. My interests are UI/UX Design and Front End Development.",
+    bio: "Computer Science student at SFSU graduating Fall 2026. My interests are UI/UX Design and Front End Development.",
   },
   daniel: {
     name: "Daniel Jose Dacumos",
@@ -44,23 +46,49 @@ function AboutPage() {
 
   if (!member) {
     return (
-      <div className="about-page">
-        <h1>Team member not found</h1>
-        <Link to="/team">Back to Team Page</Link>
-      </div>
+        <main className="gator-member-page">
+          <h1>Team member not found</h1>
+          <Link to="/team" className="gator-member-back">
+            ← Back to Our Team
+          </Link>
+        </main>
     );
   }
 
-  return (
-    <div className="about-page">
-      <h1>{member.name}</h1>
-      <h2>{member.role}</h2>
-      <p>{member.bio}</p>
+  const initials = member.name
+      .split(" ")
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join("");
 
-      <Link to="/team">
-        <button>Back to Team Page</button>
-      </Link>
-    </div>
+  return (
+      <main className="gator-member-page">
+        <Link to="/team" className="gator-member-back">
+          ← Back to Our Team
+        </Link>
+
+        <article className="gator-member-profile">
+          <div className="gator-member-avatar" aria-hidden="true">
+            {initials}
+          </div>
+
+          <span className="gator-team-eyebrow">
+          GATORAID · TEAM 04
+        </span>
+
+          <h1>{member.name}</h1>
+          <p className="gator-member-role">{member.role}</p>
+
+          <div className="gator-member-divider" />
+
+          <h2>About Me</h2>
+          <p className="gator-member-bio">{member.bio}</p>
+
+          <Link to="/team" className="gator-member-button">
+            Meet the Rest of the Team
+          </Link>
+        </article>
+      </main>
   );
 }
 

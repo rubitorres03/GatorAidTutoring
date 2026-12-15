@@ -1,0 +1,339 @@
+.student-calendar-page {
+    --calendar-purple: #422b85;
+    --calendar-gold: #ffd34e;
+    --calendar-border: #c7b9e3;
+    --calendar-muted: #685e76;
+
+    min-height: 75vh;
+    background: #f7f5fa;
+    color: #302447;
+}
+
+.student-calendar-page * {
+    box-sizing: border-box;
+}
+
+.student-calendar-hero {
+    background: #6756a1;
+    text-align: center;
+    padding: 42px 20px;
+    color: white;
+}
+
+.student-calendar-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.student-calendar-hero p {
+    color: var(--calendar-gold);
+    margin: 0;
+    font-weight: 600;
+}
+
+.student-calendar-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px 60px;
+}
+
+.student-calendar-back {
+    display: inline-block;
+    color: var(--calendar-purple);
+    font-weight: 600;
+    margin-bottom: 24px;
+    text-decoration: none;
+}
+
+.student-calendar-back:hover {
+    text-decoration: underline;
+}
+
+.student-calendar-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.student-calendar-summary > div {
+    background: white;
+    border: 1px solid var(--calendar-border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.student-calendar-summary strong {
+    display: block;
+    font-size: 2rem;
+    color: var(--calendar-purple);
+}
+
+.student-calendar-summary span {
+    display: block;
+    margin-top: 6px;
+    color: var(--calendar-muted);
+}
+
+.student-calendar-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.student-calendar-panel {
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--calendar-border);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.student-calendar-panel h2 {
+    margin: 0 0 22px;
+    color: var(--calendar-purple);
+    font-size: 1.3rem;
+}
+
+.student-calendar-page .react-calendar {
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    background: white;
+    font-family: inherit;
+}
+
+.student-calendar-page .react-calendar button {
+    font-family: inherit;
+    margin: 0;
+    border-radius: 8px;
+    color: var(--calendar-purple);
+}
+
+.student-calendar-page .react-calendar__navigation {
+    margin-bottom: 14px;
+}
+
+.student-calendar-page .react-calendar__navigation button {
+    font-weight: 700;
+}
+
+.student-calendar-page .react-calendar__month-view__weekdays {
+    color: var(--calendar-muted);
+    font-size: 0.75rem;
+}
+
+.student-calendar-page .react-calendar__month-view__weekdays abbr {
+    text-decoration: none;
+}
+
+.student-calendar-page .react-calendar__tile {
+    min-height: 64px;
+    padding: 8px 2px;
+    font-size: 0.95rem;
+}
+
+.student-calendar-page .react-calendar__tile--now {
+    background: #f1eafa;
+    font-weight: 700;
+}
+
+.student-calendar-page .react-calendar__tile.has-session {
+    background: #fff3c4;
+    font-weight: 700;
+}
+
+.student-calendar-page .react-calendar__tile--active,
+.student-calendar-page .react-calendar__tile--active:hover,
+.student-calendar-page .react-calendar__tile--active:focus {
+    background: var(--calendar-purple);
+    color: white;
+}
+
+.student-calendar-page .react-calendar__month-view__days__day--neighboringMonth {
+    color: #81798e;
+}
+
+.student-calendar-marker {
+    display: block;
+    font-size: 0.62rem;
+    margin-top: 5px;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.student-calendar-legend {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--calendar-muted);
+    margin: 20px 0 0;
+}
+
+.student-calendar-legend span {
+    display: inline-block;
+    background: var(--calendar-gold);
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+.student-calendar-session {
+    background: #f8f6fb;
+    border: 1px solid #e4ddef;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.student-calendar-session-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.student-calendar-session h3 {
+    color: var(--calendar-purple);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.student-calendar-session p {
+    margin: 6px 0;
+    font-size: 0.9rem;
+}
+
+.student-calendar-status {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 5px 12px;
+}
+
+.student-calendar-status.is-confirmed {
+    background: var(--calendar-purple);
+    color: white;
+}
+
+.student-calendar-status.is-pending {
+    background: #ffe98a;
+    color: #493568;
+}
+
+.student-calendar-empty {
+    text-align: center;
+    padding: 36px 10px;
+}
+
+.student-calendar-empty h3 {
+    color: var(--calendar-purple);
+    font-size: 1.05rem;
+}
+
+.student-calendar-empty p {
+    color: var(--calendar-muted);
+    line-height: 1.6;
+}
+
+.student-calendar-empty a,
+.student-calendar-error button {
+    display: inline-block;
+    background: var(--calendar-purple);
+    color: white;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.student-calendar-upcoming {
+    margin-top: 24px;
+}
+
+.student-calendar-agenda-item > button {
+    background: transparent;
+    color: var(--calendar-purple);
+    border: 0;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    padding: 8px 0;
+}
+
+.student-calendar-error {
+    border: 1px solid #e7a5a5;
+    background: #fff3f3;
+    color: #8c2424;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.student-calendar-error a {
+    margin-left: 16px;
+}
+
+.student-calendar-page button:focus-visible,
+.student-calendar-page a:focus-visible {
+    outline: 3px solid #8f72d5;
+    outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+    .student-calendar-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .student-calendar-content {
+        padding: 20px 12px 40px;
+    }
+
+    .student-calendar-panel {
+        padding: 14px;
+    }
+
+    .student-calendar-summary {
+        gap: 10px;
+    }
+
+    .student-calendar-summary > div {
+        padding: 16px;
+    }
+
+    .student-calendar-page .react-calendar__tile {
+        min-height: 52px;
+    }
+}
+
+.student-calendar-page .student-calendar-hero h1 {
+    color: #ffffff;
+}
+
+.student-calendar-page .react-calendar__tile--active,
+.student-calendar-page .react-calendar__tile--active abbr,
+.student-calendar-page .react-calendar__tile--active span {
+    color: #ffffff;
+}
+
+.student-calendar-page .react-calendar__tile--active.has-session {
+    background: var(--calendar-purple);
+    color: #ffffff;
+}
+
+.student-calendar-session .student-calendar-course {
+    color: #685e76;
+    font-size: 0.85rem;
+    font-weight: 500;
+}

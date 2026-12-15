@@ -1,25 +1,59 @@
-const { findAllListings } = require("../repositories/listingRepository");
+const { findAllListings, findListingById, findMyListings } 
+    = require("../repositories/listingRepository");
 
-async function searchListings(search = "", category = "") {
-    // const searchTerm = search.toLowerCase();
-    // const categoryTerm = category.toLowerCase();
+function errorWithStatus(msg, status) {
+    const error = new Error(msg);
+    error.status = status;
+    return error;
+}
 
-    // const listings = await findAllListings();
+function validId(value) {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
 
-    // return listings.filter((listing) => {
-    //     const matchesSearch =
-    //         listing.title.toLowerCase().includes(searchTerm) ||
-    //         listing.description.toLowerCase().includes(searchTerm);
+async function searchListings(search = "", course = "", filters = {}) {
 
-    //     const matchesCategory =
-    //         listing.category.toLowerCase() === categoryTerm;
+    return findAllListings(search, course, filters);
+}
 
-    //     return (!searchTerm || matchesSearch) &&
-    //         (!categoryTerm || matchesCategory);
-    // });
-    return findAllListings(search, category);
+//---Receive submission from createListing form---//
+
+async function createListing(listingData) {
+    const response = await fetch("/api/listings",
+        {
+            method: "POST",
+            headers:
+            {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(listingData),
+        }
+    );
+
+    if(!response.ok)
+    {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create listing");
+    }
+
+    return await response.json();
+}
+
+async function getMyListings(tutorAccId) {
+    const validTutorId = validId(tutorAccId);
+
+    // check tutor id is valid
+    if(!validTutorId) {
+        throw errorWithStatus("Invalid tutor account ID.", 400);
+    }
+
+    return findMyListings(validTutorId);
 }
 
 module.exports = {
-    searchListings
+    searchListings,
+    createListing,
+    getListingById: findListingById,
+    getMyListings
 };

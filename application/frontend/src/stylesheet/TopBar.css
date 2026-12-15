@@ -1,46 +1,140 @@
 .top-bar {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  background-color: #121212;
-  border-bottom: 1px solid white;
+  width: 100%;
+  background-color: var(--purple);
 }
 
 .top-bar-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 24px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  height: 48px;
-  margin: 0;
-  padding: 0 24px;
-  box-sizing: border-box;
+  align-items: center;
+  gap: 20px;
 }
 
 .brand {
+  flex-shrink: 0;
   color: white;
-  font-family: Georgia, serif;
-  font-size: 18px;
+  font-size: 22px;
+  font-weight: bold;
   text-decoration: none;
+}
+
+.brand-mark,
+.brand span:last-child {
+  color: var(--gold-2);
 }
 
 .navigation {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex: 1;
+  gap: 24px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.navigation a {
+.rightSide {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.top-bar .navigation a,
+.top-bar .navigation .top-bar-logout {
   color: white;
-  font-size: 14px;
   text-decoration: none;
+  font: inherit;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
 }
 
-.navigation a:hover {
-  color: #b9a9ff;
+.top-bar .navigation a:hover,
+.top-bar .navigation a.active,
+.top-bar .navigation .top-bar-logout:hover {
+  color: var(--gold-2);
+  background: transparent;
+  text-decoration: none;
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+  transform: none;
 }
 
-.navigation a.active {
-  color: #b9a9ff;
+.top-bar-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.top-bar-menu-toggle:focus-visible,
+.top-bar-logout:focus-visible,
+.navigation a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 4px;
+}
+
+@media (max-width: 850px) {
+  .top-bar-content {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 12px 20px;
+  }
+
+  .top-bar-menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .navigation {
+    display: none;
+    flex: 0 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    padding-top: 8px;
+  }
+
+  .navigation.navigation-open {
+    display: flex;
+  }
+
+  .navigation li,
+  .rightSide {
+    width: 100%;
+  }
+
+  .rightSide {
+    margin-left: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .top-bar .navigation a,
+  .top-bar .navigation .top-bar-logout {
+    display: block;
+    padding: 12px 8px;
+    text-align: left;
+  }
 }

@@ -1,0 +1,848 @@
+.student-dashboard {
+    min-height: 100vh;
+    background-color: #f8f7fc;
+}
+
+.dashboard-header-hero {
+    background-color: var(--purple);
+    padding: 40px 24px;
+    text-align: left;
+}
+
+.dashboard-hero-content {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.dashboard-eyebrow {
+    color: var(--gold-2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.dashboard-header-hero h1 {
+    color: white;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin: 12px 0 8px;
+}
+
+.dashboard-header-hero p {
+    color: #e5dff5;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 400;
+    margin: 0;
+}
+
+
+.dashboard-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 24px 50px;
+}
+
+.dashboard-section > h2 {
+    color: var(--purple);
+    font-size: 21px;
+    margin: 0 0 18px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dashboard-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.dashboard-card {
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-card h3 {
+    color: var(--purple);
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.dashboard-card p {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.dashboard-card a {
+    display: inline-block;
+    color: var(--purple-2);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.dashboard-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.dashboard-card-title h3 {
+    margin: 0;
+}
+
+.find-tutor-card,
+.tutor-application-card,
+.create-listing-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: var(--purple);
+    border-color: var(--purple);
+}
+
+.dashboard-card.find-tutor-card h3,
+.dashboard-card.tutor-application-card h3,
+.dashboard-card.create-listing-card h3 {
+    color: white;
+}
+
+.dashboard-card.find-tutor-card p,
+.dashboard-card.tutor-application-card p,
+.dashboard-card.create-listing-card p {
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 18px;
+}
+
+.dashboard-card a.dashboard-button {
+    display: inline-block;
+    background-color: var(--gold-2);
+    color: var(--purple);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: auto;
+    transition: filter 0.2s ease;
+}
+
+.dashboard-card a.dashboard-button:hover {
+    filter: brightness(1.08);
+}
+
+.session-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.session-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    background-color: #f8f7fc;
+    border-radius: 8px;
+}
+
+.session-count {
+    color: var(--purple);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.session-label {
+    color: var(--rock);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.add-session-link {
+    position: relative;
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border: 2px solid var(--purple);
+    border-radius: 50%;
+    background-color: transparent;
+    box-sizing: border-box;
+}
+
+.add-session-link::before,
+.add-session-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background-color: var(--purple);
+    border-radius: 2px;
+    transform: translate(-50%, -50%);
+}
+
+.add-session-link::before {
+    width: 12px;
+    height: 2px;
+}
+
+.add-session-link::after {
+    width: 2px;
+    height: 12px;
+}
+
+.add-session-link:hover {
+    background-color: rgba(75, 39, 116, 0.08);
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.profile-card p {
+    margin-bottom: 18px;
+}
+
+.profile-card a.manage-profile-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: auto;
+    padding: 12px 16px;
+
+    border: 1px solid var(--purple);
+    border-radius: 8px;
+
+    background-color: transparent;
+    color: var(--purple);
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.profile-card a.manage-profile-button:hover {
+    background-color: var(--purple);
+    color: white;
+}
+
+.manage-profile-button span:last-child {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.dashboard-messages {
+    margin-top: 18px;
+    padding: 20px;
+}
+
+.dashboard-card.find-tutor-card a.dashboard-button:hover,
+.dashboard-card.tutor-application-card a.dashboard-button:hover,
+.dashboard-card.create-listing-card a.dashboard-button:hover {
+    filter: brightness(1.08);
+}
+.dashboard-loading {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 70px 24px;
+    color: var(--rock);
+}
+
+
+.dashboard-panel {
+    margin-top: 24px;
+    padding: 28px;
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 16px;
+}
+
+.dashboard-panel h3 {
+    color: var(--purple);
+    margin: 0 0 16px;
+}
+
+.dashboard-panel-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dashboard-panel-title .dashboard-link {
+    text-decoration: none;
+}
+
+.dashboard-empty {
+    color: var(--rock);
+    margin: 0;
+}
+
+.session-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.dashboard-panel > .session-list,
+.tutor-session-groups {
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 4px;
+    scrollbar-color: var(--purple-3) transparent;
+}
+
+.dashboard-panel > h3 ~ .session-list,
+.tutor-session-groups {
+    max-height: 600px;
+}
+
+.tutor-session-groups:empty {
+    display: none;
+}
+
+.session-card {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--page-bg);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.session-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.session-card-header h4 {
+    margin: 0;
+    color: var(--purple);
+    font-size: 17px;
+}
+
+.session-card-header h4 a {
+    color: inherit;
+}
+
+.session-meta {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.session-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.session-action {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--purple-3);
+    border-radius: 10px;
+    background: white;
+    color: var(--purple);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.session-action--primary {
+    background-color: var(--purple);
+    border-color: var(--purple);
+    color: white;
+}
+
+.session-action--danger {
+    border-color: var(--bridge);
+    color: var(--bridge);
+}
+
+.session-action:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.session-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.session-action:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.session-hint {
+    color: var(--rock);
+    font-size: 13px;
+}
+
+.session-error {
+    margin: 10px 0 0;
+    color: var(--bridge);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.listing-schedule {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--rock);
+    font-size: 14px;
+}
+
+
+.status-badge {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: var(--border);
+    color: var(--text);
+}
+
+.status-badge.status-badge--requested,
+.status-badge.status-badge--pending {
+    background-color: var(--gold-3);
+    color: var(--purple);
+}
+
+.status-badge.status-badge--confirmed {
+    background-color: var(--purple);
+    color: white;
+}
+
+.status-badge.status-badge--completed,
+.status-badge.status-badge--approved {
+    background-color: var(--forest);
+    color: white;
+}
+
+.status-badge.status-badge--rejected {
+    background-color: var(--bridge);
+    color: white;
+}
+
+.status-badge.status-badge--cancelled,
+.status-badge.status-badge--removed {
+    background-color: var(--border);
+    color: var(--rock);
+}
+
+@media (max-width: 480px) {
+    .dashboard-panel {
+        padding: 20px;
+    }
+
+    .session-card-header {
+        align-items: flex-start;
+    }
+
+    .session-action {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+}
+.dashboard-messages h2 {
+    color: var(--purple);
+    font-size: 22px;
+    margin: 0 0 8px;
+}
+
+.dashboard-messages .message-intro {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 850px) {
+
+    .dashboard-grid,
+    .dashboard-action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-section {
+        padding: 20px;
+    }
+
+    
+}
+
+@media (max-width: 480px) {
+
+    .dashboard-section {
+        padding: 16px;
+    }
+
+    .dashboard-card {
+        padding: 16px;
+    }
+
+    .session-stat {
+        padding: 12px;
+    }
+
+    .session-count {
+        font-size: 26px;
+    }
+
+    .dashboard-card a.dashboard-button {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
+
+.student-dashboard .profile-view-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 20px;
+    flex-wrap: wrap;
+}
+
+.student-dashboard .profile-view-toggle button {
+    padding: 12px 24px;
+    border: 2px solid var(--purple);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--purple);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.student-dashboard .profile-view-toggle button.active {
+    background-color: var(--purple);
+    color: white;
+}
+
+.student-dashboard .profile-view-toggle button:hover {
+    opacity: 0.85;
+}
+
+.student-dashboard .profile-view-toggle button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .student-dashboard .profile-view-toggle {
+        padding: 20px 16px;
+        gap: 10px;
+    }
+
+    .student-dashboard .profile-view-toggle button {
+        flex: 1 1 150px;
+        min-width: 0;
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+}
+
+.session-summary-row,
+.session-date-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.session-summary-row {
+    justify-content: space-between;
+}
+
+.session-date-row {
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 8px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.status-badge {
+    border-radius: 5px;
+    padding: 4px 8px;
+}
+
+.status-badge.status-badge--cancelled,
+.status-badge.status-badge--canceled {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.status-badge.status-badge--rejected {
+    background-color: #b42318;
+    color: white;
+}
+
+.status-badge.status-badge--complete {
+    background-color: var(--forest);
+    color: white;
+}
+
+.status-badge-toggle,
+.listing-schedule-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+.status-chevron {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-bottom: 3px;
+}
+
+[aria-expanded="true"] > .status-chevron {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+}
+
+.listing-schedule-toggle {
+    margin-left: auto;
+    background-color: transparent;
+    color: var(--purple);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 0;
+}
+
+.status-badge-toggle:focus-visible,
+.listing-schedule-toggle:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+.session-reason {
+    background-color: #fff1f0;
+    color: #8b2929;
+    border: 1px solid #e8baba;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.session-reason p {
+    margin: 4px 0 0;
+}
+
+.session-reason[hidden] {
+    display: none;
+}
+
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    row-gap: 8px;
+    align-items: center;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child h3 {
+    grid-column: 1;
+    margin: 0;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child p {
+    grid-column: 1;
+    margin: 0;
+}
+
+.dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child .dashboard-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-action-grid > :is(.find-tutor-card, .create-listing-card):only-child .dashboard-button {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+        margin-top: 6px;
+    }
+}
+
+@media (max-width: 850px) {
+    .dashboard-header-hero {
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-header-hero {
+        padding: 24px 16px;
+    }
+
+    .dashboard-header-hero h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-header-hero p {
+        font-size: 14px;
+    }
+}
+/* Grouped Tutor Sessions */
+
+.tutor-session-group {
+    border: 1px solid var(--purple-3);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #f8f7fc;
+}
+
+.tutor-session-group:last-child {
+    margin-bottom: 0;
+}
+
+.tutor-session-group-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--purple-3);
+}
+
+.tutor-session-group-header h4 {
+    color: var(--purple);
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.tutor-session-group-header p {
+    font-size: 14px;
+    color: var(--text);
+    margin: 5px 0;
+}
+
+.tutor-session-group .session-list {
+    margin: 0;
+    padding: 0;
+}
+
+.tutor-session-group .session-card {
+    background: white;
+}
+
+@media (max-width: 700px) {
+    .tutor-session-group {
+        padding: 12px;
+    }
+
+    .tutor-session-group-header h4 {
+        font-size: 16px;
+    }
+}
+
+.tutor-session-header-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tutor-session-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tutor-session-section-heading h5 {
+    margin: 0;
+    color: var(--purple);
+    font-size: 15px;
+}
+
+.tutor-session-queue-heading {
+    border-top: 1px solid var(--purple-3);
+    padding-top: 14px;
+    margin-top: 16px;
+}
+
+/* Dashboard lists grow to three entries, then scroll. */
+.student-dashboard .session-list,
+.student-dashboard .tutor-session-groups {
+    overflow-y: auto;
+    scrollbar-color: var(--purple-3) transparent;
+    box-sizing: border-box;
+    align-content: start;
+}
+
+.dashboard-messages .message-inbox {
+    overflow-y: auto;
+    scrollbar-color: var(--purple-3) transparent;
+    box-sizing: border-box;
+}
+
+.dashboard-messages .message-inbox th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}

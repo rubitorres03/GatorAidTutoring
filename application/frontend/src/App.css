@@ -1,61 +1,315 @@
-.team-page {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 40px;
-  text-align: center;
-}
-
-
-h1, h2, div, p {
-  margin-bottom: 50px;
-}
-
-.team-members {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 30px;
-}
-
-.team-members button {
-  padding: 15px 25px;
-  font-size: 16px;
-  cursor: pointer;
-}
+/*==========================================*/
 
 .about-page {
-  max-width: 600px;
-  margin: 80px auto;
-  padding: 40px;
-  text-align: center;
-
+    max-width: 650px;
+    margin: 60px auto;
+    padding: 40px;
+    text-align: center;
+    background-color: white;
+    border: 1px solid var(--purple-3);
+    border-radius: 16px;
 }
 
 .about-page h1 {
-  margin-bottom: 25px;
+    color: var(--purple-2);
+    font-size: clamp(28px, 4vw, 40px);
+    margin: 0 0 16px;
 }
 
 .about-page h2 {
-  font-size: 20px;
-  font-weight: normal;
-  margin-bottom: 25px;
+    color: var(--purple);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 24px;
 }
 
 .about-page p {
-  line-height: 1.6;
-  margin-bottom: 30px;
+    color: var(--rock);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 30px;
 }
 
 .about-page button {
-  padding: 12px 20px;
-  cursor: pointer;
+    background-color: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
 
+.about-page button:hover {
+    filter: brightness(1.20);
+}
 
-button {
-  padding: 12px 20px;
-  cursor: pointer;
+.about-page button:active {
+    transform: scale(0.97);
+}
+
+@media (max-width: 700px) {
+    .about-page {
+        margin: 30px 16px;
+        padding: 30px 20px;
+    }
+}
+
+/*==========================================*/
+
+.gator-team-hero {
+    background-color: var(--purple);
+}
+
+.team-background {
+    width: 100%;
+    background-color: white;
+    padding: 35px 24px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.team-background h1 {
+    color: var(--purple);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-align: center;
+}
+
+/* gold letters */
+.team-aid {
+    color: #b58400;
+}
+
+/* semester info */
+.team-background p {
+    color: black;
+    font-size: 15px;
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.team-container {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 50px 24px 125px;
+    text-align: center;
+}
+
+.team-container h2 {
+    color: var(--purple);
+    font-size: 28px;
+    margin: 0 0 40px;
+}
+
+.team-members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px 20px;
+}
+
+.team-members > a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    flex: 0 0 calc((100% - 60px) /4);
+    min-height: 0;
+    padding: 22px 16px;
+    box-sizing: border-box;
+    background-color: #f0eafa !important;
+    border: 1px solid #d8cde9;
+    border-radius: 20px;
+    text-decoration: none;
+    
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* circle initials */
+.team-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background-color: white;
+    color: var(--purple);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+/*team member name*/
+.team-member-name {
+    color: var(--purple);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/*team member role*/
+.team-member-role {
+    color: #625c70;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+    
+
+.team-members > a:hover {
+    transform: translateY(-4px);
+    border-color: var(--purple-2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
+}
+
+.team-members > a:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.team-page {
+    background-color: white;
+    width: 100%
+}
+
+@media (max-width: 700px) {
+    .team-members {
+        grid-template-columns: 1fr;
+    }
+}
+/* responsive refinements/additions for team grid and member bios ;p */
+.team-background,
+.team-container,
+.about-page {
+    min-width: 0;
+}
+
+.team-background h1,
+.team-background p,
+.team-container h2,
+.team-members > a,
+.about-page h1,
+.about-page h2,
+.about-page p {
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+    .team-members {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .team-container {
+        padding-block: 48px;
+    }
+}
+
+@media (max-width: 700px) {
+    .team-background {
+        padding: 28px 18px;
+    }
+
+    .team-background h1 {
+        font-size: 28px;
+    }
+
+    .team-background p {
+        font-size: 15px;
+    }
+
+    .team-container {
+        padding: 40px 16px;
+    }
+
+    .team-members > a {
+        min-height: 76px;
+        padding: 16px;
+    }
+
+    .about-page {
+        margin: 24px 16px;
+        padding: 24px 18px;
+    }
+
+    .team-background p {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    .team-background {
+        padding-inline: 14px;
+    }
+
+    .team-container {
+        padding-inline: 12px;
+    }
+
+    .team-members {
+        gap: 12px;
+    }
+
+    .about-page {
+        margin-inline: 12px;
+        padding-inline: 14px;
+    }
+
+    .about-page button {
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 950px) {
+    .team-members > a {
+        flex-basis: calc((100% - 20px) / 2);
+    }
+}
+
+@media (max-width: 700px) {
+    .team-members {
+        gap: 12px;
+    }
+
+    .team-members > a {
+        flex-basis: calc((100% - 12px) / 2);
+        padding: 18px 12px;
+    }
+
+    .team-avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+    }
+
+    .team-member-name {
+        font-size: 14px;
+    }
+
+    .team-member-role {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-members > a {
+        transition: none;
+    }
+
+    .team-members > a:hover,
+    .team-members > a:active {
+        transform: none;
+    }
 }
 
 
