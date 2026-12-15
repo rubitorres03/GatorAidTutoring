@@ -12,8 +12,7 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
 
     if (reason && onToggle) {
         return (
-            <button type="button" className={`${className} status-badge-toggle`}
-                aria-expanded={expanded} aria-controls={reasonId} onClick={onToggle}>
+            <button type="button" className={`${className} status-badge-toggle`} aria-expanded={expanded} aria-controls={reasonId} onClick={onToggle}>
                 {label}<span className="status-chevron" aria-hidden="true" />
             </button>
         );
@@ -22,7 +21,7 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
     return <span className={className}>{label}</span>;
 }
 
-export function SessionCard({ appointment, perspective, error, children }) {
+export function SessionCard({ appointment, perspective, error, children, compact = false }) {
     const [expanded, setExpanded] = useState(false);
     const reasonId = useId();
     const isTutorView = perspective === "tutor";
@@ -34,10 +33,14 @@ export function SessionCard({ appointment, perspective, error, children }) {
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
     let descriptionId;
+    let title = appointment.listing_title || "Direct session";
 
     if (isTutorView) {
         person = appointment.student_name;
         personLabel = "Student";
+    }
+    if (compact && isTutorView) {
+        title = person;
     }
     if (!isTutorView && status === "Requested") {
         statusLabel = "In queue";
@@ -55,25 +58,28 @@ export function SessionCard({ appointment, perspective, error, children }) {
     return (
         <li className="session-card" aria-describedby={descriptionId}>
             <div className="session-card-header">
-                <h4>{appointment.listing_title || "Direct session"}</h4>
+                <h4>{title}</h4>
                 <StatusBadge status={status} label={statusLabel} reason={reason}
                     expanded={expanded} onToggle={() => setExpanded(!expanded)} reasonId={reasonId} />
             </div>
-            <div className="session-summary-row">
-                <p className="session-meta">
-                    {appointment.course && `${appointment.course.code} · `}
-                    {appointment.session_modality && `${appointment.session_modality} · `}
-                    {appointment.session_length} min
-                </p>
-                <p className="session-meta">
-                    {personLabel}: {isTutorView && <Link to={`/students/${appointment.student_account_id}`}>{person}</Link>}
-                    {!isTutorView && person}
-                </p>
-            </div>
-            <div className="session-date-row">
-                <span>{formatDate(appointment.appointment_date)}</span>
-                <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
-            </div>
+            {!compact && (
+                <>
+                    <div className="session-summary-row">
+                        <p className="session-meta">
+                            {appointment.course && `${appointment.course.code} · `}
+                            {appointment.session_modality && `${appointment.session_modality} · `}
+                            {appointment.session_length} min
+                        </p>
+                        <p className="session-meta">
+                            {personLabel}: {person}
+                        </p>
+                    </div>
+                    <div className="session-date-row">
+                        <span>{formatDate(appointment.appointment_date)}</span>
+                        <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
+                    </div>
+                </>
+            )}
             {reason && <div id={reasonId} className="session-reason" hidden={!expanded}>
                 <strong>{reasonLabel}</strong><p>{reason}</p>
             </div>}

@@ -341,7 +341,10 @@ function MessagePage({ mode, embedded = false, listingMode = false,
                       <td>{item.subject || item.major}</td>
 
                       {showConversations && (
-                        <td>{item.reply && "Replied"}{!item.reply && "Awaiting Reply"}</td>
+                        <td>
+                          {item.reply && <span className="message-status message-status--replied">Replied</span>}
+                          {!item.reply && <span className="message-status message-status--awaiting">Awaiting Reply</span>}
+                        </td>
                       )}
 
                       {showConversations && (

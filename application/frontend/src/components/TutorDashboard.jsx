@@ -154,6 +154,10 @@ function ListingCard({ listing }) {
     if (listing.course) {
         course = `${listing.course.code} – ${listing.course.name}`;
     }
+    let statusLabel = listing.approval_status;
+    if (statusLabel === "Approved") {
+        statusLabel = "Posted";
+    }
     if (listing.approval_status === "Rejected") {
         reason = listing.rejection_reason;
     }
@@ -166,7 +170,7 @@ function ListingCard({ listing }) {
         <li className="session-card">
             <div className="session-card-header">
                 <h4>{listing.title}</h4>
-                <StatusBadge status={listing.approval_status} reason={reason}
+                <StatusBadge status={listing.approval_status} label={statusLabel} reason={reason}
                     expanded={reasonOpen} onToggle={() => setReasonOpen(!reasonOpen)} reasonId={reasonId} />
             </div>
             <p className="session-meta">{course} · {listing.session_modality} · {listing.session_length} min</p>
