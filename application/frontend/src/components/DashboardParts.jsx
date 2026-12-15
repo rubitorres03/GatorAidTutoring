@@ -1,4 +1,3 @@
-import { useState, useId } from "react";
 import { Link } from "react-router-dom";
 import MessagePage from "../pages/MessagePage";
 import { formatDate, formatTime } from "../utils/formatDateTime";
@@ -22,14 +21,10 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
 }
 
 export function SessionCard({ appointment, perspective, error, children, compact = false }) {
-    const [expanded, setExpanded] = useState(false);
-    const reasonId = useId();
     const isTutorView = perspective === "tutor";
     const errorId = `session-${appointment.appointment_id}-error`;
     const status = appointment.appointment_status;
     let statusLabel = status;
-    let reason = "";
-    let reasonLabel = "Cancellation Reason";
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
     let descriptionId;
@@ -45,12 +40,6 @@ export function SessionCard({ appointment, perspective, error, children, compact
     if (!isTutorView && status === "Requested") {
         statusLabel = "In queue";
     }
-    if (status === "Cancelled") {
-        reason = appointment.cancellation_reason;
-    } else if (status === "Rejected") {
-        reason = appointment.rejection_reason;
-        reasonLabel = "Rejection Reason";
-    }
     if (error) {
         descriptionId = errorId;
     }
@@ -59,8 +48,7 @@ export function SessionCard({ appointment, perspective, error, children, compact
         <li className="session-card" aria-describedby={descriptionId}>
             <div className="session-card-header">
                 <h4>{title}</h4>
-                <StatusBadge status={status} label={statusLabel} reason={reason}
-                    expanded={expanded} onToggle={() => setExpanded(!expanded)} reasonId={reasonId} />
+                <StatusBadge status={status} label={statusLabel} />
             </div>
             {!compact && (
                 <>
@@ -80,9 +68,7 @@ export function SessionCard({ appointment, perspective, error, children, compact
                     </div>
                 </>
             )}
-            {reason && <div id={reasonId} className="session-reason" hidden={!expanded}>
-                <strong>{reasonLabel}</strong><p>{reason}</p>
-            </div>}
+
             {children && <div className="session-actions">{children}</div>}
             {error && <p id={errorId} className="session-error" role="alert">{error}</p>}
         </li>
