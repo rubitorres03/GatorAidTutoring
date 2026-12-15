@@ -53,3 +53,29 @@ h1, h2, h3 {
 button, input, select {
   font: inherit;
 }
+
+
+/* Static academic project identification banner shown above the top bar */
+.university-project-banner {
+    background: #F5F2FA;
+    color: var(--purple);
+    border-bottom: 1px solid var(--gold);
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    overflow-wrap: anywhere;
+}
+
+.university-project-banner strong {
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    .university-project-banner {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+}

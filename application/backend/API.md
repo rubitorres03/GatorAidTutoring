@@ -1,6 +1,9 @@
 
 # GatorAid API
 
+A request body that is not valid JSON answers **400**
+`{ "error": "Request body must be valid JSON." }` on every endpoint.
+
 # Listing Search
 
 ## GET /api/listings
@@ -19,7 +22,7 @@ list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`). At most 40 characters after trimming |
+| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`). At most 40 characters after trimming. `%` and `_` match only themselves, not any text |
 | course | string | Exact course code, e.g. `CSC 220` |
 | department | list | Exact department names, e.g. `Computer Science` |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return listings offered `Both` ways |
@@ -108,6 +111,17 @@ No login needed. Registration requires the terms and conditions to be accepted:
 
 - **400**: `{ "error": "You must accept the terms and conditions." }`
 
+## POST /api/register (name and major)
+
+Both are required:
+
+| Field | Type | Description |
+|---|---|---|
+| name | string | 1-50 characters after trimming. Letters from any alphabet (accented letters included), with words joined by one space, hyphen or apostrophe (`'` or `’`). No digits or symbols |
+| major | string | 1-100 characters after trimming |
+
+- **400**: `{ "error": "Enter valid name, major, and SFSU email." }`. No account is created.
+
 ## POST /api/register (course and tag picks)
 
 Registration also accepts two optional fields, saved together with the
@@ -128,8 +142,8 @@ account). Send every field: the form shows them all.
 
 | Field | Type | Rule |
 |---|---|---|
-| name | string | 1-50 characters after trimming |
-| major | string or null | Up to 100 characters; null or blank clears it |
+| name | string | 1-50 characters after trimming; the same letters-only rule as `POST /api/register` |
+| major | string | 1-100 characters after trimming; required |
 | account_bio | string or null | Up to 500 characters; null or blank clears it |
 | course_ids | number[] | May be empty |
 | tag_ids | number[] | May be empty |
@@ -246,7 +260,7 @@ tutor matches a list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile. At most 40 characters after trimming |
+| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile. At most 40 characters after trimming. `%` and `_` match only themselves, not any text |
 | course | string | Exact course code on the tutor profile, e.g. `CSC 220` |
 | department | list | Exact department names of courses on the tutor profile |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return tutors offering `Both` |
@@ -356,6 +370,46 @@ Login required. One session, only if the logged-in account is its student.
 - **400**: `{ "error": "Invalid appointment ID." }`
 - **404**: `{ "error": "Appointment not found." }`, also when the session belongs to another student.
 
+## POST /api/me/tutor-appointments/:id/decline
+
+Login required. The logged-in tutor declines a student in one of their
+sessions: one waiting in the queue (Requested) or one already Confirmed.
+The appointment becomes Cancelled. Declining a Confirmed student reopens
+the spot, so the tutor can accept someone else from the queue.
+
+- **200**: the appointment, with `"appointment_status": "Cancelled"`
+- **400**: `{ "error": "Invalid appointment ID." }`
+- **404**: `{ "error": "Appointment not found." }`, also when the appointment belongs to another tutor.
+- **409**: `{ "error": "Only requested or confirmed appointments can be declined." }`
+
+## POST /api/me/tutor-appointments/:id/cancel-session
+
+Login required. The logged-in tutor cancels a whole session, whether or not
+a student is confirmed. `:id` is any Requested or Confirmed appointment in
+the session; a session is one listing, date and start time.
+
+For a listing session, in one transaction:
+
+- The date is taken out of the listing's schedule (its AVAILABILITY row),
+  so it is no longer offered:
+  - a one-time row is deleted;
+  - the row's first date: its start date moves to the next date of the
+    pattern (+1 day Daily, +7 Weekly, +14 Biweekly);
+  - the row's last date: its end date moves to the day before;
+  - a date in the middle: the row is split in two. The first keeps its
+    start date and ends the day before; the second starts on the next date
+    of the pattern and keeps the original end date (or no end date).
+- Every Requested or Confirmed appointment in the session becomes
+  Cancelled. The rows are kept, so students still see what happened.
+
+For a direct session (no listing) there is no schedule to change, so only
+that appointment becomes Cancelled.
+
+- **200**: the appointment named by `:id`, with `"appointment_status": "Cancelled"` and `cancelled_appointments`, the number of appointments cancelled
+- **400**: `{ "error": "Invalid appointment ID." }`
+- **404**: `{ "error": "Appointment not found." }`, also when the appointment belongs to another tutor.
+- **409**: `{ "error": "Only a session with a requested or confirmed appointment can be cancelled." }`
+
 ## POST /api/reviews/appointments/:appointmentId
 
 Login required. The session's student rates its tutor, once per Completed
@@ -366,7 +420,7 @@ Body:
 
 | Field | Rule |
 |---|---|
-| rating | Whole number from 1 to 5 |
+| rating | A JSON number: a whole number from 1 to 5. Text such as `"4"`, `true` and arrays are refused |
 | reviewText | Optional; trimmed; at most 600 characters. Empty is saved as null |
 
 - **201**: `{ "review_id": 4, "appointment_id": 7, "review_rating": 5, "review_text": "...", "approval_status": "Pending" }`

@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
@@ -154,7 +155,7 @@ function CreateTutorProfilePage() {
         return (
             <main className="create-tutor-page">
                 <div className="create-tutor-container">
-                    <p role="status">Loading...</p>
+                    <Loading />
                 </div>
             </main>
         );

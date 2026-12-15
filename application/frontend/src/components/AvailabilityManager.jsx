@@ -1,3 +1,4 @@
+import Loading from "./Loading";
 import { useEffect, useState } from "react";
 import { getMyGeneralAvailability, saveMyGeneralAvailability } from "../services/availabilityService";
 import { timeOptions } from "../utils/formatDateTime";
@@ -114,7 +115,7 @@ export default function AvailabilityManager() {
           <p>Set the days and times you're available for tutoring. Your listing form can import these hours.</p>
         </div>
       </div>
-      {loading ? <p role="status">Loading your schedule...</p> : !hasTutorProfile ? (
+      {loading ? <Loading small /> : !hasTutorProfile ? (
         <p>Create a tutor profile before setting your tutoring availability.</p>
       ) : (
         <form onSubmit={handleSave}>

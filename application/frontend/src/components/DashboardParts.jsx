@@ -1,4 +1,3 @@
-import { useState, useId } from "react";
 import { Link } from "react-router-dom";
 import MessagePage from "../pages/MessagePage";
 import { formatDate, formatTime } from "../utils/formatDateTime";
@@ -12,8 +11,7 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
 
     if (reason && onToggle) {
         return (
-            <button type="button" className={`${className} status-badge-toggle`}
-                aria-expanded={expanded} aria-controls={reasonId} onClick={onToggle}>
+            <button type="button" className={`${className} status-badge-toggle`} aria-expanded={expanded} aria-controls={reasonId} onClick={onToggle}>
                 {label}<span className="status-chevron" aria-hidden="true" />
             </button>
         );
@@ -22,31 +20,25 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
     return <span className={className}>{label}</span>;
 }
 
-export function SessionCard({ appointment, perspective, error, children }) {
-    const [expanded, setExpanded] = useState(false);
-    const reasonId = useId();
+export function SessionCard({ appointment, perspective, error, children, compact = false }) {
     const isTutorView = perspective === "tutor";
     const errorId = `session-${appointment.appointment_id}-error`;
     const status = appointment.appointment_status;
     let statusLabel = status;
-    let reason = "";
-    let reasonLabel = "Cancellation Reason";
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
     let descriptionId;
+    let title = appointment.listing_title || (isTutorView ? "Direct session" : "Direct appointment");
 
     if (isTutorView) {
         person = appointment.student_name;
         personLabel = "Student";
     }
+    if (compact && isTutorView) {
+        title = person;
+    }
     if (!isTutorView && status === "Requested") {
         statusLabel = "In queue";
-    }
-    if (status === "Cancelled") {
-        reason = appointment.cancellation_reason;
-    } else if (status === "Rejected") {
-        reason = appointment.rejection_reason;
-        reasonLabel = "Rejection Reason";
     }
     if (error) {
         descriptionId = errorId;
@@ -55,28 +47,28 @@ export function SessionCard({ appointment, perspective, error, children }) {
     return (
         <li className="session-card" aria-describedby={descriptionId}>
             <div className="session-card-header">
-                <h4>{appointment.listing_title || "Direct session"}</h4>
-                <StatusBadge status={status} label={statusLabel} reason={reason}
-                    expanded={expanded} onToggle={() => setExpanded(!expanded)} reasonId={reasonId} />
+                <h4>{title}</h4>
+                <StatusBadge status={status} label={statusLabel} />
             </div>
-            <div className="session-summary-row">
-                <p className="session-meta">
-                    {appointment.course && `${appointment.course.code} · `}
-                    {appointment.session_modality && `${appointment.session_modality} · `}
-                    {appointment.session_length} min
-                </p>
-                <p className="session-meta">
-                    {personLabel}: {isTutorView && <Link to={`/students/${appointment.student_account_id}`}>{person}</Link>}
-                    {!isTutorView && person}
-                </p>
-            </div>
-            <div className="session-date-row">
-                <span>{formatDate(appointment.appointment_date)}</span>
-                <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
-            </div>
-            {reason && <div id={reasonId} className="session-reason" hidden={!expanded}>
-                <strong>{reasonLabel}</strong><p>{reason}</p>
-            </div>}
+            {!compact && (
+                <>
+                    <div className="session-summary-row">
+                        <p className="session-meta">
+                            {appointment.course && `${appointment.course.code} · `}
+                            {appointment.session_modality && `${appointment.session_modality} · `}
+                            {appointment.session_length} min
+                        </p>
+                        <p className="session-meta">
+                            {personLabel}: {person}
+                        </p>
+                    </div>
+                    <div className="session-date-row">
+                        <span>{formatDate(appointment.appointment_date)}</span>
+                        <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
+                    </div>
+                </>
+            )}
+
             {children && <div className="session-actions">{children}</div>}
             {error && <p id={errorId} className="session-error" role="alert">{error}</p>}
         </li>
@@ -88,7 +80,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
     return (
         <div className="dashboard-card">
             <div className="dashboard-card-title">
-                <h3>My Sessions</h3>
+                <h3>{view === "student" ? "My Appointments" : "My Sessions"}</h3>
                 {showAddListing && (
                     <Link
                         to="/listings/new"
@@ -102,7 +94,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             <div className="session-info">
                 <div className="session-stat">
                     <span className="session-count">{upcoming}</span>
-                    <span className="session-label">Upcoming Sessions</span>
+                    <span className="session-label">{view === "student" ? "Upcoming Appointments" : "Upcoming Sessions"}</span>
                 </div>
 
                 <div className="session-stat">
@@ -113,7 +105,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
                 </div>
             </div>
 
-            <p>Your tutoring sessions are listed below.</p>
+            <p>{view === "student" ? "Your tutoring appointments are listed below." : "Your tutoring sessions are listed below."}</p>
             <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
         </div>
     );
@@ -149,11 +141,11 @@ export function MyProfileCard() {
 export function FindTutorCard() {
     return (
         <div className="dashboard-card find-tutor-card">
-            <h3>Looking for tutoring help?</h3>
-            <p>Find a tutor who can help you succeed in your SFSU courses.</p>
+            <h3>Need tutoring?</h3>
+            <p>Explore tutoring listings and find academic support for your SFSU courses.</p>
 
             <Link to="/listings" className="dashboard-button">
-                Find a Tutor
+                Explore Listings
             </Link>
         </div>
     );

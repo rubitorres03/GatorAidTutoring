@@ -345,3 +345,111 @@
     transition: none;
   }
 }
+
+
+/* Refined Terms of Service dialog */
+.register-page .terms-dialog {
+    width: min(680px, calc(100% - 32px));
+    border: 1px solid #E5DEEF;
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgba(33, 27, 53, 0.22);
+}
+
+.register-page .terms-dialog::backdrop {
+    background: rgba(33, 27, 53, 0.58);
+    backdrop-filter: blur(4px);
+}
+
+.register-page .terms-dialog-content {
+    padding: 28px;
+    max-height: min(780px, calc(100dvh - 40px));
+}
+
+.register-page .terms-header {
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #E5DEEF;
+    text-align: left;
+}
+
+.register-page .terms-eyebrow {
+    display: block;
+    color: #6655A5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.register-page .terms-dialog h2 {
+    color: #442C8B;
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    margin: 0 0 10px;
+}
+
+.register-page .terms-dialog .terms-intro {
+    color: #625C70;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.register-page .terms-dialog-text {
+    text-align: left;
+    padding-right: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #C9BDE5 transparent;
+}
+
+.register-page .terms-dialog section {
+    padding: 18px 0;
+    border-bottom: 1px solid #EDE9F4;
+}
+
+.register-page .terms-dialog section:first-child {
+    padding-top: 0;
+}
+
+.register-page .terms-dialog section:last-child {
+    border-bottom: none;
+}
+
+.register-page .terms-dialog h3 {
+    color: #442C8B;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.register-page .terms-dialog p {
+    color: #514B5E;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.register-page .terms-dialog-close {
+    align-self: stretch;
+    background: #442C8B;
+    color: white;
+    border-radius: 10px;
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.register-page .terms-dialog-close:hover {
+    background: #35216F;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .register-page .terms-dialog-content {
+        padding: 20px;
+    }
+
+    .register-page .terms-dialog h2 {
+        font-size: 24px;
+    }
+}

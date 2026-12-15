@@ -1,3 +1,4 @@
+import Loading from "./Loading";
 import { useEffect, useState, useId } from "react";
 import { Link } from "react-router-dom";
 import { useSessionActions } from "./useSessionActions";
@@ -6,8 +7,9 @@ import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
 import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
-import { cancelAppointment, completeAppointment, confirmAppointment, declineAppointment, getTutorAppointments, hasSessionEnded } from "../services/appointmentService";
+import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
+import TutorSessionsPanel from "./TutorSessionsPanel";
 
 // Tutor side of the dashboard: session requests to accept or decline,
 // upcoming sessions to cancel or mark completed, and the tutor's listings.
@@ -20,18 +22,33 @@ function TutorDashboard() {
     useEffect(() => {
         let active = true;
 
-        Promise.all([getMyTutorProfile(), getTutorAppointments(), getMyListings()])
-            .then(([profile, appointments, listings]) => {
+        async function loadDashboard() {
+            try {
+                const profile = await getMyTutorProfile();
+                const appointments = await getTutorAppointments();
+                let listings = [];
+                let listingsError = "";
+
+                if (profile) {
+                    try {
+                        listings = await getMyListings();
+                    } catch (error) {
+                        listingsError = error.message || "Unable to load your listings.";
+                    }
+                }
+
                 if (active) {
                     setLoadError(false);
-                    setData({ profile, appointments, listings });
+                    setData({ profile, appointments, listings, listingsError });
                 }
-            })
-            .catch(() => {
+            } catch (error) {
                 if (active) {
                     setLoadError(true);
                 }
-            });
+            }
+        }
+
+        loadDashboard();
 
         return () => {
             active = false;
@@ -43,10 +60,10 @@ function TutorDashboard() {
     }
 
     if (!data) {
-        return <p className="dashboard-loading" role="status">Loading your tutor dashboard...</p>;
+        return <Loading />;
     }
 
-    const { profile, appointments, listings } = data;
+    const { profile, appointments, listings, listingsError } = data;
     const requests = appointments.filter((row) => row.appointment_status === "Requested");
     const upcoming = appointments.filter((row) => row.appointment_status === "Confirmed");
     const past = appointments.filter((row) => ["Completed", "Cancelled", "Rejected"].includes(row.appointment_status)).reverse();
@@ -77,92 +94,23 @@ function TutorDashboard() {
                 </div>
             ) : (
                 <>
-                    <div className="dashboard-panel">
-                        <h3>Session Requests</h3>
-                        {requests.length === 0 ? (
-                            <p className="dashboard-empty">No new session requests.</p>
-                        ) : (
-                            <ul className="session-list">
-                                {requests.map((appointment) => {
-                                    const id = appointment.appointment_id;
-                                    const busy = busyId === id;
-
-                                    return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" error={errors[id]}>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--primary"
-                                                onClick={() => run(id, confirmAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Accept
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="session-action"
-                                                onClick={() => run(id, declineAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Decline
-                                            </button>
-                                        </SessionCard>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
-
-                    <div className="dashboard-panel">
-                        <h3>Upcoming Sessions</h3>
-                        {upcoming.length === 0 ? (
-                            <p className="dashboard-empty">No confirmed sessions.</p>
-                        ) : (
-                            <ul className="session-list">
-                                {upcoming.map((appointment) => {
-                                    const id = appointment.appointment_id;
-                                    const busy = busyId === id;
-                                    const ended = hasSessionEnded(appointment);
-                                    const hintId = `session-${id}-complete-hint`;
-
-                                    return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" error={errors[id]}>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--primary"
-                                                onClick={() => run(id, completeAppointment)}
-                                                disabled={busy || !ended}
-                                                aria-describedby={ended ? undefined : hintId}
-                                            >
-                                                Mark Completed
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="session-action session-action--danger"
-                                                onClick={() => run(id, cancelAppointment)}
-                                                disabled={busy}
-                                            >
-                                                Cancel Session
-                                            </button>
-                                            {!ended && (
-                                                <span id={hintId} className="session-hint">
-                                                    Available after the session ends
-                                                </span>
-                                            )}
-                                        </SessionCard>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
+                    <TutorSessionsPanel
+                        appointments={appointments}
+                        busyId={busyId}
+                        errors={errors}
+                        run={run} 
+                    />
 
                     <div className="dashboard-panel">
                         <div className="dashboard-panel-title">
                             <h3>My Listings</h3>
                             <Link to="/listings/new" className="dashboard-link">+ New listing</Link>
                         </div>
-                        {listings.length === 0 ? (
+                        {listingsError && <p className="dashboard-empty" role="alert">{listingsError}</p>}
+                        {!listingsError && listings.length === 0 && (
                             <p className="dashboard-empty">You haven't created any listings yet.</p>
-                        ) : (
+                        )}
+                        {!listingsError && listings.length > 0 && (
                             <ul className="session-list">
                                 {listings.map((listing) => (
                                     <ListingCard key={listing.tutor_listing_id} listing={listing} />
@@ -205,6 +153,12 @@ function ListingCard({ listing }) {
 
     if (listing.course) {
         course = `${listing.course.code} – ${listing.course.name}`;
+    } else if (listing.topic_names) {
+        course = listing.topic_names;
+    }
+    let statusLabel = listing.approval_status;
+    if (statusLabel === "Approved") {
+        statusLabel = "Posted";
     }
     if (listing.approval_status === "Rejected") {
         reason = listing.rejection_reason;
@@ -218,7 +172,7 @@ function ListingCard({ listing }) {
         <li className="session-card">
             <div className="session-card-header">
                 <h4>{listing.title}</h4>
-                <StatusBadge status={listing.approval_status} reason={reason}
+                <StatusBadge status={listing.approval_status} label={statusLabel} reason={reason}
                     expanded={reasonOpen} onToggle={() => setReasonOpen(!reasonOpen)} reasonId={reasonId} />
             </div>
             <p className="session-meta">{course} · {listing.session_modality} · {listing.session_length} min</p>
@@ -236,7 +190,8 @@ function ListingCard({ listing }) {
                         )}
                     </div>
                 ))}
-                {availability.length === 0 && <p className="session-meta">No availability listed.</p>}
+                {!Array.isArray(listing.availability) && <p className="session-meta">Schedule information is not available from the server.</p>}
+                {Array.isArray(listing.availability) && availability.length === 0 && <p className="session-meta">No availability listed.</p>}
             </div>
             {reason && <div id={reasonId} className="session-reason" hidden={!reasonOpen}>
                 <strong>Rejection Reason</strong><p>{reason}</p>

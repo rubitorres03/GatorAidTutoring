@@ -36,6 +36,10 @@ function App() {
     return (
         <BrowserRouter>
             {/*<ParticleBackground />*/}
+            <div className="university-project-banner" role="note">
+                SFSU Software Engineering Project CSC 648-848, Fall 2026.{" "}
+                <strong>For Demonstration Only</strong>
+            </div>
             <TopBar />
 
             {/* Keyed by account so every page reloads its data on login and logout */}

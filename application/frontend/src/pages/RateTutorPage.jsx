@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getMyStudentAppointment } from "../services/appointmentService";
@@ -87,7 +88,7 @@ function RateTutorPage() {
     return (
       <main className="profile-action-page">
         <section className="profile-action-panel">
-          <p role="status">Loading...</p>
+          <Loading />
         </section>
       </main>
     );

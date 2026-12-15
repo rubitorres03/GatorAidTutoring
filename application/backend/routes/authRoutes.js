@@ -6,10 +6,12 @@ const {
     requireAuth,
 } = require("../controllers/authController");
 
+const { loginLimiter } = require("../middleware/authRateLimit");
+
 const router = express.Router();
 
 // login
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 // logout
 router.post("/logout", requireAuth, logout);
 // returns login/role state

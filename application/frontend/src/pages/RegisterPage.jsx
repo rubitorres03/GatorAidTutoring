@@ -1,6 +1,9 @@
+import MajorSelector from "../components/MajorSelector";
+import { MAJORS } from "../data/majors";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TermsDialog from "../components/TermsDialog";
+import { isValidName, NAME_ERROR, NAME_MAX } from "../utils/validateName";
 import "../stylesheet/RegisterPage.css";
 
 // The backend's rule for registration emails: no spaces, one @, and the
@@ -27,13 +30,35 @@ function RegisterPage() {
 
     setForm((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox"
+        ? checked
+        : name === "name"
+          ? value.replace(/(^|[\s'’-])(\p{L})/gu,
+              (_, prefix, letter) => prefix + letter.toUpperCase())
+          : value,
     }));
+
+    // An error describes the form as it was submitted, so it is cleared as
+    // soon as any field changes. Otherwise it stays on screen when the browser
+    // blocks the next submit (for example the unchecked terms box), even
+    // though the field it names has since been fixed.
+    setError("");
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+
+    if (!isValidName(form.name)) {
+      setError(NAME_ERROR);
+      return;
+    }
+
+    // The browser's required check lets a major of only spaces through
+    if (!MAJORS.includes(form.major)) {
+      setError("Select a valid major.");
+      return;
+    }
 
     // Catch a non-SFSU email here instead of waiting for the server to reject it
     if (!SFSU_EMAIL.test(form.email.trim().toLowerCase())) {
@@ -84,22 +109,21 @@ function RegisterPage() {
                 type="text"
                 id="register-name"
                 name="name"
+                autoCapitalize="words"
+                autoComplete="name"
                 placeholder="Enter your full name"
                 value={form.name}
                 onChange={handleChange}
-                maxLength={50}
+                maxLength={NAME_MAX}
                 required
             />
 
             <label htmlFor="register-major">Major</label>
-            <input
-                type="text"
+            <MajorSelector
                 id="register-major"
                 name="major"
-                placeholder="Enter your major"
                 value={form.major}
                 onChange={handleChange}
-                maxLength={100}
                 required
             />
 

@@ -3,7 +3,8 @@ const {createMsg, getMyMsgs, replyToMsg, deleteMsg }
 
 async function createMsgController(req, res, next) {
     try {
-        const message = await createMsg(req.account.account_id, req.body);
+        // a request with no JSON body has no req.body
+        const message = await createMsg(req.account.account_id, req.body || {});
 
         // created
         res.status(201).json(message);
@@ -29,8 +30,8 @@ async function getMyMsgsController(req, res, next) {
 
 async function replyToMsgController(req, res, next) {
     try {
-        const message = await replyToMsg(req.account.account_id, req.params.messageId, 
-            req.body.reply_text);
+        const message = await replyToMsg(req.account.account_id, req.params.messageId,
+            req.body?.reply_text);
         res.json(message);
     } catch(error) {
         if(error.status) {

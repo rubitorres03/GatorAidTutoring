@@ -1,3 +1,4 @@
+import Loading from "./Loading";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -9,7 +10,7 @@ import {
     TutorApplicationCard,
 } from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
-import { cancelAppointment, getStudentAppointments } from "../services/appointmentService";
+import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
 import { getMyTutorProfile } from "../services/profileService";
 
 // Student side of the dashboard: the student's session requests and booked
@@ -65,10 +66,10 @@ function StudentDashboard() {
     // are always on the page
     const sessionsNotLoaded = loadError ? (
         <p className="dashboard-empty" role="alert">
-            We could not load your sessions. Please refresh the page or log in again.
+            We could not load your appointments. Please refresh the page or log in again.
         </p>
     ) : (
-        <p className="dashboard-empty" role="status">Loading your sessions...</p>
+        <Loading small />
     );
 
     return (
@@ -92,12 +93,12 @@ function StudentDashboard() {
             </div>
 
             <div className="dashboard-panel">
-                <h3>Requests & Upcoming Sessions</h3>
+                <h3>Requests & Upcoming Appointments</h3>
                 {!loaded ? (
                     sessionsNotLoaded
                 ) : active.length === 0 ? (
                     <p className="dashboard-empty">
-                        No requests or upcoming sessions. <Link to="/listings" className="dashboard-link">Find a tutor</Link>
+                        No requests or upcoming appointments. <Link to="/listings" className="dashboard-link">Find a tutor</Link>
                     </p>
                 ) : (
                     <ul className="session-list">
@@ -109,10 +110,10 @@ function StudentDashboard() {
                                     <button
                                         type="button"
                                         className="session-action session-action--danger"
-                                        onClick={() => run(id, cancelAppointment)}
-                                        disabled={busyId === id}
+                                        onClick={() => run(id, cancelStudentAppointment)}
+                                        disabled={busyId !== null}
                                     >
-                                        {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Session"}
+                                        {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Appointment"}
                                     </button>
                                 </SessionCard>
                             );
@@ -122,11 +123,11 @@ function StudentDashboard() {
             </div>
 
             <div className="dashboard-panel">
-                <h3>Past Sessions</h3>
+                <h3>Past Appointments</h3>
                 {!loaded ? (
                     sessionsNotLoaded
                 ) : past.length === 0 ? (
-                    <p className="dashboard-empty">No past sessions yet.</p>
+                    <p className="dashboard-empty">No past appointments yet.</p>
                 ) : (
                     <ul className="session-list">
                         {past.map((appointment) => (
