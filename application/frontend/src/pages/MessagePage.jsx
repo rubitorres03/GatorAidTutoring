@@ -32,7 +32,8 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   const [error, setError] = useState("");
 
   const isTutor = mode === "tutor" && !listingMode;
-  const showHistory = !isTutor && !listingMode && tab === "history";
+  const isStudentDashboard = mode === "student" && embedded && !listingMode;
+  const showHistory = !isTutor && !listingMode && (isStudentDashboard || tab === "history");
   const showConversations = isTutor || showHistory;
   const currentAccountId = validId(useCurrentAccountId());
   const hasListing = listingMode && (listingId != null || Boolean(listingTitle));
@@ -295,7 +296,8 @@ function MessagePage({ mode, embedded = false, listingMode = false,
           </h2>
           <p>
             {isTutor && "View and respond to student inquiries."}
-            {!isTutor && "Contact tutors about their services."}
+            {isStudentDashboard && "View your sent messages and tutor replies. To contact a tutor, visit their profile or listing."}
+            {!isTutor && !isStudentDashboard && "Contact tutors about their services."}
           </p>
         </header>
 
@@ -305,7 +307,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
           {hasListing && !currentListingId && (
             <p role="alert">The listing ID is missing or invalid. Messaging is unavailable.</p>
           )}
-          {!isTutor && !listingMode && (
+          {!isTutor && !listingMode && !isStudentDashboard && (
             <div className="message-actions">
               <button type="button" aria-pressed={tab === "new"} disabled={sending} onClick={() => setTab("new")}>
                 New Message
@@ -313,6 +315,14 @@ function MessagePage({ mode, embedded = false, listingMode = false,
               <button type="button" aria-pressed={tab === "history"} disabled={sending} onClick={() => setTab("history")}>
                 My Messages ({conversations.length})
               </button>
+            </div>
+          )}
+
+          {isStudentDashboard && (
+            <div className="message-actions">
+              <Link to="/listings" className="message-listing-button">
+                Explore Listings
+              </Link>
             </div>
           )}
 
