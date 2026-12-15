@@ -2,8 +2,10 @@ const express = require("express");
 const { requireAuth } = require("../middleware/requireAuth");
 const { getMyStudentApptController, listMyStudentApptsController, confirmTutorApptController,
         declineTutorApptController, cancelStudentApptController, cancelTutorApptController,
-        getMyTutorApptsController, completeTutorApptController, bookApptController }
+        getMyTutorApptsController, completeTutorApptController }
     = require("../controllers/apptController");
+
+const { createAppointment } = require("../controllers/bookingController");
 
 const studentRouter = express.Router();
 const tutorRouter = express.Router();
@@ -13,9 +15,7 @@ tutorRouter.use(requireAuth);
 
 // list the logged-in student's appts, oldest first
 studentRouter.get("/", listMyStudentApptsController);
-
-// request a session of a listing as a student
-studentRouter.post("/", bookApptController);
+studentRouter.post("/", createAppointment);
 
 // get appt verifying it belongs to student
 studentRouter.get("/:appointmentId", getMyStudentApptController);

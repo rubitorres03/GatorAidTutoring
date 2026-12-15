@@ -1,7 +1,7 @@
 const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus,
         findStudentApptForCancel, findTutorAppt, cancelStudentAppt, findTutorApptForSessionCancel,
         cancelTutorAppt, cancelListingSessionAppts, cancelStartedRequestedTutorAppts,
-        findMyTutorAppts, completeTutorAppt, createAppointment }
+        findMyTutorAppts, completeTutorAppt }
     = require("../repositories/apptRepository");
 const { lockListingScheduleRows, applyDateRemoval }
     = require("../repositories/listingScheduleRepository");
@@ -250,46 +250,7 @@ async function completeTutorApptService(tutorAccId, apptId) {
     };
 }
 
-// Student requests a tutoring appointment. The tutor and session length
-// come from the listing, not the request.
-async function bookAppt(accId, {
-    tutor_listing_id,
-    appointment_date,
-    appointment_time,
-} = {}) {
-    const listingId = validId(tutor_listing_id);
-
-    if (!listingId) {
-        throw errorWithStatus("Invalid listing ID.", 400);
-    }
-
-    // YYYY-MM-DD that is a real calendar date (2026-02-30 is refused)
-    const parsedDate = typeof appointment_date === "string"
-        && /^\d{4}-\d{2}-\d{2}$/.test(appointment_date)
-        ? new Date(`${appointment_date}T00:00:00Z`)
-        : null;
-    const isDate = parsedDate !== null
-        && !Number.isNaN(parsedDate.getTime())
-        && parsedDate.toISOString().startsWith(appointment_date);
-    if (!isDate) {
-        throw errorWithStatus("Appointment date must be YYYY-MM-DD.", 400);
-    }
-
-    if (typeof appointment_time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(appointment_time)) {
-        throw errorWithStatus("Appointment time must be HH:MM.", 400);
-    }
-
-    const appt = await createAppointment(accId, {
-        tutorListingId: listingId,
-        appointmentDate: appointment_date,
-        appointmentTime: appointment_time,
-    });
-
-    return withDetails(appt);
-}
-
 module.exports = {
-    bookAppt,
     getMyStudentAppt,
     getMyStudentAppts,
     confirmTutorAppt,

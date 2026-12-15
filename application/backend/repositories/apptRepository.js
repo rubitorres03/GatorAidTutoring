@@ -248,58 +248,7 @@ async function completeTutorAppt(tutorAccId, apptId) {
     return result.affectedRows;
 }
 
-// Create a tutoring appointment request. Only an Approved listing can be
-// booked, and the tutor can't book their own listing.
-async function createAppointment(accId, data) {
-    const [listings] = await db.execute(
-        `SELECT tutor_listing_id, tutor_account_id, session_length
-         FROM TUTOR_LISTING
-         WHERE tutor_listing_id = ?
-           AND approval_status = 'Approved'
-         LIMIT 1`,
-        [data.tutorListingId]
-    );
-
-    if (listings.length === 0) {
-        const error = new Error("Tutoring listing not found.");
-        error.status = 404;
-        throw error;
-    }
-
-    const listing = listings[0];
-
-    if (Number(listing.tutor_account_id) === Number(accId)) {
-        const error = new Error("You cannot book your own listing.");
-        error.status = 403;
-        throw error;
-    }
-
-    const [result] = await db.execute(
-        `INSERT INTO APPOINTMENT (
-            student_account_id,
-            tutor_account_id,
-            tutor_listing_id,
-            appointment_date,
-            appointment_time,
-            session_length,
-            appointment_status
-        )
-        VALUES (?, ?, ?, ?, ?, ?, 'Requested')`,
-        [
-            accId,
-            listing.tutor_account_id,
-            listing.tutor_listing_id,
-            data.appointmentDate,
-            data.appointmentTime,
-            listing.session_length,
-        ]
-    );
-
-    return findMyStudentAppt(accId, result.insertId);
-}
-
 module.exports = {
-    createAppointment,
     findMyStudentAppt,
     findMyStudentAppts,
     findRequestedTutorAppt,
