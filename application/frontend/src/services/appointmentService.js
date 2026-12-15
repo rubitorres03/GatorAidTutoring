@@ -1,7 +1,6 @@
 // Tutoring sessions (APPOINTMENT rows) for the dashboards, the listing
 // details page and the Rate Tutor page. Every function calls the backend
-// except getListingSessions and requestAppointment, which return mock
-// responses until their endpoints exist.
+// including listing availability and appointment requests.
 //
 // Status flow: a listing request starts Requested, the tutor
 // confirms it (Confirmed) or declines it (Cancelled), and a Confirmed
@@ -10,8 +9,6 @@
 // Requested or Confirmed student, or cancel the whole session.
 
 import { parseDate, toMinutes } from "../utils/formatDateTime";
-import { getCurrentAccountId } from "./currentAccount";
-import { fakeNetworkDelay } from "./fakeNetwork";
 
 // True once the session's end time has passed
 export function hasSessionEnded(appointment, now = new Date()) {
@@ -149,90 +146,27 @@ export async function getMyStudentAppointment(appointmentId) {
     return data;
 }
 
-// Retrieves upcoming sessions for a tutoring listing.
-// Temporary mock data until GET /api/listings/:id/sessions is ready.
+// Retrieves actual upcoming sessions for a tutoring listing.
 export async function getListingSessions(listingId) {
-    await fakeNetworkDelay();
-
-    return [
-        {
-            tutor_listing_id: Number(listingId),
-            session_date: "2026-12-23",
-            session_time: "18:00",
-            end_time: "19:00",
-            queue_count: 3,
-            is_booked: false,
-            is_full: false,
-            my_status: null,
-        },
-        {
-            tutor_listing_id: Number(listingId),
-            session_date: "2026-12-30",
-            session_time: "18:00",
-            end_time: "19:00",
-            queue_count: 5,
-            is_booked: true,
-            is_full: false,
-            my_status: null,
-        },
-        {
-            tutor_listing_id: Number(listingId),
-            session_date: "2027-01-06",
-            session_time: "18:00",
-            end_time: "19:00",
-            queue_count: 10,
-            is_booked: false,
-            is_full: true,
-            my_status: null,
-        },
-        {
-            tutor_listing_id: Number(listingId),
-            session_date: "2027-01-13",
-            session_time: "18:00",
-            end_time: "19:00",
-            queue_count: 2,
-            is_booked: false,
-            is_full: false,
-            my_status: "Requested",
-        },
-    ];
+    const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/sessions`, { credentials: "include" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Unable to load sessions.");
+    return data;
 }
 
-// Request a tutoring session.
-// Temporary mock response until POST /api/me/appointments is ready.
 export async function requestAppointment(requestData) {
-    await fakeNetworkDelay();
-
-    // Simulate an overlapping appointment for testing.
-    if (!requestData.allow_overlap) {
-        const error = new Error(
-            "This session overlaps with an existing appointment."
-        );
-
-        error.status = 409;
-
-        error.conflicts = [
-            {
-                appointment_id: 99,
-                listing_title: "Calculus I",
-                appointment_date: requestData.appointment_date,
-                appointment_time: "18:00",
-                end_time: "19:00",
-                appointment_status: "Confirmed",
-            }
-        ];
-
+    const response = await fetch("/api/me/appointments", {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestData),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        const error = new Error(data.error || "Unable to request this session.");
+        error.status = response.status;
+        error.conflicts = data.conflicts;
         throw error;
     }
-
-    return {
-        appointment_id: Date.now(),
-        student_account_id: getCurrentAccountId(),
-        tutor_listing_id: requestData.tutor_listing_id,
-        appointment_date: requestData.appointment_date,
-        appointment_time: requestData.appointment_time,
-        appointment_status: "Requested",
-    };
+    return data;
 }
 
 // Tutor cancels a whole session, whether or not a student is confirmed.

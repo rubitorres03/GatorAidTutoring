@@ -5,6 +5,8 @@ const { getMyStudentApptController, listMyStudentApptsController, confirmTutorAp
         getMyTutorApptsController, completeTutorApptController }
     = require("../controllers/apptController");
 
+const { createAppointment } = require("../controllers/bookingController");
+
 const studentRouter = express.Router();
 const tutorRouter = express.Router();
 
@@ -13,6 +15,7 @@ tutorRouter.use(requireAuth);
 
 // list the logged-in student's appts, oldest first
 studentRouter.get("/", listMyStudentApptsController);
+studentRouter.post("/", createAppointment);
 
 // get appt verifying it belongs to student
 studentRouter.get("/:appointmentId", getMyStudentApptController);
