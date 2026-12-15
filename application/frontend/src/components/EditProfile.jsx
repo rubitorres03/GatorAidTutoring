@@ -1,3 +1,4 @@
+import MajorSelector from "./MajorSelector";
 import { useEffect, useRef, useState } from "react";
 import MultiSelectDropdown from "./MultiSelectDropdown";
 import { DetailHeader, ProfileIdentity, CourseList, TagList } from "./ProfileListingParts";
@@ -264,11 +265,10 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
                                         </label>
 
                                         <label>Major
-                                            <input
+                                            <MajorSelector
                                                 value={major}
                                                 onChange={(event) => setMajor(event.target.value)}
                                                 required
-                                                maxLength={100}
                                             />
                                         </label>
 
