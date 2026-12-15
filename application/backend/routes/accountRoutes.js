@@ -11,11 +11,12 @@ const {
 } = require("../controllers/accountController");
 const { requireAuth, optionalAuth } = require("../middleware/requireAuth");
 const { uploadProfilePicture } = require("../middleware/uploadProfilePicture");
+const { registrationLimiter } = require("../middleware/authRateLimit");
 
 const router = express.Router();
 
 // register account
-router.post("/register", register);
+router.post("/register", registrationLimiter, register);
 // get courses, tags, modalities
 router.get("/profile-options", getOptions);
 
