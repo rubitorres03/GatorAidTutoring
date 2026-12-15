@@ -190,12 +190,13 @@ function TutorProfilePage() {
                 {reviews.map((review) => {
                   const rating = Number(review.review_rating);
                   const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+                  const studentName = review.student_name || "SFSU Student";
 
                   return (
                     <article className="detail-review" key={review.review_id}>
                       <div className="detail-review-heading">
-                        <span className="detail-review-avatar" aria-hidden="true">S</span>
-                        <strong>SFSU Student</strong>
+                        <span className="detail-review-avatar" aria-hidden="true">{studentName.charAt(0).toUpperCase()}</span>
+                        <strong>{studentName}</strong>
                       </div>
                       <div className="detail-review-stars" aria-label={`${rating} out of 5 stars`}>
                         {stars}

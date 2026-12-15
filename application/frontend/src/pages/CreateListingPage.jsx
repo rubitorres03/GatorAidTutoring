@@ -1,16 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getListingFormOptions, createListing } from "../services/listingService";
-import { validateListing, errorsForStep, STEP_FIELDS, TITLE_MAX, DESCRIPTION_MAX } from "../utils/validateListing";
-import {
-  RECURRENCES,
-  describeDates,
-  importProfileRows,
-  recurrenceLabel,
-  rowToSlot,
-  slotToRow,
-} from "../utils/listingAvailability";
-import { formatTime, getToday, timeOptions } from "../utils/formatDateTime";
+import { getListingFormOptions } from "../services/listingService";
+import { validateListing, errorsForStep, TITLE_MAX, DESCRIPTION_MAX } from "../utils/validateListing";
+import { RECURRENCES, calculateEndTime, describeDates, importProfileRows, recurrenceLabel, rowToSlot } from "../utils/listingAvailability";
+import { formatTime, getToday, timeOptions, toMinutes } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
 
@@ -20,7 +13,7 @@ import "../stylesheet/CreateListingPage.css";
 // answers live in one `form` object so going back never loses anything.
 // Each time slot is offered once or repeats daily, weekly, or every two
 // weeks until an optional end date (the AVAILABILITY table).
-// NOTE: submitting uses mock data for now. See services/listingService.js.
+// Listing submission is unavailable until the server supports creating listings.
 
 const STEPS = ["Listing Details", "Services", "Session Format", "Availability", "Review & Submit"];
 const REVIEW_STEP = STEPS.length - 1;
@@ -38,12 +31,34 @@ const emptyForm = {
   tagIds: [],
   sessionLength: "60",
   modality: "",
-  times: [emptyTimeSlot()],
+  schedules: {},
 };
 
 // Adds the id if it's missing, removes it if it's there
 function toggleId(list, id) {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+}
+
+// Each selected course or topic has its own schedule.
+function selectedServices(form, options) {
+  if (form.coverType === "course") {
+    return options.courses.filter((course) => form.courseIds.includes(course.course_id)).map((course) => ({
+      key: `course-${course.course_id}`,
+      label: `${course.code} – ${course.name}`,
+    }));
+  }
+  return options.subjectTopics.filter((topic) => form.topicIds.includes(topic.tag_id)).map((topic) => ({
+    key: `topic-${topic.tag_id}`,
+    label: topic.name,
+  }));
+}
+
+function getSchedule(form, key) {
+  const slots = form.schedules[key] || [emptyTimeSlot()];
+  return slots.map((slot) => ({
+    ...slot,
+    end: calculateEndTime(slot.start, form.sessionLength),
+  }));
 }
 
 function sortSlots(slots) {
@@ -53,22 +68,6 @@ function sortSlots(slots) {
 // Identifies a slot's schedule so imports don't add duplicates
 function slotKey(slot) {
   return [slot.startDate, slot.start, slot.end, slot.recurrence, slot.endDate].join("|");
-}
-
-// Turns the form into the data the backend expects (database column names).
-// Several courses -> the server creates one listing per course.
-function buildListing(form) {
-  const isTopic = form.coverType === "topic";
-
-  return {
-    title: form.title.trim(),
-    description: form.description.trim(),
-    course_ids: isTopic ? [] : form.courseIds,
-    session_length: Number(form.sessionLength),
-    session_modality: form.modality,
-    tag_ids: isTopic ? [...new Set([...form.topicIds, ...form.tagIds])] : form.tagIds,
-    availability: sortSlots(form.times).map(slotToRow),
-  };
 }
 
 // How many problems an error object holds (each bad time slot counts once)
@@ -81,25 +80,28 @@ function countErrors(errors) {
 
 function CreateListingPage() {
   const [options, setOptions] = useState(null);
+  const [optionsError, setOptionsError] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [step, setStep] = useState(0);
   const [triedSteps, setTriedSteps] = useState(() => new Set());
-  const [importMessage, setImportMessage] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [importMessage, setImportMessage] = useState({});
+  const submitting = false;
   const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null); // array of created listings
 
   const errorSummaryRef = useRef(null);
   const stepHeadingRef = useRef(null);
   const formRef = useRef(null);
-  const slotListRef = useRef(null);
+  const slotListRef = useRef({});
   const focusHeadingNext = useRef(false);
-  const scrollSlotsToEnd = useRef(false);
+  const scrollSlotsToEnd = useRef(null);
   const today = getToday();
 
   // Load the courses, topics, tags, and tutor profile for the form
   useEffect(() => {
-    getListingFormOptions().then(setOptions);
+    getListingFormOptions().then(setOptions).catch((error) => {
+      setOptionsError(error.message || "Unable to load listing options.");
+    });
   }, []);
 
   // After moving to another step: center the form in the window (so the user
@@ -124,11 +126,25 @@ function CreateListingPage() {
 
   // After "+ Add another date", scroll the slot list to the new row
   useEffect(() => {
-    if (scrollSlotsToEnd.current && slotListRef.current) {
-      scrollSlotsToEnd.current = false;
-      slotListRef.current.scrollTop = slotListRef.current.scrollHeight;
+    const key = scrollSlotsToEnd.current;
+    if (key && slotListRef.current[key]) {
+      const list = slotListRef.current[key];
+      list.scrollTop = list.scrollHeight;
+      scrollSlotsToEnd.current = null;
     }
-  }, [form.times.length]);
+  }, [form.schedules]);
+
+  if (optionsError) {
+    return (
+      <main className="create-listing-page">
+        <div className="create-listing-container">
+          <h1>Create Tutor Listing</h1>
+          <p className="field-error" role="alert">{optionsError}</p>
+          <Link to="/dashboard" className="secondary-button">Back to Dashboard</Link>
+        </div>
+      </main>
+    );
+  }
 
   if (!options) {
     return (
@@ -172,7 +188,9 @@ function CreateListingPage() {
   // Errors are worked out from the current answers on every render, so each
   // message disappears as soon as it's fixed. A step only shows its errors
   // after the user has tried to leave it once.
-  const allErrors = validateListing(form, tutor, today, options.blockedDates);
+  const services = selectedServices(form, options);
+  const times = services.flatMap((service) => getSchedule(form, service.key));
+  const allErrors = validateListing({ ...form, times }, tutor, today, options.blockedDates);
   const errors = triedSteps.has(step) ? errorsForStep(allErrors, step) : {};
   const errorCount = countErrors(errors);
 
@@ -180,43 +198,80 @@ function CreateListingPage() {
     setForm((current) => ({ ...current, ...changes }));
   }
 
-  function updateTimeSlot(index, field, value) {
-    updateForm({
-      times: form.times.map((slot, i) => {
-        if (i !== index) {
-          return slot;
-        }
+  function updateSchedule(key, slots) {
+    setForm((current) => ({ ...current, schedules: { ...current.schedules, [key]: slots } }));
+  }
 
-        // Once edited, a slot is no longer an untouched copy of the profile.
-        // A one-time slot has no end date, so switching to Once clears it.
-        const changed = { ...slot, [field]: value, fromProfile: false };
-        return field === "recurrence" && value === "Once" ? { ...changed, endDate: "" } : changed;
-      }),
+  function toggleService(field, prefix, id) {
+    const ids = toggleId(form[field], id);
+    const schedules = { ...form.schedules };
+    const key = `${prefix}-${id}`;
+    if (!ids.includes(id)) {
+      delete schedules[key];
+    }
+    updateForm({ [field]: ids, schedules });
+    setImportMessage((current) => ({ ...current, [key]: "" }));
+  }
+
+  function updateTimeSlot(key, index, field, value) {
+    const slots = getSchedule(form, key).map((slot, i) => {
+      if (i !== index) {
+        return slot;
+      }
+
+      // Once edited, a slot is no longer an untouched copy of the profile.
+      // A one-time slot has no end date, so switching to Once clears it.
+      const changed = { ...slot, [field]: value, fromProfile: false };
+      if (field === "recurrence" && value === "Once") {
+        changed.endDate = "";
+      }
+      return changed;
     });
+    updateSchedule(key, slots);
   }
 
-  function addTimeSlot() {
-    scrollSlotsToEnd.current = true;
-    updateForm({ times: [...form.times, emptyTimeSlot()] });
+  function addTimeSlot(key) {
+    scrollSlotsToEnd.current = key;
+    updateSchedule(key, [...getSchedule(form, key), emptyTimeSlot()]);
   }
 
-  function importFromProfile() {
+  function importFromProfile(key) {
     // Repeating profile times stay repeating, starting from their next date
-    const imported = importProfileRows(profileAvailability, today);
+    const profileSlots = importProfileRows(profileAvailability, today);
+    const imported = [];
+    let skipped = 0;
+    for (const slot of profileSlots) {
+      const end = calculateEndTime(slot.start, form.sessionLength);
+      if (!end || toMinutes(end) > toMinutes(slot.end)) {
+        skipped += 1;
+      } else {
+        imported.push({ ...slot, end, profileEnd: slot.end });
+      }
+    }
 
     // Drop blank rows, then add profile slots that aren't already in the list
-    const kept = form.times.filter((slot) => slot.startDate || slot.start || slot.end);
+    const kept = getSchedule(form, key).filter((slot) => slot.startDate || slot.start || slot.end);
     const existing = new Set(kept.map(slotKey));
     const added = imported.filter((slot) => !existing.has(slotKey(slot)));
+    const slots = sortSlots([...kept, ...added]);
+    if (slots.length === 0) {
+      slots.push(emptyTimeSlot());
+    }
+    updateSchedule(key, slots);
 
-    updateForm({ times: sortSlots([...kept, ...added]) });
-    setImportMessage(
-      added.length > 0
-        ? `Added ${added.length} time ${added.length === 1 ? "slot" : "slots"} from your profile. Adjust them if needed.`
-        : imported.length > 0
-          ? "Your profile times are already in the list."
-          : "Your profile has no upcoming times to import."
-    );
+    let message = "Your profile has no upcoming times to import.";
+    if (added.length > 0) {
+      message = `Added ${added.length} time slot(s) from your profile. Adjust them if needed.`;
+    } else if (imported.length > 0) {
+      message = "Your profile times are already in the list.";
+    }
+    if (skipped > 0) {
+      if (imported.length === 0) {
+        message = "";
+      }
+      message = `${message} ${skipped} profile time slot(s) were too short for this session length.`.trim();
+    }
+    setImportMessage((current) => ({ ...current, [key]: message }));
   }
 
   function goToStep(nextStep) {
@@ -239,30 +294,9 @@ function CreateListingPage() {
     goToStep(step + 1);
   }
 
-  async function submitListing() {
-    setSubmitError("");
-
-    // Something on an earlier step may have changed (e.g. a longer session
-    // length can make a time slot too short). Send the user back to it.
-    const firstBadStep = STEP_FIELDS.findIndex((_, i) => countErrors(errorsForStep(allErrors, i)) > 0);
-
-    if (firstBadStep !== -1) {
-      goToStep(firstBadStep);
-      showErrorsFor(firstBadStep);
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const saved = await createListing(buildListing(form));
-      setSubmitted(saved);
-      window.scrollTo(0, 0);
-    } catch (error) {
-      setSubmitError(error.message || "Something went wrong. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+  // Separate schedules cannot be submitted until the backend supports them.
+  function submitListing() {
+    setSubmitError("Listing submission is temporarily unavailable.");
   }
 
   // Pressing Enter in a field moves to the next step instead of submitting early
@@ -280,7 +314,7 @@ function CreateListingPage() {
     setForm(emptyForm);
     setStep(0);
     setTriedSteps(new Set());
-    setImportMessage("");
+    setImportMessage({});
     setSubmitted(null);
   }
 
@@ -294,7 +328,7 @@ function CreateListingPage() {
     );
   }
 
-  const listingCount = form.coverType === "course" ? Math.max(form.courseIds.length, 1) : 1;
+  const listingCount = Math.max(services.length, 1);
 
   return (
     <main className="create-listing-page">
@@ -401,7 +435,7 @@ function CreateListingPage() {
                         label: `${course.code} – ${course.name}`,
                       }))}
                       selected={form.courseIds}
-                      onToggle={(id) => updateForm({ courseIds: toggleId(form.courseIds, id) })}
+                      onToggle={(id) => toggleService("courseIds", "course", id)}
                     />
                     <FieldError id="course-error" message={errors.course} />
                   </div>
@@ -416,7 +450,7 @@ function CreateListingPage() {
                       invalid={Boolean(errors.topic)}
                       items={options.subjectTopics.map((topic) => ({ id: topic.tag_id, label: topic.name }))}
                       selected={form.topicIds}
-                      onToggle={(id) => updateForm({ topicIds: toggleId(form.topicIds, id) })}
+                      onToggle={(id) => toggleService("topicIds", "topic", id)}
                     />
                     <FieldError id="topic-error" message={errors.topic} />
                   </div>
@@ -479,136 +513,146 @@ function CreateListingPage() {
             {step === 3 && (
               <>
                 <p className="hint">
-                  Add the times you can tutor. A time can happen once or repeat daily, weekly, or every
-                  two weeks, with an optional end date. Campus holidays are skipped automatically.
+                  Add the times you can tutor for each selected course or topic. A time can happen once or repeat daily, weekly, or every
+                  two weeks, with an optional end date. Blocked campus dates are not available from the server yet.
                   Students request sessions within these times.
                 </p>
 
-                <div className="slot-toolbar">
-                  <span className="slot-count">
-                    {form.times.length} time {form.times.length === 1 ? "slot" : "slots"}
-                  </span>
-                  <button
-                    type="button"
-                    className="import-slots"
-                    onClick={importFromProfile}
-                    disabled={profileAvailability.length === 0}
-                    aria-describedby={profileAvailability.length === 0 ? "no-profile-hours" : undefined}
-                  >
-                    Import from my profile
-                  </button>
-                </div>
-
-                {profileAvailability.length === 0 && (
-                  <p id="no-profile-hours" className="hint">Your tutor profile has no availability yet.</p>
-                )}
-
-                <p className="import-message" role="status">{importMessage}</p>
-
-                <div className="time-slot-list" ref={slotListRef}>
-                  {form.times.map((slot, index) => {
-                    const slotError = errors.timeSlots?.[index];
-                    const errorId = `slot-${index}-error`;
-
-                    return (
-                      <div key={index} className={slotError ? "time-slot has-error" : "time-slot"}>
-                        <span className="slot-number" aria-hidden="true">#{index + 1}</span>
-
-                        <label>
-                          {slot.recurrence === "Once" ? "Date" : "Starts"}
-                          <input
-                            type="date"
-                            min={today}
-                            value={slot.startDate}
-                            onChange={(event) => updateTimeSlot(index, "startDate", event.target.value)}
-                            aria-invalid={Boolean(slotError)}
-                            aria-describedby={slotError ? errorId : undefined}
-                          />
-                        </label>
-
-                        <label>
-                          Repeats
-                          <select
-                            value={slot.recurrence}
-                            onChange={(event) => updateTimeSlot(index, "recurrence", event.target.value)}
-                          >
-                            {RECURRENCES.map((recurrence) => (
-                              <option key={recurrence} value={recurrence}>
-                                {recurrenceLabel(recurrence, slot.startDate)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-
-                        <label>
-                          Start
-                          <select
-                            value={slot.start}
-                            onChange={(event) => updateTimeSlot(index, "start", event.target.value)}
-                            aria-invalid={Boolean(slotError)}
-                            aria-describedby={slotError ? errorId : undefined}
-                          >
-                            <option value="">Select time</option>
-                            {timeOptions(slot.start).map((option) => (
-                              <option key={option.value} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
-                        </label>
-
-                        <label>
-                          End
-                          <select
-                            value={slot.end}
-                            onChange={(event) => updateTimeSlot(index, "end", event.target.value)}
-                            aria-invalid={Boolean(slotError)}
-                            aria-describedby={slotError ? errorId : undefined}
-                          >
-                            <option value="">Select time</option>
-                            {timeOptions(slot.end).map((option) => (
-                              <option key={option.value} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
-                        </label>
-
-                        {/* Only repeating times have an end date; empty = no end */}
-                        {slot.recurrence !== "Once" && (
-                          <label>
-                            <span>
-                              Ends <span className="optional">(optional)</span>
-                            </span>
-                            <input
-                              type="date"
-                              min={slot.startDate || today}
-                              value={slot.endDate}
-                              onChange={(event) => updateTimeSlot(index, "endDate", event.target.value)}
-                              aria-invalid={Boolean(slotError)}
-                              aria-describedby={slotError ? errorId : undefined}
-                            />
-                          </label>
-                        )}
-
+                {services.map((service, serviceIndex) => {
+                  const slots = getSchedule(form, service.key);
+                  let offset = 0;
+                  for (let i = 0; i < serviceIndex; i++) {
+                    offset += getSchedule(form, services[i].key).length;
+                  }
+                  return (
+                    <fieldset key={service.key} className="create-listing-fieldset service-schedule">
+                      <legend>{service.label}</legend>
+                      <div className="slot-toolbar">
+                        <span className="slot-count">
+                          {slots.length} time {slots.length === 1 ? "slot" : "slots"}
+                        </span>
                         <button
                           type="button"
-                          className="remove-slot"
-                          onClick={() => updateForm({ times: form.times.filter((_, i) => i !== index) })}
-                          aria-label={`Remove time #${index + 1}`}
-                          disabled={form.times.length === 1}
+                          className="import-slots"
+                          onClick={() => importFromProfile(service.key)}
+                          disabled={profileAvailability.length === 0}
+                          aria-describedby={profileAvailability.length === 0 ? `no-profile-hours-${service.key}` : undefined}
                         >
-                          Remove
+                          Import from my profile
                         </button>
-
-                        {slot.fromProfile && <span className="from-profile-badge">From profile</span>}
-                        {slotError && <p id={errorId} className="field-error slot-error">{slotError}</p>}
                       </div>
-                    );
-                  })}
-                </div>
 
+                      {profileAvailability.length === 0 && (
+                        <p id={`no-profile-hours-${service.key}`} className="hint">Your tutor profile has no availability yet.</p>
+                      )}
+
+                      <p className="import-message" role="status">{importMessage[service.key]}</p>
+
+                      <div className="time-slot-list" ref={(element) => { slotListRef.current[service.key] = element; }}>
+                        {slots.map((slot, index) => {
+                          let slotError;
+                          if (errors.timeSlots) {
+                            slotError = errors.timeSlots[offset + index];
+                          }
+                          const errorId = `slot-${service.key}-${index}-error`;
+
+                          return (
+                            <div key={index} className={slotError ? "time-slot has-error" : "time-slot"}>
+                              <span className="slot-number" aria-hidden="true">#{offset + index + 1}</span>
+
+                              <label>
+                                {slot.recurrence === "Once" ? "Date" : "Starts"}
+                                <input
+                                  type="date"
+                                  min={today}
+                                  value={slot.startDate}
+                                  onChange={(event) => updateTimeSlot(service.key, index, "startDate", event.target.value)}
+                                  aria-invalid={Boolean(slotError)}
+                                  aria-describedby={slotError ? errorId : undefined}
+                                />
+                              </label>
+
+                              <label>
+                                Repeats
+                                <select
+                                  value={slot.recurrence}
+                                  onChange={(event) => updateTimeSlot(service.key, index, "recurrence", event.target.value)}
+                                >
+                                  {RECURRENCES.map((recurrence) => (
+                                    <option key={recurrence} value={recurrence}>
+                                      {recurrenceLabel(recurrence, slot.startDate)}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+
+                              <label>
+                                Start
+                                <select
+                                  value={slot.start}
+                                  onChange={(event) => updateTimeSlot(service.key, index, "start", event.target.value)}
+                                  aria-invalid={Boolean(slotError)}
+                                  aria-describedby={slotError ? errorId : undefined}
+                                >
+                                  <option value="">Select time</option>
+                                  {timeOptions(slot.start).map((option) => (
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                  ))}
+                                </select>
+                              </label>
+
+                              <label>
+                                End (automatic)
+                                <input
+                                  type="text"
+                                  value={formatTime(slot.end)}
+                                  readOnly
+                                  aria-invalid={Boolean(slotError)}
+                                  aria-describedby={slotError ? errorId : undefined}
+                                />
+                              </label>
+
+                              {/* Only repeating times have an end date; empty = no end */}
+                              {slot.recurrence !== "Once" && (
+                                <label>
+                                  <span>
+                                    Ends <span className="optional">(optional)</span>
+                                  </span>
+                                  <input
+                                    type="date"
+                                    min={slot.startDate || today}
+                                    value={slot.endDate}
+                                    onChange={(event) => updateTimeSlot(service.key, index, "endDate", event.target.value)}
+                                    aria-invalid={Boolean(slotError)}
+                                    aria-describedby={slotError ? errorId : undefined}
+                                  />
+                                </label>
+                              )}
+
+                              <button
+                                type="button"
+                                className="remove-slot"
+                                onClick={() => updateSchedule(service.key, slots.filter((_, i) => i !== index))}
+                                aria-label={`Remove time #${index + 1}`}
+                                disabled={slots.length === 1}
+                              >
+                                Remove
+                              </button>
+
+                              {slot.fromProfile && <span className="from-profile-badge">From profile</span>}
+                              {slotError && <p id={errorId} className="field-error slot-error">{slotError}</p>}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <button type="button" className="add-slot" onClick={() => addTimeSlot(service.key)}>
+                        + Add another time
+                      </button>
+                    </fieldset>
+                  );
+                })}
                 <FieldError message={errors.times} />
-
-                <button type="button" className="add-slot" onClick={addTimeSlot}>
-                  + Add another time
-                </button>
               </>
             )}
 
@@ -618,8 +662,7 @@ function CreateListingPage() {
                 <p className="hint">Check your answers. Use Edit to change a section.</p>
                 {listingCount > 1 && (
                   <p className="review-note">
-                    This will create <strong>{listingCount} listings</strong>, one per course, each with the
-                    details below.
+                    This will create <strong>{listingCount} listings</strong>, one per course or topic, with the shared details and individual schedules below.
                   </p>
                 )}
                 <ListingSummary
@@ -630,6 +673,9 @@ function CreateListingPage() {
             )}
           </fieldset>
 
+          {step === REVIEW_STEP && (
+            <p className="hint" role="status">Listing submission is temporarily unavailable while the server is being updated.</p>
+          )}
           {submitError && <p className="field-error" role="alert">{submitError}</p>}
 
           <div className="step-nav">
@@ -642,7 +688,7 @@ function CreateListingPage() {
               <Link to="/dashboard" className="cancel-link">Cancel</Link>
             </div>
 
-            <button type="submit" className="primary-button" disabled={submitting}>
+            <button type="submit" className="primary-button" disabled={submitting || step === REVIEW_STEP}>
               {step < REVIEW_STEP - 1 && "Next"}
               {step === REVIEW_STEP - 1 && "Review"}
               {step === REVIEW_STEP &&
@@ -738,7 +784,7 @@ function buildSummary({ title, description, courseIds, topicIds, tagIds, session
 function summarizeForm(form, options) {
   const isTopic = form.coverType === "topic";
 
-  return buildSummary(
+  const sections = buildSummary(
     {
       title: form.title.trim(),
       description: form.description.trim(),
@@ -747,10 +793,16 @@ function summarizeForm(form, options) {
       tagIds: form.tagIds,
       sessionLength: form.sessionLength,
       modality: form.modality,
-      slots: sortSlots(form.times),
+      slots: [],
     },
     options
   );
+  const availability = sections.find((section) => section.step === 3);
+  availability.rows = selectedServices(form, options).map((service) => [
+    service.label,
+    <SummaryList items={sortSlots(getSchedule(form, service.key)).map((slot) => `${describeDates(slot)}, ${formatTime(slot.start)} – ${formatTime(slot.end)}`)} />,
+  ]);
+  return sections;
 }
 
 function summarizeListings(listings, options) {

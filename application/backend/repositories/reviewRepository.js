@@ -36,10 +36,12 @@ async function insertReview(apptId, rating, text) {
 
 async function findApprovedReviewsByTutor(tutorAccId) {
     const [rows] = await db.execute(
-        `SELECT r.review_id, r.appointment_id, r.review_rating, r.review_text, r.reviewed_date
+        `SELECT r.review_id, r.appointment_id, r.review_rating, r.review_text, r.reviewed_date, s.name AS student_name
          FROM REVIEW r
          JOIN APPOINTMENT a
          ON a.appointment_id = r.appointment_id
+         JOIN ACCOUNT s
+         ON s.account_id = a.student_account_id
          WHERE a.tutor_account_id = ?
          AND r.approval_status = 'Approved'
          ORDER BY r.review_id DESC`,
