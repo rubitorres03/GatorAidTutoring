@@ -1,4 +1,5 @@
 const db = require("../db");
+const { pacificNow } = require("../services/pacificTime");
 
 // Columns for a student's session card and the Rate Tutor page.
 // The date and time are formatted in SQL: mysql2 would otherwise turn the
@@ -188,8 +189,8 @@ async function cancelStartedRequestedTutorAppts(tutorAccId) {
          SET appointment_status = 'Cancelled'
          WHERE tutor_account_id = ?
            AND appointment_status = 'Requested'
-           AND TIMESTAMP(appointment_date, appointment_time) <= CURRENT_TIMESTAMP`,
-        [tutorAccId]
+           AND TIMESTAMP(appointment_date, appointment_time) <= ?`,
+        [tutorAccId, pacificNow().timestamp]
     );
 
     return result.affectedRows;
@@ -241,8 +242,8 @@ async function completeTutorAppt(tutorAccId, apptId) {
            AND tutor_account_id = ?
            AND appointment_status = 'Confirmed'
            AND TIMESTAMP(appointment_date, appointment_time)
-               <= CURRENT_TIMESTAMP`,
-        [apptId, tutorAccId]
+               <= ?`,
+        [apptId, tutorAccId, pacificNow().timestamp]
     );
 
     return result.affectedRows;
