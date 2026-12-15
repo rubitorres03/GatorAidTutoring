@@ -801,3 +801,24 @@
     padding-top: 14px;
     margin-top: 16px;
 }
+
+/* Dashboard lists grow to three entries, then scroll. */
+.student-dashboard .session-list,
+.student-dashboard .tutor-session-groups {
+    overflow-y: auto;
+    scrollbar-color: var(--purple-3) transparent;
+    box-sizing: border-box;
+    align-content: start;
+}
+
+.dashboard-messages .message-inbox {
+    overflow-y: auto;
+    scrollbar-color: var(--purple-3) transparent;
+    box-sizing: border-box;
+}
+
+.dashboard-messages .message-inbox th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}

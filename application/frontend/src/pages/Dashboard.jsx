@@ -1,3 +1,4 @@
+import useThreeEntryScroll from "../hooks/useThreeEntryScroll";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
@@ -8,6 +9,12 @@ import { useCurrentAccountId } from "../services/useCurrentAccountId";
 import { getMyTutorProfile } from "../services/profileService";
 
 function Dashboard() {
+    useThreeEntryScroll(
+        ".student-dashboard .session-list, " +
+        ".student-dashboard .tutor-session-groups, " +
+        ".dashboard-messages .message-inbox"
+    );
+
     const [searchParams, setSearchParams] = useSearchParams();
     let activeView = "student";
     if (searchParams.get("view") === "tutor") {
