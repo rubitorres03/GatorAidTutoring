@@ -35,8 +35,33 @@ function SearchPage() {
   const [availability, setAvailability] = useState([]);
   const [department, setDepartment] = useState([]);
 
-  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
-  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [departmentLoading, setDepartmentLoading] = useState(true);
+  const [departmentError, setDepartmentError] = useState("");
+  const [departmentRetry, setDepartmentRetry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadDepartments() {
+      setDepartmentLoading(true);
+      setDepartmentError("");
+      try {
+        const response = await fetch("/api/departments", { signal: controller.signal });
+        if (!response.ok) throw new Error("Unable to load departments.");
+        const data = await response.json();
+        if (!Array.isArray(data.departments)) throw new Error("Invalid department response.");
+        if (!controller.signal.aborted) {
+          setDepartmentOptions([...new Set(data.departments.map(row => row.department_name))]);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) setDepartmentError("Unable to load departments.");
+      } finally {
+        if (!controller.signal.aborted) setDepartmentLoading(false);
+      }
+    }
+    loadDepartments();
+    return () => controller.abort();
+  }, [departmentRetry]);
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
@@ -45,6 +70,9 @@ function SearchPage() {
     setDepartment([]);
     setModality([]);
     setAvailability([]);
+    setSearchType("all");
+    setSearch("");
+    setSearchParams(new URLSearchParams());
   }
 
   function singleDay(day) {
@@ -284,6 +312,9 @@ function SearchPage() {
             <div className="filter-group">
               <h3>Department</h3>
 
+              {departmentLoading && <p role="status">Loading departments...</p>}
+              {departmentError && <div role="alert">{departmentError} <button type="button" onClick={() => setDepartmentRetry(value => value + 1)}>Retry</button></div>}
+              {!departmentLoading && !departmentError && departmentOptions.length === 0 && <p>No departments available.</p>}
               {departmentOptions.map((option) => (
                 <label key={option}>
                   <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>

@@ -13,7 +13,18 @@ const { requireAuth, optionalAuth } = require("../middleware/requireAuth");
 const { uploadProfilePicture } = require("../middleware/uploadProfilePicture");
 const { registrationLimiter } = require("../middleware/authRateLimit");
 
+const { listDepartments } = require("../repositories/courseTagCatalogRepository");
+
 const router = express.Router();
+
+// Public academic catalog for guest search filters.
+router.get("/departments", async (req, res, next) => {
+    try {
+        res.json({ departments: await listDepartments() });
+    } catch (error) {
+        next(error);
+    }
+});
 
 // register account
 router.post("/register", registrationLimiter, register);
