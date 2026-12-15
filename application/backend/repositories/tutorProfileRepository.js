@@ -5,6 +5,7 @@ const {
     replaceSelections,
 } = require("./courseTagSelectionRepository");
 const {
+    containsPattern,
     inList,
     modalityCondition,
     availableOnAnyDayCondition,
@@ -227,7 +228,7 @@ async function findPublicTutors(search = "", course = "", filters = {}) {
     const modalities = filters.modality || [];
     const days = filters.availability || [];
 
-    const searchPattern = `%${cleanSearch}%`;
+    const searchPattern = containsPattern(cleanSearch);
 
     const conditions = [
         { sql: PUBLIC_TUTOR_CONDITIONS, values: [] },

@@ -9,15 +9,15 @@ function createError(msg, status) {
 
 async function createReview(accId, apptId, rating, reviewText) {
     const numApptId = Number(apptId);
-    const numRating = Number(rating);
 
     // check appt id is valid
     if(!Number.isInteger(numApptId) || numApptId < 1) {
         throw createError("Invalid appointment ID.", 400);
     }
 
-    // check rating is valid
-    if(!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+    // check rating is a whole JSON number from 1 to 5. It is not converted
+    // first, so text like "4", true or [5] is refused instead of read as a number.
+    if(!Number.isInteger(rating) || rating < 1 || rating > 5) {
         throw createError("Rating must be between 1 and 5.", 400);
     }
 
@@ -53,19 +53,26 @@ async function createReview(accId, apptId, rating, reviewText) {
     }
 
     // ok, proceed :)
-    const reviewId = await insertReview(numApptId, numRating, text);
+    const reviewId = await insertReview(numApptId, rating, text);
 
     return {
         review_id: reviewId,
         appointment_id: numApptId,
-        review_rating: numRating,
+        review_rating: rating,
         review_text: text || null,
         approval_status: "Pending",
     };
 }
 
 async function getTutorReviews(tutorAccId) {
-    return findApprovedReviewsByTutor(Number(tutorAccId));
+    const numTutorId = Number(tutorAccId);
+
+    // check tutor id is a positive whole number
+    if(!Number.isSafeInteger(numTutorId) || numTutorId < 1) {
+        throw createError("Invalid tutor account ID.", 400);
+    }
+
+    return findApprovedReviewsByTutor(numTutorId);
 }
 
 module.exports = {

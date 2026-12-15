@@ -1,6 +1,9 @@
 
 # GatorAid API
 
+A request body that is not valid JSON answers **400**
+`{ "error": "Request body must be valid JSON." }` on every endpoint.
+
 # Listing Search
 
 ## GET /api/listings
@@ -19,7 +22,7 @@ list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`). At most 40 characters after trimming |
+| search | string | Case-insensitive substring match on the listing title, description, tutor name, course name, course code (e.g. `CSC 220`), or tag name (e.g. `Exam Prep`). At most 40 characters after trimming. `%` and `_` match only themselves, not any text |
 | course | string | Exact course code, e.g. `CSC 220` |
 | department | list | Exact department names, e.g. `Computer Science` |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return listings offered `Both` ways |
@@ -108,6 +111,17 @@ No login needed. Registration requires the terms and conditions to be accepted:
 
 - **400**: `{ "error": "You must accept the terms and conditions." }`
 
+## POST /api/register (name and major)
+
+Both are required:
+
+| Field | Type | Description |
+|---|---|---|
+| name | string | 1-50 characters after trimming. Letters from any alphabet (accented letters included), with words joined by one space, hyphen or apostrophe (`'` or `’`). No digits or symbols |
+| major | string | 1-100 characters after trimming |
+
+- **400**: `{ "error": "Enter valid name, major, and SFSU email." }`. No account is created.
+
 ## POST /api/register (course and tag picks)
 
 Registration also accepts two optional fields, saved together with the
@@ -128,8 +142,8 @@ account). Send every field: the form shows them all.
 
 | Field | Type | Rule |
 |---|---|---|
-| name | string | 1-50 characters after trimming |
-| major | string or null | Up to 100 characters; null or blank clears it |
+| name | string | 1-50 characters after trimming; the same letters-only rule as `POST /api/register` |
+| major | string | 1-100 characters after trimming; required |
 | account_bio | string or null | Up to 500 characters; null or blank clears it |
 | course_ids | number[] | May be empty |
 | tag_ids | number[] | May be empty |
@@ -246,7 +260,7 @@ tutor matches a list when it matches any value in it.
 
 | Parameter | Type | Description |
 |---|---|---|
-| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile. At most 40 characters after trimming |
+| search | string | Case-insensitive substring match on the name, major, tutor profile bio, and the courses (name, code such as `CSC 220`, or number) and tag names on the tutor profile. At most 40 characters after trimming. `%` and `_` match only themselves, not any text |
 | course | string | Exact course code on the tutor profile, e.g. `CSC 220` |
 | department | list | Exact department names of courses on the tutor profile |
 | modality | list | `Online`, `In Person`, or `Both`. `Online` and `In Person` also return tutors offering `Both` |
@@ -366,7 +380,7 @@ Body:
 
 | Field | Rule |
 |---|---|
-| rating | Whole number from 1 to 5 |
+| rating | A JSON number: a whole number from 1 to 5. Text such as `"4"`, `true` and arrays are refused |
 | reviewText | Optional; trimmed; at most 600 characters. Empty is saved as null |
 
 - **201**: `{ "review_id": 4, "appointment_id": 7, "review_rating": 5, "review_text": "...", "approval_status": "Pending" }`
