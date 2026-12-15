@@ -4,11 +4,15 @@ const db = require("../db");
 const { getListings, getListing, getMyListingsController } = require("../controllers/listingController");
 const { validateListingSearch } = require("../middleware/validateListingSearch");
 
+const { optionalAuth } = require("../middleware/requireAuth");
+const { getListingSessions } = require("../controllers/bookingController");
+
 const router = express.Router();
 
 // search and list tutor listings
 router.get("/", validateListingSearch, getListings);
 // details for one listing
+router.get("/:id/sessions", optionalAuth, getListingSessions);
 router.get("/:id", getListing);
 
 // create listing

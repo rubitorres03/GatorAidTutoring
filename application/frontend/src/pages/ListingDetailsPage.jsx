@@ -150,7 +150,7 @@ function ListingDetailsPage() {
     return () => {
         active = false;
     };
-}, [id]);
+}, [id, accountId]);
   
   // automatically updates the request buttons when user logs in or out
   useEffect(() => {
@@ -211,7 +211,7 @@ function ListingDetailsPage() {
       return "Checking requests...";
     }
     const existingRequest = appointmentHistory.appointments.some((appointment) => {
-      return Number(appointment.tutor_listing_id) === Number(session.tutor_listing_id) &&
+      return ["Requested", "Confirmed"].includes(appointment.appointment_status) && Number(appointment.tutor_listing_id) === Number(session.tutor_listing_id) &&
         appointment.appointment_date === session.session_date &&
         String(appointment.appointment_time).slice(0, 5) === String(session.session_time).slice(0, 5);
     });
