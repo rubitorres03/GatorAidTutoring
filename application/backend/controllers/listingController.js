@@ -1,6 +1,7 @@
 const { searchListings, getListingById, getMyListings } = require("../services/listingService");
 const { splitFilterList } = require("../middleware/validateListingSearch");
 const db = require("../db");
+const { findBlockedDates } = require("../repositories/listingRepository");
 
 const SESSION_MODALITIES = ["Online", "In Person", "Both"];
 
@@ -58,15 +59,15 @@ async function getMyListingsController(req, res, next) {
 // course, each with its own tag and schedule rows, all in one transaction.
 // A topic-only listing (no courses) is one row with course_id NULL.
 // Only a tutor whose tutor profile is Approved may submit listings.
+// Each selected topic now has its own listing row and Subject tag.
 async function createListingController(req, res, next) {
     const {
         title,
         description,
-        course_ids = [],
         session_length,
         session_modality,
         tag_ids = [],
-        availability = [],
+        services = [],
     } = req.body || {};
 
     const tutorID = req.account.account_id;
@@ -83,8 +84,21 @@ async function createListingController(req, res, next) {
     if (!SESSION_MODALITIES.includes(session_modality)) {
         return res.status(400).json({ error: "Session modality must be Online, In Person or Both." });
     }
-    if (!Array.isArray(course_ids) || !Array.isArray(tag_ids) || !Array.isArray(availability)) {
-        return res.status(400).json({ error: "course_ids, tag_ids and availability must be lists." });
+    if (!Array.isArray(services) || services.length === 0 || !Array.isArray(tag_ids)) {
+        return res.status(400).json({ error: "Choose at least one course or topic and provide valid tags." });
+    }
+    for (const service of services) {
+        if (!service || typeof service !== "object") {
+            return res.status(400).json({ error: "Invalid listing service." });
+        }
+        const hasCourse = Number.isSafeInteger(service.course_id) && service.course_id > 0;
+        const hasTopic = Number.isSafeInteger(service.topic_id) && service.topic_id > 0;
+        if ((!hasCourse && !hasTopic) || (hasCourse && service.topic_id != null) || (hasTopic && service.course_id != null)) {
+            return res.status(400).json({ error: "Choose one course or topic per listing." });
+        }
+        if (!Array.isArray(service.availability) || service.availability.length === 0 || service.availability.some((slot) => !slot || typeof slot !== "object")) {
+            return res.status(400).json({ error: "Add at least one valid time per course or topic." });
+        }
     }
 
     let connection;
@@ -103,9 +117,22 @@ async function createListingController(req, res, next) {
         await connection.beginTransaction();
         const createdListings = [];
 
-        const services = course_ids.length > 0 ? course_ids : [null];
-
-        for (const courseID of services) {
+        for (const service of services) {
+            const courseID = service.course_id || null;
+            const listingTags = [...tag_ids];
+            if (service.topic_id != null) {
+                const [topics] = await connection.execute(
+                    `SELECT tag_id FROM TAG WHERE tag_id = ? AND tag_category = 'Subject'`,
+                    [service.topic_id]
+                );
+                if (topics.length === 0) {
+                    await connection.rollback();
+                    return res.status(400).json({ error: "Choose a valid Subject topic." });
+                }
+                if (!listingTags.includes(service.topic_id)) {
+                    listingTags.push(service.topic_id);
+                }
+            }
             const [listingResult] = await connection.execute(
                 `INSERT INTO TUTOR_LISTING
                 (tutor_account_id, title, description, course_id, session_length, session_modality)
@@ -122,7 +149,7 @@ async function createListingController(req, res, next) {
 
             //get listing tags
             const listingID = listingResult.insertId;
-            for (const tagID of tag_ids) {
+            for (const tagID of listingTags) {
                 await connection.execute(
                     `INSERT INTO TUTOR_LISTING_TAG (tutor_listing_id, tag_id)
                      VALUES (?,?)`,
@@ -131,7 +158,7 @@ async function createListingController(req, res, next) {
             }
 
             //get AVAILABILITY
-            for (const slot of availability) {
+            for (const slot of service.availability) {
                 await connection.execute(
                     `INSERT INTO AVAILABILITY
                      (tutor_account_id, tutor_listing_id,
@@ -157,6 +184,8 @@ async function createListingController(req, res, next) {
                 session_length,
                 session_modality,
                 approval_status: "Pending",
+                tag_ids: listingTags,
+                availability: service.availability,
             });
         }
 
@@ -184,9 +213,18 @@ async function createListingController(req, res, next) {
     }
 }
 
+async function getBlockedDatesController(req, res, next) {
+    try {
+        res.json(await findBlockedDates());
+    } catch (error) {
+        next(error);
+    }
+}
+
 module.exports = {
     getListings,
     getListing,
     getMyListingsController,
-    createListingController
+    createListingController,
+    getBlockedDatesController
 };

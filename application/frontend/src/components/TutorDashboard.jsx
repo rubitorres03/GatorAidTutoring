@@ -153,6 +153,8 @@ function ListingCard({ listing }) {
 
     if (listing.course) {
         course = `${listing.course.code} – ${listing.course.name}`;
+    } else if (listing.topic_names) {
+        course = listing.topic_names;
     }
     let statusLabel = listing.approval_status;
     if (statusLabel === "Approved") {

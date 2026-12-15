@@ -24,6 +24,7 @@ async function findReviewByApptId(apptId) {
     return rows[0] || null;
 }
 
+// For Easy fix to make them auto approve. Change it from Pending to Approved
 async function insertReview(apptId, rating, text) {
     const [result] = await db.execute(
         `INSERT INTO REVIEW (appointment_id, review_rating, review_text, approval_status)

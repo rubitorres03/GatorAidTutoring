@@ -4,6 +4,8 @@
 // When the backend is ready, only the bodies of these functions need to
 // change; the page stays the same.
 
+// The support mentioned above is now implemented below.
+
 import { getMyGeneralAvailability } from "./availabilityService";
 import { getMyTutorProfile, getTutorProfileFormOptions } from "./profileService";
 
@@ -43,18 +45,29 @@ export async function getListingFormOptions() {
     }
 
     const options = await getTutorProfileFormOptions();
+    const response = await fetch("/api/listings/blocked-dates", { credentials: "include" });
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "Unable to load blocked dates.");
+    }
+    const blockedDates = await response.json();
+    if (!Array.isArray(blockedDates)) {
+        throw new Error("The server returned invalid blocked dates.");
+    }
 
     return {
         tutor,
         courses: options.courses,
         subjectTopics: options.tags.filter((tag) => tag.category === "Subject"),
         tags: options.tags.filter((tag) => tag.category !== "Subject"),
-        blockedDates: [], // No blocked dates endpoint yet.
+        // Previous placeholder: blockedDates: [], // No blocked dates endpoint yet.
+        blockedDates,
         sessionLengths,
         modalities: options.modalities,
     };
 }
 
+// Original contract and implementation notes (before independent schedules):
 // Submits a new Tutor Listing. `listing` uses the database column names:
 // {
 //   title, description,
@@ -82,15 +95,33 @@ export async function getListingFormOptions() {
 //   });
 //   if (!response.ok) throw new Error("Unable to submit listing");
 //   return response.json();
+// Current contract: services contains one course_id or topic_id and its own availability.
 export async function createListing(listing) {
     // A topic-only listing is a single row with no course.
     // Do not report success until the backend can actually create listings.
-    throw new Error("Listing submission is temporarily unavailable. Please try again when the server supports creating listings.");
+    const response = await fetch("/api/listings", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(listing),
+    });
+
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || result.message || "Unable to submit listing.");
+    }
+
+    const listings = await response.json();
+    if (!Array.isArray(listings) || listings.length !== listing.services.length || listings.some((item) => !item || !Array.isArray(item.tag_ids) || !Array.isArray(item.availability))) {
+        throw new Error("The server returned an invalid listing confirmation. Check My Listings before submitting again.");
+    }
+    return listings;
 }
 
 // The logged-in tutor's listings, newest first, for the tutor dashboard.
 // Each has its course code. Removed listings are left out by the server.
 // Schedule rows are not currently returned by the endpoint.
+// The previous limitation above is resolved: each listing now includes its schedule rows.
 export async function getMyListings() {
     const response = await fetch("/api/me/listings", {
         credentials: "include",
