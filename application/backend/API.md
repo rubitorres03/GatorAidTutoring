@@ -370,6 +370,46 @@ Login required. One session, only if the logged-in account is its student.
 - **400**: `{ "error": "Invalid appointment ID." }`
 - **404**: `{ "error": "Appointment not found." }`, also when the session belongs to another student.
 
+## POST /api/me/tutor-appointments/:id/decline
+
+Login required. The logged-in tutor declines a student in one of their
+sessions: one waiting in the queue (Requested) or one already Confirmed.
+The appointment becomes Cancelled. Declining a Confirmed student reopens
+the spot, so the tutor can accept someone else from the queue.
+
+- **200**: the appointment, with `"appointment_status": "Cancelled"`
+- **400**: `{ "error": "Invalid appointment ID." }`
+- **404**: `{ "error": "Appointment not found." }`, also when the appointment belongs to another tutor.
+- **409**: `{ "error": "Only requested or confirmed appointments can be declined." }`
+
+## POST /api/me/tutor-appointments/:id/cancel-session
+
+Login required. The logged-in tutor cancels a whole session, whether or not
+a student is confirmed. `:id` is any Requested or Confirmed appointment in
+the session; a session is one listing, date and start time.
+
+For a listing session, in one transaction:
+
+- The date is taken out of the listing's schedule (its AVAILABILITY row),
+  so it is no longer offered:
+  - a one-time row is deleted;
+  - the row's first date: its start date moves to the next date of the
+    pattern (+1 day Daily, +7 Weekly, +14 Biweekly);
+  - the row's last date: its end date moves to the day before;
+  - a date in the middle: the row is split in two. The first keeps its
+    start date and ends the day before; the second starts on the next date
+    of the pattern and keeps the original end date (or no end date).
+- Every Requested or Confirmed appointment in the session becomes
+  Cancelled. The rows are kept, so students still see what happened.
+
+For a direct session (no listing) there is no schedule to change, so only
+that appointment becomes Cancelled.
+
+- **200**: the appointment named by `:id`, with `"appointment_status": "Cancelled"` and `cancelled_appointments`, the number of appointments cancelled
+- **400**: `{ "error": "Invalid appointment ID." }`
+- **404**: `{ "error": "Appointment not found." }`, also when the appointment belongs to another tutor.
+- **409**: `{ "error": "Only a session with a requested or confirmed appointment can be cancelled." }`
+
 ## POST /api/reviews/appointments/:appointmentId
 
 Login required. The session's student rates its tutor, once per Completed

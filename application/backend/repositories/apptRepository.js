@@ -69,14 +69,18 @@ async function findRequestedTutorAppt(apptId, tutorAccId) {
     return rows[0] || null;
 }
 
-async function updateTutorApptStatus(apptId, tutorAccId, status) {
+// Sets the status only while the appointment still has one of fromStatuses,
+// so a change made in between (for example the student cancelling) is not
+// overwritten.
+async function updateTutorApptStatus(apptId, tutorAccId, status, fromStatuses) {
+    const placeholders = fromStatuses.map(() => "?").join(", ");
     const [result] = await db.execute(
         `UPDATE APPOINTMENT
          SET appointment_status = ?
          WHERE appointment_id = ?
            AND tutor_account_id = ?
-           AND appointment_status = 'Requested'`,
-        [status, apptId, tutorAccId]
+           AND appointment_status IN (${placeholders})`,
+        [status, apptId, tutorAccId, ...fromStatuses]
     );
 
     return result.affectedRows;
@@ -121,14 +125,57 @@ async function cancelStudentAppt(apptId, studentAccId) {
     return result.affectedRows;
 }
 
+// One of the tutor's appointments, with the date as YYYY-MM-DD and the time
+// as HH:MM so they can be matched against the listing's schedule.
+async function findTutorApptForSessionCancel(apptId, tutorAccId) {
+    const [rows] = await db.execute(
+        `SELECT appointment_id,
+                student_account_id,
+                tutor_account_id,
+                tutor_listing_id,
+                DATE_FORMAT(appointment_date, '%Y-%m-%d') AS appointment_date,
+                TIME_FORMAT(appointment_time, '%H:%i') AS appointment_time,
+                session_length,
+                appointment_status
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+           AND tutor_account_id = ?
+         LIMIT 1`,
+        [apptId, tutorAccId]
+    );
+
+    return rows[0] || null;
+}
+
+// Cancels one direct appointment (one with no listing) that is still
+// Requested or Confirmed.
 async function cancelTutorAppt(apptId, tutorAccId) {
     const [result] = await db.execute(
         `UPDATE APPOINTMENT
          SET appointment_status = 'Cancelled'
          WHERE appointment_id = ?
            AND tutor_account_id = ?
-           AND appointment_status = 'Confirmed'`,
+           AND appointment_status IN ('Requested', 'Confirmed')`,
         [apptId, tutorAccId]
+    );
+
+    return result.affectedRows;
+}
+
+// Cancels every Requested or Confirmed appointment in one listing session
+// (listing + date + start time). Completed and already Cancelled rows are
+// left as they are, and no row is deleted, so students still see what
+// happened to their request.
+async function cancelListingSessionAppts(connection, tutorAccId, listingId, date, time) {
+    const [result] = await connection.execute(
+        `UPDATE APPOINTMENT
+         SET appointment_status = 'Cancelled'
+         WHERE tutor_account_id = ?
+           AND tutor_listing_id = ?
+           AND appointment_date = ?
+           AND TIME_FORMAT(appointment_time, '%H:%i') = ?
+           AND appointment_status IN ('Requested', 'Confirmed')`,
+        [tutorAccId, listingId, date, time]
     );
 
     return result.affectedRows;
@@ -209,7 +256,9 @@ module.exports = {
     findStudentApptForCancel,
     findTutorAppt,
     cancelStudentAppt,
+    findTutorApptForSessionCancel,
     cancelTutorAppt,
+    cancelListingSessionAppts,
     cancelStartedRequestedTutorAppts,
     findMyTutorAppts,
     completeTutorAppt

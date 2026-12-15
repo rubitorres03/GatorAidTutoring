@@ -7,7 +7,6 @@ import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
 import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
-//import { cancelAppointment, completeAppointment, confirmAppointment, declineAppointment, getTutorAppointments, hasSessionEnded } from "../services/appointmentService";
 import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
 import TutorSessionsPanel from "./TutorSessionsPanel";
