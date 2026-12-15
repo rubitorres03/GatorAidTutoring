@@ -66,7 +66,7 @@ function StudentDashboard() {
     // are always on the page
     const sessionsNotLoaded = loadError ? (
         <p className="dashboard-empty" role="alert">
-            We could not load your sessions. Please refresh the page or log in again.
+            We could not load your appointments. Please refresh the page or log in again.
         </p>
     ) : (
         <Loading small />
@@ -93,12 +93,12 @@ function StudentDashboard() {
             </div>
 
             <div className="dashboard-panel">
-                <h3>Requests & Upcoming Sessions</h3>
+                <h3>Requests & Upcoming Appointments</h3>
                 {!loaded ? (
                     sessionsNotLoaded
                 ) : active.length === 0 ? (
                     <p className="dashboard-empty">
-                        No requests or upcoming sessions. <Link to="/listings" className="dashboard-link">Find a tutor</Link>
+                        No requests or upcoming appointments. <Link to="/listings" className="dashboard-link">Find a tutor</Link>
                     </p>
                 ) : (
                     <ul className="session-list">
@@ -113,7 +113,7 @@ function StudentDashboard() {
                                         onClick={() => run(id, cancelStudentAppointment)}
                                         disabled={busyId !== null}
                                     >
-                                        {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Session"}
+                                        {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Appointment"}
                                     </button>
                                 </SessionCard>
                             );
@@ -123,11 +123,11 @@ function StudentDashboard() {
             </div>
 
             <div className="dashboard-panel">
-                <h3>Past Sessions</h3>
+                <h3>Past Appointments</h3>
                 {!loaded ? (
                     sessionsNotLoaded
                 ) : past.length === 0 ? (
-                    <p className="dashboard-empty">No past sessions yet.</p>
+                    <p className="dashboard-empty">No past appointments yet.</p>
                 ) : (
                     <ul className="session-list">
                         {past.map((appointment) => (

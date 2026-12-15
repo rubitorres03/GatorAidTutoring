@@ -33,7 +33,7 @@ export function SessionCard({ appointment, perspective, error, children, compact
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
     let descriptionId;
-    let title = appointment.listing_title || "Direct session";
+    let title = appointment.listing_title || (isTutorView ? "Direct session" : "Direct appointment");
 
     if (isTutorView) {
         person = appointment.student_name;
@@ -94,7 +94,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
     return (
         <div className="dashboard-card">
             <div className="dashboard-card-title">
-                <h3>My Sessions</h3>
+                <h3>{view === "student" ? "My Appointments" : "My Sessions"}</h3>
                 {showAddListing && (
                     <Link
                         to="/listings/new"
@@ -108,7 +108,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             <div className="session-info">
                 <div className="session-stat">
                     <span className="session-count">{upcoming}</span>
-                    <span className="session-label">Upcoming Sessions</span>
+                    <span className="session-label">{view === "student" ? "Upcoming Appointments" : "Upcoming Sessions"}</span>
                 </div>
 
                 <div className="session-stat">
@@ -119,7 +119,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
                 </div>
             </div>
 
-            <p>Your tutoring sessions are listed below.</p>
+            <p>{view === "student" ? "Your tutoring appointments are listed below." : "Your tutoring sessions are listed below."}</p>
             <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
         </div>
     );
@@ -155,11 +155,11 @@ export function MyProfileCard() {
 export function FindTutorCard() {
     return (
         <div className="dashboard-card find-tutor-card">
-            <h3>Looking for tutoring help?</h3>
-            <p>Find a tutor who can help you succeed in your SFSU courses.</p>
+            <h3>Need tutoring?</h3>
+            <p>Explore tutoring listings and find academic support for your SFSU courses.</p>
 
             <Link to="/listings" className="dashboard-button">
-                Find a Tutor
+                Explore Listings
             </Link>
         </div>
     );
