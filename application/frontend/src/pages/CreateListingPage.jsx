@@ -1,9 +1,9 @@
 import Loading from "../components/Loading";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getListingFormOptions } from "../services/listingService";
+import { getListingFormOptions, createListing } from "../services/listingService";
 import { validateListing, errorsForStep, TITLE_MAX, DESCRIPTION_MAX } from "../utils/validateListing";
-import { RECURRENCES, calculateEndTime, describeDates, importProfileRows, recurrenceLabel, rowToSlot } from "../utils/listingAvailability";
+import { RECURRENCES, calculateEndTime, describeDates, importProfileRows, recurrenceLabel, rowToSlot, slotToRow } from "../utils/listingAvailability";
 import { formatTime, getToday, timeOptions, toMinutes } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
 import "../stylesheet/CreateListingPage.css";
@@ -15,6 +15,7 @@ import "../stylesheet/CreateListingPage.css";
 // Each time slot is offered once or repeats daily, weekly, or every two
 // weeks until an optional end date (the AVAILABILITY table).
 // Listing submission is unavailable until the server supports creating listings.
+// The server now supports creating listings with independent schedules.
 
 const STEPS = ["Listing Details", "Services", "Session Format", "Availability", "Review & Submit"];
 const REVIEW_STEP = STEPS.length - 1;
@@ -45,11 +46,13 @@ function selectedServices(form, options) {
   if (form.coverType === "course") {
     return options.courses.filter((course) => form.courseIds.includes(course.course_id)).map((course) => ({
       key: `course-${course.course_id}`,
+      course_id: course.course_id,
       label: `${course.code} – ${course.name}`,
     }));
   }
   return options.subjectTopics.filter((topic) => form.topicIds.includes(topic.tag_id)).map((topic) => ({
     key: `topic-${topic.tag_id}`,
+    topic_id: topic.tag_id,
     label: topic.name,
   }));
 }
@@ -86,7 +89,8 @@ function CreateListingPage() {
   const [step, setStep] = useState(0);
   const [triedSteps, setTriedSteps] = useState(() => new Set());
   const [importMessage, setImportMessage] = useState({});
-  const submitting = false;
+  const [submitting, setSubmitting] = useState(false);
+  const submissionRef = useRef(false);
   const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null); // array of created listings
 
@@ -276,6 +280,9 @@ function CreateListingPage() {
   }
 
   function goToStep(nextStep) {
+    if (submissionRef.current) {
+      return;
+    }
     focusHeadingNext.current = true;
     setStep(nextStep);
     setSubmitError("");
@@ -296,8 +303,47 @@ function CreateListingPage() {
   }
 
   // Separate schedules cannot be submitted until the backend supports them.
-  function submitListing() {
-    setSubmitError("Listing submission is temporarily unavailable.");
+  // The backend now supports separate schedules.
+  async function submitListing() {
+    if (submissionRef.current) {
+      return;
+    }
+    for (let index = 0; index < REVIEW_STEP; index += 1) {
+      if (countErrors(errorsForStep(allErrors, index)) > 0) {
+        goToStep(index);
+        showErrorsFor(index);
+        return;
+      }
+    }
+
+    submissionRef.current = true;
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const listings = await createListing({
+        title: form.title.trim(),
+        description: form.description.trim(),
+        session_length: Number(form.sessionLength),
+        session_modality: form.modality,
+        tag_ids: form.tagIds,
+        services: services.map((service) => {
+          const item = { availability: getSchedule(form, service.key).map(slotToRow) };
+          if (service.course_id !== undefined) {
+            item.course_id = service.course_id;
+          } else {
+            item.topic_id = service.topic_id;
+          }
+          return item;
+        }),
+      });
+      setSubmitted(listings);
+    } catch (error) {
+      setSubmitError(error.message || "Unable to submit listing.");
+    } finally {
+      submissionRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   // Pressing Enter in a field moves to the next step instead of submitting early
@@ -674,22 +720,19 @@ function CreateListingPage() {
             )}
           </fieldset>
 
-          {step === REVIEW_STEP && (
-            <p className="hint" role="status">Listing submission is temporarily unavailable while the server is being updated.</p>
-          )}
           {submitError && <p className="field-error" role="alert">{submitError}</p>}
 
           <div className="step-nav">
             <div className="step-nav-back">
               {step > 0 && (
-                <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)}>
+                <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)} disabled={submitting}>
                   Previous
                 </button>
               )}
               <Link to="/dashboard" className="cancel-link">Cancel</Link>
             </div>
 
-            <button type="submit" className="primary-button" disabled={submitting || step === REVIEW_STEP}>
+            <button type="submit" className="primary-button" disabled={submitting}>
               {step < REVIEW_STEP - 1 && "Next"}
               {step === REVIEW_STEP - 1 && "Review"}
               {step === REVIEW_STEP &&
@@ -809,20 +852,42 @@ function summarizeForm(form, options) {
 function summarizeListings(listings, options) {
   const first = listings[0];
   const subjectIds = options.subjectTopics.map((topic) => topic.tag_id);
+  const topicIds = [];
+  for (const listing of listings) {
+    for (const id of listing.tag_ids) {
+      if (subjectIds.includes(id) && !topicIds.includes(id)) {
+        topicIds.push(id);
+      }
+    }
+  }
 
-  return buildSummary(
+  const sections = buildSummary(
     {
       title: first.title,
       description: first.description,
       courseIds: listings.map((listing) => listing.course_id).filter((id) => id !== null),
-      topicIds: first.course_id === null ? first.tag_ids.filter((id) => subjectIds.includes(id)) : [],
+      topicIds,
       tagIds: first.tag_ids,
       sessionLength: first.session_length,
       modality: first.session_modality,
-      slots: first.availability.map((row) => rowToSlot(row)),
+      slots: [],
     },
     options
   );
+  const availability = sections.find((section) => section.step === 3);
+  availability.rows = listings.map((listing) => {
+    let label = "Topic listing";
+    const course = options.courses.find((item) => item.course_id === listing.course_id);
+    const topic = options.subjectTopics.find((item) => listing.tag_ids.includes(item.tag_id));
+    if (course) {
+      label = `${course.code} – ${course.name}`;
+    } else if (topic) {
+      label = topic.name;
+    }
+    const slots = listing.availability.map((row) => rowToSlot(row));
+    return [label, <SummaryList items={sortSlots(slots).map((slot) => `${describeDates(slot)}, ${formatTime(slot.start)} – ${formatTime(slot.end)}`)} />];
+  });
+  return sections;
 }
 
 function SummaryList({ items }) {
@@ -881,7 +946,7 @@ function Confirmation({ listings, options, onStartOver }) {
         <p>
           <strong>{listings[0].title}</strong>{" "}
           {count > 1
-            ? `was submitted as ${count} listings, one per course. Each one is pending approval by a moderator and will appear in search once it's approved.`
+            ? `was submitted as ${count} listings, one per course or topic. Each one is pending approval by a moderator and will appear in search once it's approved.`
             : "was submitted and is pending approval by a moderator. It will appear in search once it's approved."}
         </p>
       </div>

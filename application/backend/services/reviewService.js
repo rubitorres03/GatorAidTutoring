@@ -55,6 +55,8 @@ async function createReview(accId, apptId, rating, reviewText) {
     // ok, proceed :)
     const reviewId = await insertReview(numApptId, rating, text);
 
+    // Note from Daniel: For easy fix to auto approve
+    // we change it to Approved
     return {
         review_id: reviewId,
         appointment_id: numApptId,
