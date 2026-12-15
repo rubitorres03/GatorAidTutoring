@@ -5,11 +5,26 @@ import MessagePage from "./MessagePage";
 import { getTutorReviews } from "../services/reviewService";
 import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, CourseList, TagList, splitTags } from "../components/ProfileListingParts";
 
+import { formatDate, formatTime, getToday, toMinutes } from "../utils/formatDateTime";
+import { addDays, expandOccurrences } from "../utils/listingAvailability";
+
+function normalizeDate(date) {
+  if (!date) {
+    return "";
+  }
+  const parts = date.split("/");
+  if (parts.length === 3) {
+    return `${parts[2]}-${parts[0]}-${parts[1]}`;
+  }
+  return date.slice(0, 10);
+}
+
 function TutorProfilePage() {
   const { id } = useParams();
   const [tutor, setTutor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [blockedDates, setBlockedDates] = useState(undefined);
 
   const reviewScrollRef = useRef(null);
   const [reviews, setReviews] = useState([]);
@@ -22,6 +37,29 @@ function TutorProfilePage() {
     setLoading(true);
     setError("");
     setTutor(null);
+    setBlockedDates(undefined);
+
+    fetch("/api/listings/blocked-dates", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Unable to load blocked dates.");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          if (Array.isArray(data)) {
+            setBlockedDates(data.map((row) => row.blocked_date));
+          } else {
+            setBlockedDates(null);
+          }
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setBlockedDates(null);
+        }
+      });
 
     fetch(`/api/tutors/${encodeURIComponent(id)}`, {
       signal: controller.signal
@@ -135,6 +173,25 @@ function TutorProfilePage() {
     averageRating = totalRating / reviews.length;
   }
 
+  const upcomingAvailability = [];
+  if (Array.isArray(tutor.availability) && blockedDates !== undefined) {
+    const today = getToday();
+    const lastDate = addDays(today, 13);
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const blocked = new Set(blockedDates || []);
+
+    for (const row of tutor.availability) {
+      const slot = { startDate: normalizeDate(row.start_date), endDate: normalizeDate(row.end_date), recurrence: row.recurrence };
+      for (const date of expandOccurrences(slot, today, lastDate, blocked)) {
+        if (date <= lastDate && (date !== today || toMinutes(row.end_time) > minutes)) {
+          upcomingAvailability.push({ date, start: row.start_time, end: row.end_time, id: row.availability_id });
+        }
+      }
+    }
+    upcomingAvailability.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  }
+
   const [tags, accommodations] = splitTags(tutor.tags);
   return (
     <main className="detail-page">
@@ -162,6 +219,23 @@ function TutorProfilePage() {
           <CourseList title="Courses Offered" courses={tutor.courses} />
           <section className="detail-card"><TagList title="Tutor Tags" tags={tags} /><TagList title="Accommodations Offered" tags={accommodations} /></section>
         </div>
+
+        <section className="detail-card" aria-busy={blockedDates === undefined}>
+          <h2>General Availability (next 14 days)</h2>
+          {!Array.isArray(tutor.availability) && <p className="detail-empty">Availability information unavailable.</p>}
+          {Array.isArray(tutor.availability) && blockedDates === undefined && <Loading small />}
+          {Array.isArray(tutor.availability) && blockedDates !== undefined && upcomingAvailability.length === 0 && <p className="detail-empty">No upcoming general availability.</p>}
+          {upcomingAvailability.length > 0 && (
+            <ul className="detail-tags">
+              {upcomingAvailability.map((slot) => (
+                <li key={`${slot.id}-${slot.date}`}>
+                  <strong>{formatDate(slot.date, { weekday: "short", month: "short", day: "numeric" })}</strong> | {formatTime(slot.start)} – {formatTime(slot.end)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {Array.isArray(tutor.availability)}
+        </section>
 
         <section className="detail-card detail-reviews" aria-busy={reviewsLoading}>
           <div className="detail-review-title">

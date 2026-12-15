@@ -528,3 +528,96 @@
     color: var(--purple-2);
     pointer-events: none;
 }
+
+
+.explore-results .tutor-card-header h2 {
+    margin: 0;
+}
+
+.search-card-course {
+    background-color: #f0ebff;
+    color: var(--purple);
+    padding: 10px 24px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.search-tutor-picture {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.search-tutor-picture small,
+.search-tutor-picture strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.search-tutor-picture strong {
+    font-size: 18px;
+}
+
+.search-tutor-avatar {
+    flex: 0 0 80px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background-color: #f0ebff;
+    color: var(--purple);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.search-tutor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.explore-results .tutor-details strong {
+    display: block;
+}
+
+.search-card-availability {
+    border-top: 1px solid #e6e0ef;
+    border-bottom: 1px solid #e6e0ef;
+    margin-top: 16px;
+    padding: 14px 0;
+}
+
+.listing-card-header ~ .tutor-card-body .search-card-availability {
+    border-bottom: none;
+}
+
+@media (max-width: 420px) {
+    .search-card-course {
+        padding: 10px 18px;
+    }
+}
+
+.listing-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.listing-card-header h2 {
+    min-width: 0;
+}
+
+.listing-card-header .tutor-card-action {
+    margin-top: 0;
+    color: var(--gold-2);
+    flex-shrink: 0;
+}
+
+.search-items input:focus {
+    outline: 2px solid var(--gold-2);
+    outline-offset: 2px;
+}

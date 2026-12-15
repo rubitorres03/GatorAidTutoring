@@ -2,6 +2,8 @@ import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
+import { formatDate, getToday, toMinutes } from "../utils/formatDateTime";
+import { addDays, expandOccurrences } from "../utils/listingAvailability";
 
 // NOTE: For adding Courses check /data/courses.js
 
@@ -17,6 +19,76 @@ function DayBadges({ days, singleDay }) {
   return days.map((day) => (
     <span key={day} className="tutor-day" title={day}>{singleDay(day)}</span>
   ));
+}
+
+function TutorPicture({ name, picture }) {
+  const [failedPicture, setFailedPicture] = useState("");
+  return (
+    <div className="search-tutor-picture">
+      <div className="search-tutor-avatar">
+        {picture && failedPicture !== picture && <img src={picture} alt="" onError={() => setFailedPicture(picture)} />}
+        {(!picture || failedPicture === picture) && <span>{(name || "?").charAt(0).toUpperCase()}</span>}
+      </div>
+      <div><small>Tutor</small><strong>{name}</strong></div>
+    </div>
+  );
+}
+
+function normalizeDate(date) {
+  if (!date) {
+    return "";
+  }
+  const parts = date.split("/");
+  if (parts.length === 3) {
+    return `${parts[2]}-${parts[0]}-${parts[1]}`;
+  }
+  return date.slice(0, 10);
+}
+
+function getGeneralDates(rows, blocked) {
+  const today = getToday();
+  const end = addDays(today, 13);
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const dates = new Set();
+  for (const row of rows) {
+    const slot = { startDate: normalizeDate(row.start_date), endDate: normalizeDate(row.end_date), recurrence: row.recurrence };
+    for (const date of expandOccurrences(slot, today, end, blocked)) {
+      if (date !== today || toMinutes(row.end_time) > minutes) {
+        dates.add(date);
+      }
+    }
+  }
+  return [...dates].sort();
+}
+
+function SearchAvailability({ dates, days, singleDay, general, blockedDatesUnavailable }) {
+  let label = "Available Days:";
+  let badges = <DayBadges days={days} singleDay={singleDay} />;
+  if (dates === undefined) {
+    label = "Available Dates:";
+    badges = <span>Loading dates...</span>;
+  } else if (Array.isArray(dates)) {
+    label = "Available Dates (next 14 days):";
+    if (general) {
+      label = "General Availability (next 14 days):";
+    }
+    badges = <span>No upcoming dates</span>;
+    if (dates.length) {
+      badges = dates.map((date) => <span key={date} className="tutor-day">{formatDate(date, { weekday: "short", month: "short", day: "numeric" })}</span>);
+    }
+  }
+  if (general && dates === null) {
+    label = "General Availability:";
+    badges = <span>Unable to load dates</span>;
+  }
+  return (
+    <div className="tutor-availability search-card-availability">
+      <strong>{label}</strong>
+      <div className="tutor-days">{badges}</div>
+      {general && Array.isArray(dates)}
+    </div>
+  );
 }
 
 function SearchPage() {
@@ -35,33 +107,8 @@ function SearchPage() {
   const [availability, setAvailability] = useState([]);
   const [department, setDepartment] = useState([]);
 
-  const [departmentOptions, setDepartmentOptions] = useState([]);
-  const [departmentLoading, setDepartmentLoading] = useState(true);
-  const [departmentError, setDepartmentError] = useState("");
-  const [departmentRetry, setDepartmentRetry] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadDepartments() {
-      setDepartmentLoading(true);
-      setDepartmentError("");
-      try {
-        const response = await fetch("/api/departments", { signal: controller.signal });
-        if (!response.ok) throw new Error("Unable to load departments.");
-        const data = await response.json();
-        if (!Array.isArray(data.departments)) throw new Error("Invalid department response.");
-        if (!controller.signal.aborted) {
-          setDepartmentOptions([...new Set(data.departments.map(row => row.department_name))]);
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) setDepartmentError("Unable to load departments.");
-      } finally {
-        if (!controller.signal.aborted) setDepartmentLoading(false);
-      }
-    }
-    loadDepartments();
-    return () => controller.abort();
-  }, [departmentRetry]);
+  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
+  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
@@ -70,9 +117,6 @@ function SearchPage() {
     setDepartment([]);
     setModality([]);
     setAvailability([]);
-    setSearchType("all");
-    setSearch("");
-    setSearchParams(new URLSearchParams());
   }
 
   function singleDay(day) {
@@ -84,6 +128,9 @@ function SearchPage() {
   const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [listingDetails, setListingDetails] = useState({});
+  const [tutorDates, setTutorDates] = useState({});
+  const [blockedDatesUnavailable, setBlockedDatesUnavailable] = useState(false);
 
   function toggleFilters(value, setter) {
     setter((current) => {
@@ -131,11 +178,21 @@ function SearchPage() {
       setError("");
 
       const parameters = new URLSearchParams();
-      if (currentSearch.trim()) parameters.set("search", currentSearch.trim());
-      if (currentCourse.trim()) parameters.set("course", currentCourse.trim());
-      if (department.length) parameters.set("department", department.join(","));
-      if (modality.length) parameters.set("modality", modality.join(","));
-      if (availability.length) parameters.set("availability", availability.join(","));
+      if (currentSearch.trim()) {
+        parameters.set("search", currentSearch.trim());
+      }
+      if (currentCourse.trim()) {
+        parameters.set("course", currentCourse.trim());
+      }
+      if (department.length) {
+        parameters.set("department", department.join(","));
+      }
+      if (modality.length) {
+        parameters.set("modality", modality.join(","));
+      }
+      if (availability.length) {
+        parameters.set("availability", availability.join(","));
+      }
 
       try {
         const [listingResults, tutorResults] = await Promise.all([
@@ -143,10 +200,15 @@ function SearchPage() {
           searchType !== "listings" ? fetchResults("/api/tutors", parameters) : [],
         ]);
 
+        setListingDetails({});
+        setTutorDates({});
+        setBlockedDatesUnavailable(false);
         setListings(listingResults);
         setTutors(tutorResults);
       } catch (error) {
-        if (error.name === "AbortError") return;
+        if (error.name === "AbortError") {
+          return;
+        }
         setError(error.message);
       } finally {
         if (!controller.signal.aborted) {
@@ -160,80 +222,149 @@ function SearchPage() {
     return () => controller.abort();
   }, [currentSearch, currentCourse, searchType, department, modality, availability]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const profiles = new Map();
+
+    async function read(path) {
+      try {
+        const response = await fetch(path, { signal: controller.signal });
+        if (response.ok) {
+          return await response.json();
+        }
+      } catch (error) {
+        if (error.name === "AbortError") {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    async function getTutor(id) {
+      const key = String(id);
+      if (!profiles.has(key)) {
+        profiles.set(key, read(`/api/tutors/${key}`));
+      }
+      return profiles.get(key);
+    }
+
+    async function loadListingDetails(listing, today, lastDate) {
+      const sessionRequest = read(`/api/listings/${listing.id}/sessions`);
+      const detail = await read(`/api/listings/${listing.id}`);
+      let tutor = null;
+      if (detail && detail.tutorId && !controller.signal.aborted) {
+        tutor = await getTutor(detail.tutorId);
+      }
+      const sessions = await sessionRequest;
+      let dates = null;
+      if (Array.isArray(sessions)) {
+        dates = [...new Set(sessions.filter((session) => !session.is_booked && !session.is_full && session.session_date >= today && session.session_date <= lastDate).map((session) => session.session_date))].sort();
+      }
+      if (!controller.signal.aborted) {
+        setListingDetails((current) => ({ ...current, [listing.id]: { tutor, dates } }));
+      }
+    }
+
+    async function loadTutorDates(tutor, blocked) {
+      const profile = await getTutor(tutor.account_id);
+      let dates = null;
+      if (profile && Array.isArray(profile.availability)) {
+        dates = getGeneralDates(profile.availability, blocked);
+      }
+      if (!controller.signal.aborted) {
+        setTutorDates((current) => ({ ...current, [tutor.account_id]: dates }));
+      }
+    }
+
+    async function loadCardDetails() {
+      const today = getToday();
+      const lastDate = addDays(today, 13);
+      for (const listing of listings) {
+        loadListingDetails(listing, today, lastDate);
+      }
+
+      if (!tutors.length || controller.signal.aborted) {
+        return;
+      }
+      const blockedRows = await read("/api/listings/blocked-dates");
+      if (controller.signal.aborted) {
+        return;
+      }
+      let blocked = new Set();
+      if (Array.isArray(blockedRows)) {
+        blocked = new Set(blockedRows.map((row) => row.blocked_date));
+      }
+      setBlockedDatesUnavailable(!Array.isArray(blockedRows));
+      for (const tutor of tutors) {
+        loadTutorDates(tutor, blocked);
+      }
+    }
+
+    loadCardDetails();
+    return () => controller.abort();
+  }, [listings, tutors]);
+
   let tutorList;
 
-  const listingCards = listings.map((listing) => (
-    <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
+  const listingCards = listings.map((listing) => {
+    const details = listingDetails[listing.id] || {};
+    const tutor = details.tutor || {};
+    return (
+      <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
       <article className="tutor-container">
 
-        <div className="tutor-card-header">
-          <small>GATORAID | TUTOR LISTING</small>
+        <div className="tutor-card-header listing-card-header">
           <h2>{listing.title}</h2>
-
-          {listing.course && (
-            <p>{listing.course} | {listing.courseName}</p>
-          )}
+          <span className="tutor-card-action">Explore Listing</span>
         </div>
+
+        {listing.course && (
+          <div className="search-card-course"><strong>Course:</strong> {listing.course} | {listing.courseName}</div>
+        )}
         
         <div className="tutor-card-body">
           <div className="tutor-card-content">
             <div>
-              <p><strong>Tutor:</strong> {listing.tutorName}</p>
+              <TutorPicture name={listing.tutorName} picture={tutor.profile_thumbnail_url} />
               <p>{listing.description}</p>
             </div>
 
             <div className="tutor-details">
-              <p><strong>Department:</strong> {listing.department || "Not specified"}</p>
+              <p><strong>Major:</strong> {tutor.major || "Not specified"}</p>
               <p><strong>Modality:</strong> {listing.modality || "Not specified"}</p>
-
-              <div className="tutor-availability">
-                <strong>Available Days:</strong>
-
-                <div className="tutor-days">
-                  <DayBadges days={listing.available_days} singleDay={singleDay} />
-                </div>
-              </div>
             </div>
           </div>
 
-          <span className="tutor-card-action">Explore Listing →</span>
+          <SearchAvailability dates={details.dates} days={listing.available_days} singleDay={singleDay} />
         </div>
       </article>
-    </Link>
-  ));
+      </Link>
+    );
+  });
 
   const tutorCards = tutors.map((tutor) => (
     <Link to={`/tutors/${tutor.account_id}`} className="tutor-card-link" key={`tutor-${tutor.account_id}`}>
       <article className="tutor-container">
 
-        <div className="tutor-card-header">
-          <small>GATORAID | TUTOR PROFILE</small>
+        <div className="tutor-card-header listing-card-header">
           <h2>{tutor.name}</h2>
-          {tutor.major && <p>{tutor.major}</p>}
+          <span className="tutor-card-action">View Tutor Profile</span>
         </div>
 
         <div className="tutor-card-body">
           <div className="tutor-card-content">
             <div>
-              <p><strong>Tutor:</strong> {tutor.name}</p>
+              <TutorPicture name={tutor.name} picture={tutor.profile_thumbnail_url} />
               <p>{tutor.tutor_profile_bio}</p>
             </div>
 
             <div className="tutor-details">
               <p><strong>Major:</strong> {tutor.major || "Not specified"}</p>
               <p><strong>Modality:</strong> {tutor.session_modality || "Not specified"}</p>
-
-              <div className="tutor-availability">
-                <strong>Available Days:</strong>
-
-                <div className="tutor-days">
-                  <DayBadges days={tutor.available_days} singleDay={singleDay} />
-                </div>
-              </div>
             </div>
           </div>
 
-          <span className="tutor-card-action">View Tutor Profile →</span>
+          <SearchAvailability dates={tutorDates[tutor.account_id]} days={tutor.available_days} singleDay={singleDay} general blockedDatesUnavailable={blockedDatesUnavailable} />
         </div>
 
 
@@ -312,9 +443,6 @@ function SearchPage() {
             <div className="filter-group">
               <h3>Department</h3>
 
-              {departmentLoading && <p role="status">Loading departments...</p>}
-              {departmentError && <div role="alert">{departmentError} <button type="button" onClick={() => setDepartmentRetry(value => value + 1)}>Retry</button></div>}
-              {!departmentLoading && !departmentError && departmentOptions.length === 0 && <p>No departments available.</p>}
               {departmentOptions.map((option) => (
                 <label key={option}>
                   <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>
