@@ -106,7 +106,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             </div>
 
             <p>{view === "student" ? "Your tutoring appointments are listed below." : "Your tutoring sessions are listed below."}</p>
-            <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
+            <Link to={view === "tutor" ? "/calendarpage?view=tutor" : "/calendarpage"} className="dashboard-link">View My Calendar</Link>
         </div>
     );
 }
