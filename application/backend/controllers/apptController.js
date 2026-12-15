@@ -1,5 +1,5 @@
 const { getMyStudentAppt, getMyStudentAppts, confirmTutorAppt, declineTutorAppt,
-        cancelApptAsStudent, cancelApptAsTutor, getMyTutorAppts, completeTutorApptService } 
+        cancelApptAsStudent, cancelApptAsTutor, getMyTutorAppts, completeTutorApptService, bookAppt }
     = require("../services/apptService");
 
 async function getMyStudentApptController(req, res, next) {
@@ -120,7 +120,28 @@ async function completeTutorApptController(req, res, next) {
     }
 }
 
+// Student requests a tutoring appointment
+async function bookApptController(req, res, next) {
+    try {
+        const appt = await bookAppt(
+            req.account.account_id,
+            req.body
+        );
+
+        res.status(201).json(appt);
+    } catch (error) {
+        if (error.status) {
+            return res.status(error.status).json({
+                error: error.message,
+            });
+        }
+
+        next(error);
+    }
+}
+
 module.exports = {
+    bookApptController,
     getMyStudentApptController,
     listMyStudentApptsController,
     confirmTutorApptController,
