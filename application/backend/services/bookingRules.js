@@ -1,6 +1,6 @@
 const { occursOn, addDays } = require('./sessionSchedule');
 const QUEUE_LIMIT = 10;
-const HORIZON = 90;
+const HORIZON = 28;
 function minutes(time) { const [h,m]=time.split(':').map(Number); return h*60+m; }
 function overlap(a, al, b, bl) { return minutes(a)<minutes(b)+bl && minutes(b)<minutes(a)+al; }
 function validDate(date) {
