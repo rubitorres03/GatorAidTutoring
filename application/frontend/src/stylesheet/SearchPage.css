@@ -1,5 +1,5 @@
 .search-container {
-    background-color: var(--purple-2);
+    background-color: var(--purple);
     padding: 50px 25px;
     text-align: center;
 }
@@ -12,8 +12,8 @@
 
 .search-container p {
     color: var(--gold-2);
-    font-weight: 600;
-    font-size: 18px;
+    font-weight: 400;
+    font-size: 15px;
     max-width: 600px;
     margin: 0 auto 32px;
 }
@@ -38,8 +38,8 @@
 }
 
 .search-items button {
-    background-color: var(--purple);
-    color: white;
+    background-color: white;
+    color: var(--purple);
     border: none;
     border-radius: 12px;
     padding: 16px 24px;

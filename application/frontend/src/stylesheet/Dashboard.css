@@ -3,25 +3,40 @@
     background-color: #f8f7fc;
 }
 
-.dashboard-header {
-    background-color: var(--purple-2);
-    padding: 30px 24px;
-    text-align: center;
+.dashboard-header-hero {
+    background-color: var(--purple);
+    padding: 40px 24px;
+    text-align: left;
 }
 
-.dashboard-header h1 {
-    color: white;
-    font-size: clamp(26px, 4vw, 36px);
-    margin: 0 0 10px;
-}
-
-.dashboard-header p {
-    color: var(--gold-2);
-    font-size: 16px;
-    font-weight: 600;
-    max-width: 600px;
+.dashboard-hero-content {
+    max-width: 1100px;
     margin: 0 auto;
 }
+
+.dashboard-eyebrow {
+    color: var(--gold-2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.dashboard-header-hero h1 {
+    color: white;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin: 12px 0 8px;
+}
+
+.dashboard-header-hero p {
+    color: #e5dff5;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 400;
+    margin: 0;
+}
+
 
 .dashboard-section {
     max-width: 1100px;
@@ -31,7 +46,7 @@
 
 .dashboard-section > h2 {
     color: var(--purple);
-    font-size: 24px;
+    font-size: 21px;
     margin: 0 0 18px;
 }
 
@@ -480,20 +495,10 @@
         padding: 20px;
     }
 
-    .dashboard-header {
-        padding: 26px 20px;
-    }
+    
 }
 
 @media (max-width: 480px) {
-
-    .dashboard-header {
-        padding: 22px 16px;
-    }
-
-    .dashboard-header p {
-        font-size: 14px;
-    }
 
     .dashboard-section {
         padding: 16px;
@@ -692,5 +697,25 @@
         grid-row: auto;
         justify-self: start;
         margin-top: 6px;
+    }
+}
+
+@media (max-width: 850px) {
+    .dashboard-header-hero {
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-header-hero {
+        padding: 24px 16px;
+    }
+
+    .dashboard-header-hero h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-header-hero p {
+        font-size: 14px;
     }
 }

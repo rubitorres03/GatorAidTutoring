@@ -137,7 +137,11 @@ function TutorProfilePage() {
   const [tags, accommodations] = splitTags(tutor.tags);
   return (
     <main className="detail-page">
-      <DetailHeader title="Tutor Profile" subtitle="Meet your fellow GatorAid tutor!" />
+      <DetailHeader
+      eyebrow="GATORAID · PEER TUTORING"
+      title="Tutor Profile"
+      subtitle="Explore tutor expertise, courses offered, and student reviews."
+    />
 
       <div className="detail-container">
         <Link className="detail-back" to="/listings">← Back to search results</Link>

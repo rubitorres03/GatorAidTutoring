@@ -913,3 +913,61 @@
         width: 100%;
     }
 }
+
+/* Modern profile header */
+
+.profile-header-hero {
+    background-color: var(--purple);
+    padding: 40px 24px;
+    text-align: left;
+}
+
+.profile-hero-content {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.profile-eyebrow {
+    color: var(--gold-2);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.profile-header-hero h1 {
+    color: white;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin: 12px 0 8px;
+}
+
+.profile-header-hero p {
+    color: #e5dff5;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 400;
+    margin: 0;
+}
+
+/* Responsive profile header */
+
+@media (max-width: 850px) {
+    .profile-header-hero {
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-header-hero {
+        padding: 24px 16px;
+    }
+
+    .profile-header-hero h1 {
+        font-size: 28px;
+    }
+
+    .profile-header-hero p {
+        font-size: 14px;
+    }
+}
