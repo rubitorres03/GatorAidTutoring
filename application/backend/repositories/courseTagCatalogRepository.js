@@ -51,7 +51,17 @@ async function findTagsByIds(tagIds) {
     return rows;
 }
 
+async function listDepartments() {
+    const [rows] = await db.execute(
+        `SELECT department_id, department_abbreviation, department_name
+         FROM DEPARTMENT
+         ORDER BY department_name, department_abbreviation`
+    );
+    return rows;
+}
+
 module.exports = {
+    listDepartments,
     listCourses,
     listTags,
     countExistingCourses,

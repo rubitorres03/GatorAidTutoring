@@ -1,6 +1,7 @@
 const db = require("../db");
 const {
     containsPattern,
+    courseCodePattern,
     inList,
     modalityCondition,
     availableOnAnyDayCondition,
@@ -54,7 +55,7 @@ async function findAllListings(search = "", course = "", filters = {}) {
                 OR tl.description LIKE ?
                 OR a.name LIKE ?
                 OR c.course_name LIKE ?
-                OR CONCAT(d.department_abbreviation, ' ', c.course_number) LIKE ?
+                OR CONCAT(d.department_abbreviation, c.course_number) LIKE ?
                 OR c.course_number LIKE ?
                 OR EXISTS (
                     SELECT 1
@@ -70,7 +71,7 @@ async function findAllListings(search = "", course = "", filters = {}) {
                 searchPattern, // description
                 searchPattern, // tutor name
                 searchPattern, // course name
-                searchPattern, // "CSC 648"
+                courseCodePattern(cleanSearch), // course code, spacing optional
                 searchPattern, // "648"
                 searchPattern, // tag name, e.g. "Exam Prep"
             ],

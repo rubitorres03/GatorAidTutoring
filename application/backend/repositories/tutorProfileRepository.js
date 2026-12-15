@@ -6,6 +6,7 @@ const {
 } = require("./courseTagSelectionRepository");
 const {
     containsPattern,
+    courseCodePattern,
     inList,
     modalityCondition,
     availableOnAnyDayCondition,
@@ -246,7 +247,7 @@ async function findPublicTutors(search = "", course = "", filters = {}) {
                     WHERE tpc.tutor_account_id = tp.account_id
                     AND (
                         c.course_name LIKE ?
-                        OR CONCAT(d.department_abbreviation, ' ', c.course_number) LIKE ?
+                        OR CONCAT(d.department_abbreviation, c.course_number) LIKE ?
                         OR c.course_number LIKE ?
                     )
                 )
@@ -264,7 +265,7 @@ async function findPublicTutors(search = "", course = "", filters = {}) {
                 searchPattern, // major
                 searchPattern, // tutor profile bio
                 searchPattern, // course name
-                searchPattern, // "CSC 648"
+                courseCodePattern(cleanSearch), // course code, spacing optional
                 searchPattern, // "648"
                 searchPattern, // tag name
             ],
