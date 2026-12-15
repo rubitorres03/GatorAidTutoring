@@ -36,27 +36,9 @@ function App() {
     return (
         <BrowserRouter>
             {/*<ParticleBackground />*/}
-            <div
-                className="university-project-banner"
-                role="region"
-                aria-label="SFSU Software Engineering Project, CSC 648/848, Fall 2026, Team 04"
-            >
-                <div className="project-banner-track" aria-hidden="true">
-                    {[0, 1].map((copy) => (
-                        <div className="project-banner-group" key={copy}>
-                            <span>San Francisco State University</span>
-                            <span className="project-banner-diamond">◆</span>
-                            <span>Software Engineering Project</span>
-                            <span className="project-banner-diamond">◆</span>
-                            <span>CSC 648/848</span>
-                            <span className="project-banner-diamond">◆</span>
-                            <span>Fall 2026 · Team 04</span>
-                            <span className="project-banner-diamond">◆</span>
-                            <span>For Demonstration Purposes Only.</span>
-                            <span className="project-banner-diamond">◆</span>
-                        </div>
-                    ))}
-                </div>
+            <div className="university-project-banner" role="note">
+                SFSU Software Engineering Project CSC 648-848, Fall 2026.{" "}
+                <strong>For Demonstration Only</strong>
             </div>
             <TopBar />
 
