@@ -78,6 +78,7 @@ test("POST /api/register saves the picked courses and tags", async () => {
         name: "Test Student",
         email: testEmail(),
         password: "Password123!",
+        major: "Biology",
         course_ids: [2, 3],
         tag_ids: [4],
         terms_accepted: true,
@@ -95,6 +96,7 @@ test("POST /api/register with an unknown course creates no account", async () =>
         name: "Test Student",
         email,
         password: "Password123!",
+        major: "Biology",
         course_ids: [999999],
         terms_accepted: true,
     });
@@ -111,6 +113,7 @@ test("POST /api/register without accepting the terms creates no account", async 
             name: "Test Student",
             email,
             password: "Password123!",
+            major: "Biology",
             terms_accepted,
         });
 
@@ -119,6 +122,46 @@ test("POST /api/register without accepting the terms creates no account", async 
         const [rows] = await db.execute("SELECT 1 FROM ACCOUNT WHERE sfsu_email = ?", [email]);
         assert.equal(rows.length, 0);
     }
+});
+
+test("POST /api/register refuses a name with digits or symbols, and a missing or blank major", async () => {
+    const badFields = [
+        { name: "Sam3" },
+        { name: "Sam_N" },
+        { name: "<b>Sam</b>" },
+        { name: "Sam  Nguyen" },
+        { major: undefined },
+        { major: "   " },
+    ];
+
+    for (const fields of badFields) {
+        const email = testEmail();
+        const response = await asGuest().post("/api/register").send({
+            name: "Test Student",
+            email,
+            password: "Password123!",
+            major: "Biology",
+            terms_accepted: true,
+            ...fields,
+        });
+
+        assert.equal(response.status, 400, JSON.stringify(fields));
+        const [rows] = await db.execute("SELECT 1 FROM ACCOUNT WHERE sfsu_email = ?", [email]);
+        assert.equal(rows.length, 0);
+    }
+});
+
+test("POST /api/register accepts accented letters, hyphens and apostrophes in a name", async () => {
+    const response = await asGuest().post("/api/register").send({
+        name: "  José O’Brien-Nguyễn  ",
+        email: testEmail(),
+        password: "Password123!",
+        major: "Biology",
+        terms_accepted: true,
+    });
+
+    assert.equal(response.status, 201);
+    assert.equal(response.body.account.name, "José O’Brien-Nguyễn");
 });
 
 test("PUT /api/me requires a login", async () => {
@@ -130,7 +173,7 @@ test("PUT /api/me requires a login", async () => {
 test("PUT /api/me saves the account profile and GET /api/me returns it", async () => {
     const agent = await loginAs(7);
     const saved = await agent.put("/api/me").send({
-        name: "  Sam N.  ",
+        name: "  Sam Nguyễn-Lê  ",
         major: "Data Science",
         account_bio: "",
         course_ids: [1],
@@ -138,7 +181,7 @@ test("PUT /api/me saves the account profile and GET /api/me returns it", async (
     });
 
     assert.equal(saved.status, 200);
-    assert.equal(saved.body.name, "Sam N.");
+    assert.equal(saved.body.name, "Sam Nguyễn-Lê");
     assert.equal(saved.body.major, "Data Science");
     assert.equal(saved.body.account_bio, null);
 
@@ -154,7 +197,7 @@ test("PUT /api/me with an unknown tag changes nothing", async () => {
 
     const response = await agent.put("/api/me").send({
         name: "Changed Name",
-        major: null,
+        major: "Biology",
         account_bio: null,
         course_ids: [],
         tag_ids: [999999],
@@ -171,9 +214,22 @@ test("PUT /api/me refuses missing fields and a name that is too long", async () 
     assert.equal(missing.status, 400);
 
     const tooLong = await agent.put("/api/me").send({
-        name: "x".repeat(51), major: null, account_bio: null, course_ids: [], tag_ids: [],
+        name: "x".repeat(51), major: "Biology", account_bio: null, course_ids: [], tag_ids: [],
     });
     assert.equal(tooLong.status, 400);
+});
+
+test("PUT /api/me refuses a name with digits and a blank or null major, and changes nothing", async () => {
+    const agent = await loginAs(7);
+    const before = (await agent.get("/api/me")).body;
+    const valid = { name: "Sam", major: "Biology", account_bio: null, course_ids: [], tag_ids: [] };
+
+    for (const fields of [{ name: "Sam 3" }, { major: "  " }, { major: null }]) {
+        const response = await agent.put("/api/me").send({ ...valid, ...fields });
+        assert.equal(response.status, 400, JSON.stringify(fields));
+    }
+
+    assert.deepEqual((await agent.get("/api/me")).body, before);
 });
 
 test("runAsTransaction undoes every change when the work fails", async () => {

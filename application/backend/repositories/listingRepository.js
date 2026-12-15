@@ -1,5 +1,6 @@
 const db = require("../db");
 const {
+    containsPattern,
     inList,
     modalityCondition,
     availableOnAnyDayCondition,
@@ -39,7 +40,7 @@ async function findAllListings(search = "", course = "", filters = {}) {
     const days = filters.availability || [];
 
     // make it so search text can be found anywhere inside the searched fields
-    const searchPattern = `%${cleanSearch}%`;
+    const searchPattern = containsPattern(cleanSearch);
 
     // course = the listing's Course, shown as "<DEPT> <NUMBER>" (e.g. "CSC 648").
     // LEFT JOINs so topic-only listings (no course) still show up, with course = NULL.

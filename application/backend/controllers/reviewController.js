@@ -2,11 +2,13 @@ const { createReview, getTutorReviews} = require("../services/reviewService");
 
 async function submitReview(req, res, next) {
     try {
+        // a request with no JSON body has no req.body
+        const { rating, reviewText } = req.body || {};
         const review = await createReview(
             req.account.account_id,
             req.params.appointmentId,
-            req.body.rating,
-            req.body.reviewText
+            rating,
+            reviewText
         );
 
         // created
@@ -35,6 +37,12 @@ async function listTutorReviews(req, res, next) {
         const reviews = await getTutorReviews(req.params.tutorAccountId);
         res.json(reviews);
     } catch(error) {
+        if(error.status) {
+            return res.status(error.status).json({
+                error: error.message,
+            });
+        }
+
         next(error);
     }
 }

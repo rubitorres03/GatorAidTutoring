@@ -306,3 +306,11 @@ test("Unknown endpoints return HTTP 404", async () => {
     assert.equal(response.status, 404);
     assert.equal(response.body.error, "Endpoint not found.");
 });
+
+test("GET /api/listings treats % and _ in search text as plain characters", async () => {
+    // In SQL LIKE these would match any text; no listing contains them
+    assert.deepEqual(await searchIds({ search: "%" }), []);
+    assert.deepEqual(await searchIds({ search: "_" }), []);
+    assert.deepEqual(await searchIds({ search: "C_C" }), []);
+    assert.deepEqual(await searchIds({ search: "CSC" }), [1]);
+});

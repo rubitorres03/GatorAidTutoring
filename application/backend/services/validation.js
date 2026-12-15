@@ -5,6 +5,20 @@ const {
 
 const SESSION_MODALITIES = ["Online", "In Person", "Both"];
 
+// A name is words of letters from any alphabet (accented letters included),
+// joined by a single space, hyphen or apostrophe. Both the straight ' and the
+// curly ’ that phone keyboards type are allowed. Digits and symbols are not.
+const NAME_PATTERN = /^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$/u;
+const NAME_MAX = 50;
+
+// True for a name of 1-50 characters after trimming that fits NAME_PATTERN.
+function validName(text) {
+    if (typeof text !== "string") return false;
+
+    const name = text.trim();
+    return name.length > 0 && name.length <= NAME_MAX && NAME_PATTERN.test(name);
+}
+
 // An error the controllers send back as HTTP 400 with this message.
 function badRequest(message) {
     const error = new Error(message);
@@ -92,6 +106,8 @@ async function validateTutorInput(data) {
 
 module.exports = {
     SESSION_MODALITIES,
+    NAME_PATTERN,
+    validName,
     badRequest,
     validIds,
     checkCourseAndTagIdsExist,

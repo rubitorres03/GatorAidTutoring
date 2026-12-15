@@ -11,9 +11,19 @@ const { runAsTransaction } = require("../repositories/runAsTransaction");
 const { getProfileOptions } = require("./profileOptionsService");
 const {
     badRequest,
+    validName,
     validIds,
     checkCourseAndTagIdsExist,
 } = require("./validation");
+
+const MAJOR_MAX = 100;
+
+// True for a major of 1-100 characters after trimming.
+function validMajor(text) {
+    return typeof text === "string" &&
+        text.trim().length > 0 &&
+        text.trim().length <= MAJOR_MAX;
+}
 
 // Checks optional course and tag picks sent with a form. A field that is left
 // out counts as no picks. Returns the IDs to save.
@@ -29,8 +39,9 @@ async function cleanOptionalPicks(courseIds = [], tagIds = []) {
 
 // Creates an account, and saves the courses and tags picked at sign-up in
 // the same transaction, so a failed save never leaves a half-made account.
-// course_ids and tag_ids are optional; without them registration works
-// exactly as before. terms_accepted must be true.
+// The name may only hold letters, spaces, hyphens and apostrophes, and a
+// major is required. course_ids and tag_ids are optional. terms_accepted
+// must be true.
 async function registerAccount(data) {
     const { name, email, password, major, course_ids, tag_ids, terms_accepted } = data || {};
 
@@ -38,7 +49,7 @@ async function registerAccount(data) {
         typeof name !== "string" ||
         typeof email !== "string" ||
         typeof password !== "string" ||
-        (major !== undefined && typeof major !== "string")
+        typeof major !== "string"
     ) {
         const error = new Error("Invalid registration information.");
         error.status = 400;
@@ -47,12 +58,11 @@ async function registerAccount(data) {
 
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanMajor = major?.trim() || null;
+    const cleanMajor = major.trim();
 
     if (
-        !cleanName ||
-        cleanName.length > 50 ||
-        (cleanMajor && cleanMajor.length > 100) ||
+        !validName(cleanName) ||
+        !validMajor(cleanMajor) ||
         cleanEmail.length > 255 ||
         !/^[^\s@]+@sfsu\.edu$/.test(cleanEmail)
     ) {
@@ -132,9 +142,10 @@ function cleanOptionalText(value, fieldLabel, maxLength) {
 
 // Replaces the editable fields of the logged-in account's account profile
 // (the student side of the account): name, major, bio, and its picked
-// courses and tags. Every field must be sent, as the form shows them all;
-// major and account_bio may be null or blank to clear them, and the course
-// and tag lists may be empty. Returns the updated account profile.
+// courses and tags. Every field must be sent, as the form shows them all.
+// The name follows the same rule as registration and the major is required;
+// account_bio may be null or blank to clear it, and the course and tag lists
+// may be empty. Returns the updated account profile.
 async function updateMyAccountProfile(accountId, data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
         throw badRequest("Invalid account profile information.");
@@ -142,8 +153,10 @@ async function updateMyAccountProfile(accountId, data) {
 
     const { name, major, account_bio, course_ids, tag_ids } = data;
 
-    if (typeof name !== "string" || !name.trim() || name.trim().length > 50) {
-        throw badRequest("Name must be between 1 and 50 characters.");
+    if (!validName(name)) {
+        throw badRequest(
+            "Name must be 1-50 characters: letters, spaces, hyphens and apostrophes only."
+        );
     }
 
     if (major === undefined || account_bio === undefined ||
@@ -151,9 +164,13 @@ async function updateMyAccountProfile(accountId, data) {
         throw badRequest("Send name, major, account_bio, course_ids and tag_ids.");
     }
 
+    if (!validMajor(major)) {
+        throw badRequest(`Major must be between 1 and ${MAJOR_MAX} characters.`);
+    }
+
     const fields = {
         name: name.trim(),
-        major: cleanOptionalText(major, "Major", 100),
+        major: major.trim(),
         account_bio: cleanOptionalText(account_bio, "Bio", 500),
     };
 
