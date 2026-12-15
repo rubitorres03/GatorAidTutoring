@@ -52,6 +52,8 @@ function App() {
                             <span className="project-banner-diamond">◆</span>
                             <span>Fall 2026 · Team 04</span>
                             <span className="project-banner-diamond">◆</span>
+                            <span>For Demonstration Purposes Only.</span>
+                            <span className="project-banner-diamond">◆</span>
                         </div>
                     ))}
                 </div>
