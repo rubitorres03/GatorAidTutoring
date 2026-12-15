@@ -57,9 +57,9 @@ button, input, select {
 
 /* Static academic project identification banner shown above the top bar */
 .university-project-banner {
-    background: var(--gold-2);
+    background: #F5F2FA;
     color: var(--purple);
-    border-bottom: 3px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
     padding: 12px 20px;
     text-align: center;
     font-size: 14px;
