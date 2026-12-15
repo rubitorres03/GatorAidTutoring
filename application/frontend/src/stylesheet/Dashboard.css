@@ -304,6 +304,23 @@
     gap: 12px;
 }
 
+.dashboard-panel > .session-list,
+.tutor-session-groups {
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 4px;
+    scrollbar-color: var(--purple-3) transparent;
+}
+
+.dashboard-panel > h3 ~ .session-list,
+.tutor-session-groups {
+    max-height: 600px;
+}
+
+.tutor-session-groups:empty {
+    display: none;
+}
+
 .session-card {
     padding: 16px 18px;
     border: 1px solid var(--border);
@@ -414,30 +431,30 @@
     color: var(--text);
 }
 
-.status-badge--requested,
-.status-badge--pending {
+.status-badge.status-badge--requested,
+.status-badge.status-badge--pending {
     background-color: var(--gold-3);
     color: var(--purple);
 }
 
-.status-badge--confirmed {
+.status-badge.status-badge--confirmed {
     background-color: var(--purple);
     color: white;
 }
 
-.status-badge--completed,
-.status-badge--approved {
+.status-badge.status-badge--completed,
+.status-badge.status-badge--approved {
     background-color: var(--forest);
     color: white;
 }
 
-.status-badge--rejected {
+.status-badge.status-badge--rejected {
     background-color: var(--bridge);
     color: white;
 }
 
-.status-badge--cancelled,
-.status-badge--removed {
+.status-badge.status-badge--cancelled,
+.status-badge.status-badge--removed {
     background-color: var(--border);
     color: var(--rock);
 }
@@ -590,9 +607,19 @@
     padding: 4px 8px;
 }
 
-.status-badge--cancelled,
-.status-badge--rejected {
+.status-badge.status-badge--cancelled,
+.status-badge.status-badge--canceled {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.status-badge.status-badge--rejected {
     background-color: #b42318;
+    color: white;
+}
+
+.status-badge.status-badge--complete {
+    background-color: var(--forest);
     color: white;
 }
 
@@ -744,4 +771,33 @@
     .tutor-session-group-header h4 {
         font-size: 16px;
     }
+}
+
+.tutor-session-header-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tutor-session-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tutor-session-section-heading h5 {
+    margin: 0;
+    color: var(--purple);
+    font-size: 15px;
+}
+
+.tutor-session-queue-heading {
+    border-top: 1px solid var(--purple-3);
+    padding-top: 14px;
+    margin-top: 16px;
 }

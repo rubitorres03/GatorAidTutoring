@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import MessagePage from "./MessagePage";
@@ -102,9 +103,9 @@ function TutorProfilePage() {
 
   if (loading) {
     return (
-      <div className="detail-status" role="status">
+      <div className="detail-status">
         
-        <p>Loading...</p>
+        <Loading />
       </div>
     );
   }
@@ -169,7 +170,7 @@ function TutorProfilePage() {
           </div>
 
           {reviewsLoading && (
-            <p className="detail-status" role="status">Loading reviews...</p>
+            <Loading small />
           )}
 
           {reviewsError && (

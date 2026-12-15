@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -26,7 +27,10 @@ function ListingDetailsPage() {
   const [requestSuccess, setRequestSuccess] = useState("");
   const [conflicts, setConflicts] = useState([]);
   const [pendingSession, setPendingSession] = useState(null);
-  const tutorPicture = tutor?.profile_picture || tutor?.profilePicture || "";
+  let tutorPicture = "";
+  if (tutor && tutor.profile_picture_url) {
+    tutorPicture = tutor.profile_picture_url;
+  }
   const tutorMajor = tutor?.major || "Not specified";
   const sessionLength = listing?.session_length || listing?.sessionLength || "Not specified";
 
@@ -282,7 +286,7 @@ function ListingDetailsPage() {
       <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
       <div className="detail-container">
         <Link className="detail-back" to="/listings">← Back to search results</Link>
-        {loading && <p className="detail-status" role="status">Loading listing details...</p>}
+        {loading && <Loading />}
         {!loading && error && <p className="detail-status" role="alert">{error}</p>}
         {!loading && !error && listing && (
           <>
@@ -368,7 +372,7 @@ function ListingDetailsPage() {
             </div>
           )}
 
-              {sessionsLoading && (<p role="status">Loading sessions...</p>)}
+              {sessionsLoading && (<Loading small />)}
 
               {sessionsError && (<p role="alert">{sessionsError}</p>)}
 

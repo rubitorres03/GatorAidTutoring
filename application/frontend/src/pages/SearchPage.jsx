@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
@@ -216,7 +217,7 @@ function SearchPage() {
   const visibleCards = [...listingCards, ...tutorCards];
 
   if(loading) {
-    tutorList = <p>Loading...</p>;
+    tutorList = <Loading small />;
   } else if(error) {
     tutorList = <p>{error}</p>;
   } else if(visibleCards.length === 0) {

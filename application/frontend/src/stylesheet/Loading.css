@@ -1,0 +1,45 @@
+.gator-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 180px;
+    padding: 20px;
+    color: #432b8c;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.gator-loading-spinner {
+    display: block;
+    width: 48px;
+    height: 48px;
+    box-sizing: border-box;
+    border: 4px solid #e2dcef;
+    border-top-color: #432b8c;
+    border-radius: 50%;
+    animation: gator-loading-spin 0.85s linear infinite;
+}
+
+.gator-loading--small {
+    min-height: 80px;
+    gap: 8px;
+    padding: 12px;
+    font-size: 13px;
+}
+
+.gator-loading--small .gator-loading-spinner {
+    width: 28px;
+    height: 28px;
+    border-width: 3px;
+}
+
+@keyframes gator-loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
