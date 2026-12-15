@@ -1,3 +1,4 @@
+import Loading from "./Loading";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -68,7 +69,7 @@ function StudentDashboard() {
             We could not load your sessions. Please refresh the page or log in again.
         </p>
     ) : (
-        <p className="dashboard-empty" role="status">Loading your sessions...</p>
+        <Loading small />
     );
 
     return (

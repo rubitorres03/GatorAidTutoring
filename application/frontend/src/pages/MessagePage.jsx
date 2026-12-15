@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCurrentAccountId } from "../services/useCurrentAccountId";
@@ -299,7 +300,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
         </header>
 
         <div className="message-fieldset">
-          {loading && <p role="status">Loading messages...</p>}
+          {loading && <Loading small />}
           {error && <p role="alert">{error}</p>}
           {hasListing && !currentListingId && (
             <p role="alert">The listing ID is missing or invalid. Messaging is unavailable.</p>

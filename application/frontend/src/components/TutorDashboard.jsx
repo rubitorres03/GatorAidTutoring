@@ -1,3 +1,4 @@
+import Loading from "./Loading";
 import { useEffect, useState, useId } from "react";
 import { Link } from "react-router-dom";
 import { useSessionActions } from "./useSessionActions";
@@ -60,7 +61,7 @@ function TutorDashboard() {
     }
 
     if (!data) {
-        return <p className="dashboard-loading" role="status">Loading your tutor dashboard...</p>;
+        return <Loading />;
     }
 
     const { profile, appointments, listings, listingsError } = data;

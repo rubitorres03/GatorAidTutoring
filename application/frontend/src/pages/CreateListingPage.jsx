@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getListingFormOptions } from "../services/listingService";
@@ -149,7 +150,7 @@ function CreateListingPage() {
   if (!options) {
     return (
       <main className="create-listing-page">
-        <p>Loading...</p>
+        <Loading />
       </main>
     );
   }

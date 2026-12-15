@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState, useRef } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { getMyAccountProfile, getMyTutorProfile, getProfileOptions } from "../services/profileService";
@@ -151,7 +152,7 @@ function ProfilePage() {
     if (!data || data.accountId !== accountId) {
         return (
             <main className="detail-page">
-                <p className="detail-status" role="status">Loading your profile...</p>
+                <Loading />
             </main>
         );
     }
@@ -298,7 +299,7 @@ function ProfilePage() {
                         </div>
 
                         {reviewsLoading && (
-                            <p className="detail-status" role="status">Loading reviews...</p>
+                            <Loading small />
                         )}
 
                         {reviewsError && (

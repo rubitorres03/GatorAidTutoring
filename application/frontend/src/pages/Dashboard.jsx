@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import "../stylesheet/Dashboard.css";
@@ -62,7 +63,7 @@ function Dashboard() {
     if (activeView === "tutor" && !isCurrent) {
         return (
             <main className="student-dashboard">
-                <p className="dashboard-loading">Loading dashboard...</p>
+                <Loading />
             </main>
         );
     }
