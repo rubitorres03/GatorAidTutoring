@@ -1,7 +1,12 @@
 const { findMyStudentAppt, findMyStudentAppts, findRequestedTutorAppt, updateTutorApptStatus,
-        findStudentApptForCancel, findTutorAppt, cancelStudentAppt, cancelTutorAppt,
-        cancelStartedRequestedTutorAppts, findMyTutorAppts, completeTutorAppt }
+        findStudentApptForCancel, findTutorAppt, cancelStudentAppt, findTutorApptForSessionCancel,
+        cancelTutorAppt, cancelListingSessionAppts, cancelStartedRequestedTutorAppts,
+        findMyTutorAppts, completeTutorAppt }
     = require("../repositories/apptRepository");
+const { lockListingScheduleRows, applyDateRemoval }
+    = require("../repositories/listingScheduleRepository");
+const { runAsTransaction } = require("../repositories/runAsTransaction");
+const { occursOn, planDateRemoval } = require("./sessionSchedule");
 
 function errorWithStatus(msg, status) {
     const error = new Error(msg);
@@ -59,7 +64,10 @@ async function getMyStudentAppts(accId) {
     return appts.map(withDetails);
 }
 
-async function updateTutorApptStatusService(tutorAccId, apptId, newStatus) {
+// Moves one of the tutor's appointments to newStatus. fromStatuses lists the
+// statuses it may have before the change; refusalMessage is sent when it
+// has another one.
+async function updateTutorApptStatusService(tutorAccId, apptId, newStatus, fromStatuses, refusalMessage) {
     const validTutorId = validId(tutorAccId);
     const validApptId = validId(apptId);
 
@@ -75,13 +83,12 @@ async function updateTutorApptStatusService(tutorAccId, apptId, newStatus) {
         throw errorWithStatus("Appointment not found.", 404);
     }
 
-    // appt not "requested" status
-    if(appt.appointment_status !== "Requested") {
-        throw errorWithStatus("Only requested appointments can be confirmed or declined.", 409);
+    if(!fromStatuses.includes(appt.appointment_status)) {
+        throw errorWithStatus(refusalMessage, 409);
     }
 
     // ok, proceed :)
-    await updateTutorApptStatus(validApptId, validTutorId, newStatus);
+    await updateTutorApptStatus(validApptId, validTutorId, newStatus, fromStatuses);
 
     return {
         ...appt,
@@ -90,11 +97,20 @@ async function updateTutorApptStatusService(tutorAccId, apptId, newStatus) {
 }
 
 async function confirmTutorAppt(tutorAccId, apptId) {
-    return updateTutorApptStatusService(tutorAccId, apptId, "Confirmed");
+    return updateTutorApptStatusService(
+        tutorAccId, apptId, "Confirmed", ["Requested"],
+        "Only requested appointments can be confirmed."
+    );
 }
 
+// A tutor declines a student waiting in the queue, or one already
+// confirmed. Declining a confirmed student reopens the spot, so the tutor
+// can accept someone else from the queue.
 async function declineTutorAppt(tutorAccId, apptId) {
-    return updateTutorApptStatusService(tutorAccId, apptId, "Cancelled");
+    return updateTutorApptStatusService(
+        tutorAccId, apptId, "Cancelled", ["Requested", "Confirmed"],
+        "Only requested or confirmed appointments can be declined."
+    );
 }
 
 async function cancelApptAsStudent(studentAccId, apptId) {
@@ -129,6 +145,13 @@ async function cancelApptAsStudent(studentAccId, apptId) {
     };
 }
 
+// A tutor cancels a whole session, named by any of its Requested or
+// Confirmed appointments, whether or not a student is confirmed.
+//   Listing session: the session's date is taken out of the listing's
+//   schedule, so it is no longer offered, and every Requested or Confirmed
+//   appointment in it becomes Cancelled. Both happen in one transaction.
+//   Direct session (no listing): there is no schedule to change, so only
+//   that appointment becomes Cancelled.
 async function cancelApptAsTutor(tutorAccountId, apptId) {
     const validTutorId = validId(tutorAccountId);
     const validApptId = validId(apptId);
@@ -138,25 +161,38 @@ async function cancelApptAsTutor(tutorAccountId, apptId) {
         throw errorWithStatus("Invalid appointment ID.", 400);
     }
 
-    const appt = await findTutorAppt(validApptId, validTutorId);
+    const appt = await findTutorApptForSessionCancel(validApptId, validTutorId);
 
     // not in db or query fail
     if(!appt) {
         throw errorWithStatus("Appointment not found.", 404);
     }
 
-    // check appt has status "Confirmed"
-    if(appt.appointment_status !== "Confirmed") {
-        throw errorWithStatus("Only confirmed appointments can be cancelled by a tutor.", 409);
+    if(!["Requested", "Confirmed"].includes(appt.appointment_status)) {
+        throw errorWithStatus("Only a session with a requested or confirmed appointment can be cancelled.", 409);
     }
 
-    // ok, proceed :)
-    await cancelTutorAppt(validApptId, validTutorId);
+    if(appt.tutor_listing_id === null) {
+        const cancelled = await cancelTutorAppt(validApptId, validTutorId);
+        return { ...appt, appointment_status: "Cancelled", cancelled_appointments: cancelled };
+    }
 
-    return {
-        ...appt,
-        appointment_status: "Cancelled"
-    };
+    const date = appt.appointment_date;
+    const time = appt.appointment_time;
+
+    const cancelled = await runAsTransaction(async (connection) => {
+        const rows = await lockListingScheduleRows(connection, validTutorId, appt.tutor_listing_id, time);
+
+        // Normally one row produces this session. None does when the
+        // schedule was already changed; the appointments are still cancelled.
+        for (const row of rows.filter((candidate) => occursOn(candidate, date))) {
+            await applyDateRemoval(connection, row, planDateRemoval(row, date));
+        }
+
+        return cancelListingSessionAppts(connection, validTutorId, appt.tutor_listing_id, date, time);
+    });
+
+    return { ...appt, appointment_status: "Cancelled", cancelled_appointments: cancelled };
 }
 
 async function getMyTutorAppts(tutorAccId) {

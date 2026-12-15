@@ -4,15 +4,14 @@ const {
     hasTutorProfile,
 } = require("../repositories/availabilityRepository");
 const { badRequest } = require("./validation");
+const { RECURRENCE_STEP_DAYS, dayNumber, occursOnDay } = require("./sessionSchedule");
 
-const RECURRENCE_STEP_DAYS = { Once: 0, Daily: 1, Weekly: 7, Biweekly: 14 };
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 // Tutoring times run from 9:00 AM to 7:00 PM in 15-minute steps.
 const EARLIEST_TIME = "09:00";
 const LATEST_TIME = "19:00";
 const TIME_STEP_MINUTES = 15;
 const US_DATE_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // Converts MM/DD/YYYY to the database's YYYY-MM-DD, or null when the text is
 // not a real calendar date (for example 02/30/2026).
@@ -30,13 +29,6 @@ function usDateToIso(text) {
     }
 
     return `${match[3]}-${match[1]}-${match[2]}`;
-}
-
-// A YYYY-MM-DD date as a whole number of days, so dates can be compared and
-// stepped through with plain arithmetic.
-function dayNumber(isoDate) {
-    const [year, month, day] = isoDate.split("-").map(Number);
-    return Date.UTC(year, month - 1, day) / MS_PER_DAY;
 }
 
 // Checks one submitted time range and returns it ready to save. position is
@@ -106,17 +98,6 @@ function cleanSlot(slot, position) {
     };
 }
 
-// Whether a time range happens on the given day number.
-function occursOn(slot, day) {
-    const first = dayNumber(slot.start_date);
-    const step = RECURRENCE_STEP_DAYS[slot.recurrence];
-
-    if (day < first) return false;
-    if (slot.end_date && day > dayNumber(slot.end_date)) return false;
-    if (step === 0) return day === first;
-    return (day - first) % step === 0;
-}
-
 // Whether two time ranges ever happen on the same date at overlapping times.
 // Ranges that only touch (one ends at 10:00, the next starts at 10:00) do not
 // overlap. Repeating ranges fall on a pattern that repeats every 14 days at
@@ -129,7 +110,7 @@ function slotsOverlap(a, b) {
     const firstShared = Math.max(dayNumber(a.start_date), dayNumber(b.start_date));
 
     for (let day = firstShared; day < firstShared + 14; day += 1) {
-        if (occursOn(a, day) && occursOn(b, day)) return true;
+        if (occursOnDay(a, day) && occursOnDay(b, day)) return true;
     }
 
     return false;

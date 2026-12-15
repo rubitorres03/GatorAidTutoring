@@ -26,10 +26,13 @@ tutorRouter.get("/", getMyTutorApptsController);
 // confirm appt request as a tutor
 tutorRouter.post("/:id/confirm", confirmTutorApptController);
 
-// decline appt request as a tutor (only works on requested sessions)
+// decline a student as a tutor: one waiting in the queue (Requested) or one
+// already confirmed, which reopens the spot
 tutorRouter.post("/:id/decline", declineTutorApptController);
 
-// cancel appt as a tutor (works on confirmed sessions)
+// cancel a whole session as a tutor. :id is any Requested or Confirmed
+// appointment in it; the date is removed from the listing's schedule and
+// every Requested or Confirmed appointment in the session is cancelled
 tutorRouter.post("/:id/cancel-session", cancelTutorApptController);
 
 // set confirmed appt to complete
