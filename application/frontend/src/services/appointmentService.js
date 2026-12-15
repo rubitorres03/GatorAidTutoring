@@ -47,7 +47,7 @@ export function hasSessionEnded(appointment, now = new Date()) {
 }
 
 // Sessions the logged-in account teaches, oldest first
-// Later: GET /api/me/tutor-appointments
+// Later: GET /api/me/tutor-appointments [-]
 export async function getTutorAppointments() {
     await fakeNetworkDelay();
     const accountId = getCurrentAccountId();
@@ -55,7 +55,7 @@ export async function getTutorAppointments() {
 }
 
 // Sessions the logged-in account booked as a student, oldest first
-// Later: GET /api/me/student-appointments
+// Later: GET /api/me/student-appointments [X]
 export async function getStudentAppointments() {
     await fakeNetworkDelay();
     const accountId = getCurrentAccountId();
@@ -88,9 +88,57 @@ function overlaps(a, b) {
     return aStart < bStart + b.session_length && bStart < aStart + a.session_length;
 }
 
+// Student requests a tutoring session.
+// Later: POST /api/appointments [x]
+export async function requestAppointment({
+    tutorListingId,
+    appointmentDate,
+    appointmentTime,
+    sessionLength,
+}) {
+    await fakeNetworkDelay();
+
+    const studentAccountId = getCurrentAccountId();
+
+    const listing = TUTOR_LISTING.find(
+        (row) => row.tutor_listing_id === tutorListingId
+    );
+
+    if (!listing) {
+        throw new Error("Tutoring listing could not be found.");
+    }
+
+    if (!appointmentDate || !appointmentTime || !sessionLength) {
+        throw new Error("Please provide a date, time, and session length.");
+    }
+
+    if (sessionLength <= 0) {
+        throw new Error("Session length must be greater than zero.");
+    }
+
+    if (listing.tutor_account_id === studentAccountId) {
+        throw new Error("You cannot book your own tutoring session.");
+    }
+
+    const appointment = {
+        appointment_id: crypto.randomUUID(),
+        tutor_listing_id: listing.tutor_listing_id,
+        tutor_account_id: listing.tutor_account_id,
+        student_account_id: studentAccountId,
+        appointment_date: appointmentDate,
+        appointment_time: appointmentTime,
+        session_length: sessionLength,
+        appointment_status: "Requested",
+    };
+
+    APPOINTMENT.push(appointment);
+
+    return withDetails(appointment);
+}
+
 // Tutor accepts a request. Rejected if it would overlap another of
 // the tutor's Confirmed sessions or falls on a blocked date.
-// Later: POST /api/appointments/:id/confirm
+// Later: POST /api/appointments/:id/confirm [-]
 export async function confirmAppointment(appointmentId) {
     await fakeNetworkDelay();
     const appointment = findOwnAppointment(appointmentId, "tutor");
@@ -124,7 +172,7 @@ export async function confirmAppointment(appointmentId) {
 }
 
 // Tutor turns down a request
-// Later: POST /api/appointments/:id/decline
+// Later: POST /api/appointments/:id/decline [-]
 export async function declineAppointment(appointmentId) {
     await fakeNetworkDelay();
     const appointment = findOwnAppointment(appointmentId, "tutor");
@@ -138,7 +186,7 @@ export async function declineAppointment(appointmentId) {
 }
 
 // Student or tutor cancels a requested or confirmed session
-// Later: POST /api/appointments/:id/cancel
+// Later: POST /api/appointments/:id/cancel [-]
 export async function cancelAppointment(appointmentId) {
     await fakeNetworkDelay();
     const appointment = findOwnAppointment(appointmentId, "either");
@@ -152,7 +200,7 @@ export async function cancelAppointment(appointmentId) {
 }
 
 // Tutor marks a confirmed session as completed after it ends
-// Later: POST /api/appointments/:id/complete
+// Later: POST /api/appointments/:id/complete [-]
 export async function completeAppointment(appointmentId) {
     await fakeNetworkDelay();
     const appointment = findOwnAppointment(appointmentId, "tutor");

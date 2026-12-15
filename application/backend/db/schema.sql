@@ -229,7 +229,7 @@ CREATE TABLE APPOINTMENT (
     student_account_id     INT UNSIGNED       NOT NULL,
     tutor_account_id       INT UNSIGNED       NOT NULL,
     tutor_listing_id    INT UNSIGNED       NULL,      -- NULL = direct appointment
-    appointment_date    DATE               NOT NULL,
+    appointment_date    DATE               NOT NULL
     appointment_time    TIME               NOT NULL,
     session_length      SMALLINT UNSIGNED  NOT NULL,  -- minutes
     appointment_status  ENUM('Requested', 'Confirmed', 'Cancelled', 'Completed') NOT NULL DEFAULT 'Requested',
@@ -242,7 +242,7 @@ CREATE TABLE APPOINTMENT (
     CONSTRAINT fk_appointment_listing
         FOREIGN KEY (tutor_listing_id) REFERENCES TUTOR_LISTING (tutor_listing_id),
     CONSTRAINT chk_appointment_different_accounts CHECK (student_account_id <> tutor_account_id),
-    CONSTRAINT chk_appointment_length          CHECK (session_length > 0)
+    CONSTRAINT chk_appointment_length          CHECK (session_length > 0),
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------
