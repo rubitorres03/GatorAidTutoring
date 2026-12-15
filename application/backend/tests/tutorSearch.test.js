@@ -124,3 +124,10 @@ test("GET /api/tutors rejects search text over 40 characters", async () => {
     assert.equal(response.status, 400);
     assert.equal(response.body.error, "Search text must be 40 characters or fewer.");
 });
+
+test("GET /api/tutors treats % and _ in search text as plain characters", async () => {
+    // In SQL LIKE these would match any text; no tutor profile contains them
+    assert.deepEqual(await searchIds({ search: "%" }), []);
+    assert.deepEqual(await searchIds({ search: "_" }), []);
+    assert.deepEqual(await searchIds({ search: "M_ya" }), []);
+});

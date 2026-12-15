@@ -102,6 +102,34 @@ test("POST review refuses a rating outside 1 to 5", async () => {
     assert.equal(response.status, 400);
 });
 
+test("POST review refuses a rating that is not a JSON number, and a missing body", async () => {
+    const agent = await loginAs(7);
+
+    for (const rating of ["4", true, [5]]) {
+        const response = await agent.post(`/api/reviews/appointments/${newApptId}`).send({ rating });
+        assert.equal(response.status, 400, JSON.stringify(rating));
+        assert.equal(response.body.error, "Rating must be between 1 and 5.");
+    }
+
+    const noBody = await agent.post(`/api/reviews/appointments/${newApptId}`);
+    assert.equal(noBody.status, 400);
+
+    const [rows] = await db.execute("SELECT 1 FROM REVIEW WHERE appointment_id = ?", [newApptId]);
+    assert.equal(rows.length, 0);
+});
+
+test("GET tutor reviews refuses an ID that is not a positive whole number", async () => {
+    for (const id of ["abc", "0", "-1", "1.5"]) {
+        const response = await asGuest().get(`/api/reviews/tutors/${id}`);
+        assert.equal(response.status, 400, id);
+        assert.equal(response.body.error, "Invalid tutor account ID.");
+    }
+
+    const valid = await asGuest().get("/api/reviews/tutors/2");
+    assert.equal(valid.status, 200);
+    assert.ok(Array.isArray(valid.body));
+});
+
 test("POST review saves a Pending review once, and the session then shows it", async () => {
     const agent = await loginAs(7);
 

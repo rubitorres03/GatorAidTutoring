@@ -17,7 +17,10 @@ function validId(value) {
 
 async function createMsg(studentAccId, data) {
     const tutorAccId = validId(data.tutor_account_id);
-    const tutorListingId = data.tutor_listing_id ? validId(data.tutor_listing_id) : null;
+
+    // a message sent from a listing names it; left out or null means no listing
+    const hasListing = data.tutor_listing_id !== undefined && data.tutor_listing_id !== null;
+    const tutorListingId = hasListing ? validId(data.tutor_listing_id) : null;
 
     // trim message
     const text = typeof data.message_text === "string" ? data.message_text.trim() : "";
@@ -25,6 +28,16 @@ async function createMsg(studentAccId, data) {
     // invalid tutor account id
     if(!tutorAccId) {
         throw errorWithStatus("That tutor could not be found.", 400);
+    }
+
+    // a tutor cannot message their own tutor profile
+    if(tutorAccId === studentAccId) {
+        throw errorWithStatus("You cannot send a message to yourself.", 400);
+    }
+
+    // a listing was named but its id is not a positive whole number
+    if(hasListing && !tutorListingId) {
+        throw errorWithStatus("Invalid listing ID.", 400);
     }
 
     // invalid text or too long

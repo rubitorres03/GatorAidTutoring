@@ -15,6 +15,13 @@ const WEEKDAY_INDEX = {
 
 const DAY_NAMES = Object.keys(WEEKDAY_INDEX);
 
+// A LIKE pattern that finds the text anywhere inside a field. In LIKE, % means
+// "any text" and _ means "any one character", so those (and the backslash,
+// MySQL's default LIKE escape character) are escaped to match only themselves.
+function containsPattern(text) {
+    return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
 // "column IN (?, ?, ...)" for a non-empty list of values
 function inList(column, values) {
     return {
@@ -128,6 +135,7 @@ function splitAvailableDays(value) {
 }
 
 module.exports = {
+    containsPattern,
     inList,
     modalityCondition,
     availableOnAnyDayCondition,

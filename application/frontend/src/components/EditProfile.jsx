@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import MultiSelectDropdown from "./MultiSelectDropdown";
 import { DetailHeader, ProfileIdentity, CourseList, TagList } from "./ProfileListingParts";
 import { saveAccountProfile, saveTutorProfile, uploadProfilePicture, removeProfilePicture} from "../services/profileService";
+import { isValidName, NAME_ERROR, NAME_MAX } from "../utils/validateName";
 
 function toggleSelection(setIds, id) {
     setIds((ids) => {
@@ -172,6 +173,19 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
             return;
         }
 
+        // The account profile fields follow the same rules as registration
+        if (!isTutor) {
+            if (!isValidName(name)) {
+                setError(NAME_ERROR);
+                return;
+            }
+
+            if (!major.trim()) {
+                setError("Enter your major.");
+                return;
+            }
+        }
+
         setIsSaving(true);
         setError("");
 
@@ -245,7 +259,7 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
                                                 value={name}
                                                 onChange={(event) => setName(event.target.value)}
                                                 required
-                                                maxLength={50}
+                                                maxLength={NAME_MAX}
                                             />
                                         </label>
 
@@ -253,6 +267,7 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
                                             <input
                                                 value={major}
                                                 onChange={(event) => setMajor(event.target.value)}
+                                                required
                                                 maxLength={100}
                                             />
                                         </label>
