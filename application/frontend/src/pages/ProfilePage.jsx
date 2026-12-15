@@ -245,7 +245,15 @@ function ProfilePage() {
 
     return (
         <main className="detail-page">
-            <DetailHeader title="My Profile" subtitle="Welcome to your GatorAid profile!" />
+            <DetailHeader
+            eyebrow={isTutor
+                ? "GATORAID · TUTOR"
+                : "GATORAID · STUDENT"}
+                title={isTutor ? "My Tutor Profile" : "My Profile"}
+                subtitle={isTutor
+                    ? "Manage your tutoring information, courses, and expertise."
+                    : "Manage your personal and academic information."}
+                    />
             <div className="detail-container">
                 <div className="detail-toggle" role="group" aria-label="Profile view">
                     {["student", "tutor"].map((view) => (

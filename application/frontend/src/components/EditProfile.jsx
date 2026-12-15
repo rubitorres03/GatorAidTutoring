@@ -169,7 +169,6 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
 
     async function handleSubmit(event) {
         event.preventDefault();
-
         if (isSaving) {
             return;
         }
@@ -189,32 +188,32 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
 
         setIsSaving(true);
         setError("");
-
-        let studentDetailsSaved = false;
-
+        let detailsSaved = false;
+        
         try {
             if (isTutor) {
                 await saveTutorDetails();
             } else {
                 await saveStudentDetails();
-                studentDetailsSaved = true;
-                await savePictureChanges();
             }
+            detailsSaved = true;
 
-            onClose();
-        } catch (saveError) {
-            let message = saveError.message || "Unable to save your profile.";
+        // Save picture changes for both student and tutor profiles
+        await savePictureChanges();
 
-            if (studentDetailsSaved) {
-                message = `Profile details were saved, but the picture change failed. ${message}`;
-            }
+        onClose();
+    } catch (saveError) {
+        let message = saveError.message || "Unable to save your profile.";
 
-            setError(message);
-        } finally {
-            setIsSaving(false);
+        if (detailsSaved) {
+            message = `Profile details were saved, but the picture change failed. ${message}`;
         }
-    }
 
+        setError(message);
+    } finally {
+        setIsSaving(false);
+    }
+}
     return (
         <main className="detail-page">
             <DetailHeader title={title} subtitle="Update your GatorAid profile!" />
@@ -225,31 +224,34 @@ function EditProfile({ profile, tutorProfile, options, isTutor, picture, onAccou
                     <section className="detail-card detail-combined">
 
                         <ProfileIdentity name={name} major={major} picture={displayPicture}>
-                            {!isTutor && (
-                                <div className="detail-edit-actions">
-                                    <input
-                                        ref={pictureInputRef}
-                                        type="file"
-                                        accept="image/jpeg,image/png"
-                                        onChange={handlePictureChange}
-                                        aria-label="Choose profile picture"
-                                        hidden
-                                    />
-                                    <button
-                                        type="button"
-                                        className="detail-button"
-                                        onClick={() => pictureInputRef.current.click()}
-                                    >
-                                        Upload Picture
+                            <div className="detail-edit-actions">
+                                <input
+                                ref={pictureInputRef}
+                                type="file"
+                                accept="image/jpeg,image/png"
+                                onChange={handlePictureChange}
+                                aria-label="Choose profile picture"
+                                hidden
+                                />
+                                <button
+                                type="button"
+                                className="detail-button"
+                                onClick={() => pictureInputRef.current.click()}
+                                >
+                                    Upload Picture
+                                </button>
+
+                            {displayPicture && (
+                                <button
+                                type="button"
+                                className="detail-secondary"
+                                onClick={handleRemovePicture}
+                                >
+                                    Remove Picture
                                     </button>
-                                    {displayPicture && (
-                                        <button type="button" className="detail-secondary" onClick={handleRemovePicture}>
-                                            Remove Picture
-                                        </button>
-                                    )}
+                                )}
                                 </div>
-                            )}
-                        </ProfileIdentity>
+                            </ProfileIdentity>
                         <div className="detail-body">
 
                             <div className="detail-information detail-edit-information">

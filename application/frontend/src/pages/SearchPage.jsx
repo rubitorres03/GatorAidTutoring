@@ -390,7 +390,7 @@ function SearchPage() {
 
       <div className="search-container">
         <h1>Find a Tutor</h1>
-        <p>Search for SFSU students who can help you succeed.</p>
+        <p>Explore peer tutors by subject, course or name.</p>
 
         {/* A form, so pressing Enter in the search bar runs the search */}
         <form

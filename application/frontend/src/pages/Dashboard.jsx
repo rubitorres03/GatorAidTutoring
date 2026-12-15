@@ -78,10 +78,20 @@ function Dashboard() {
     return (
         <main className="student-dashboard">
 
-            <section className="dashboard-header">
+            <section className="dashboard-header-hero">
+                <div className="student-dashboard-hero-content">
+                    <span className="dashboard-eyebrow">
+                        {view === "student" ? "STUDENT" : "TUTOR"}
+                </span>
+
             <h1>{view === "student" ? "Student Dashboard" : "Tutor Dashboard"}</h1>
 
-            <p>Welcome to your GatorAid dashboard!</p>
+            <p>
+                {view === "student"
+                ? "Manage your tutoring sessions, requests, and academic journey."
+            : "Manage your tutor listings, sessions, and student requests."}
+            </p>
+        </div>
             </section>
 
             {lookupFailed && (

@@ -23,13 +23,13 @@ function HomePage() {
         rating: 5,
         comment: "My tutor helped me understand difficult concepts and feel more confident before my exam.",
         tutorName: "Brandon Smith",
-        subject: "Math"
+        subject: "English"
     },
     {
         id: 2,
         rating: 4,
         comment: "Finding a tutor who worked with my schedule made studying much easier.",
-        tutorName: "Maya Chen",
+        tutorName: "Priya Patel",
         subject: "Economics"
 
     },
@@ -203,9 +203,17 @@ function HomePage() {
                         <div className="featured-tutors-grid" ref={tutorScrollRef}>
                             {featuredTutors.map((tutor) => (
                                 <article className="featured-tutor-card" key={tutor.id}>
-                                    <div className="featured-tutor-avatar">
-                                        {tutor.name?.charAt(0).toUpperCase() || "T"}
-                                    </div>
+                                   <div className="featured-tutor-avatar">
+                                    {tutor.photo ? (
+                                        <img
+                                        src={tutor.photo}
+                                        alt={tutor.name}
+                                        className="featured-tutor-photo"
+                                        />
+                                    ) : (
+                                        tutor.name?.charAt(0).toUpperCase() || "T"
+                                    )}
+                                </div>
 
                                     <h3>{tutor.name}</h3>
 
