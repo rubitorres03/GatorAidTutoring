@@ -1,4 +1,5 @@
 import Loading from "../components/Loading";
+import DepartmentFilter from "../components/DepartmentFilter";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
@@ -105,10 +106,9 @@ function SearchPage() {
   // filters for tutoring preferences
   const [modality, setModality] = useState([]);
   const [availability, setAvailability] = useState([]);
+  // Department names (e.g. Computer Science for CSC), sent to the API's
+  // department filter
   const [department, setDepartment] = useState([]);
-
-  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
-  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
@@ -443,12 +443,7 @@ function SearchPage() {
             <div className="filter-group">
               <h3>Department</h3>
 
-              {departmentOptions.map((option) => (
-                <label key={option}>
-                  <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>
-                  {option}
-                </label>
-              ))}
+              <DepartmentFilter value={department} onChange={setDepartment} />
             </div>
 
             <div className="filter-group">
