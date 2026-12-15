@@ -932,3 +932,8 @@
     color: var(--purple-2);
     pointer-events: none;
 }
+
+.home-search input:focus {
+    outline: 2px solid var(--gold-2);
+    outline-offset: 2px;
+}
