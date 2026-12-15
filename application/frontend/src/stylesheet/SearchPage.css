@@ -226,6 +226,8 @@
     color: inherit;
     text-decoration: none;
     box-sizing: border-box;
+    position: relative;
+    transition: transform 0.2s ease;
 }
 
 .explore-results .tutor-card-link {
@@ -244,15 +246,18 @@
     box-sizing: border-box;
     color: var(--text);
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: box-shadow 0.2s ease;
+}
+
+.tutor-card-link:hover {
+    transform: translateY(-4px);
 }
 
 .tutor-card-link:hover .tutor-container {
-    transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(68, 44, 139, 0.18);
 }
 
-.tutor-card-link:active .tutor-container {
+.tutor-card-link:active {
     transform: translateY(0) scale(0.98);
 }
 
@@ -620,4 +625,34 @@
 .search-items input:focus {
     outline: 2px solid var(--gold-2);
     outline-offset: 2px;
+}
+
+.explore-page .tutor-card-link {
+    position: relative;
+    display: block;
+    overflow: visible;
+}
+
+.explore-page .tutor-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.explore-page .detail-type-pill {
+    position: absolute;
+    top: -10px;
+    left: 18px;
+    z-index: 2;
+
+    background: #eee8f3;
+    color: var(--purple);
+    border: 1px solid var(--purple-3);
+    border-radius: 999px;
+    padding: 4px 10px;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
 }
