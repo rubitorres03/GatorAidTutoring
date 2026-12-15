@@ -53,3 +53,108 @@ h1, h2, h3 {
 button, input, select {
   font: inherit;
 }
+
+
+/* Academic project identification banner */
+.university-project-banner {
+    background: #F3EFF9;
+    color: var(--purple);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.2px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .university-project-banner {
+        padding: 8px 16px;
+        font-size: 11px;
+    }
+}
+
+
+/* Refined animated university project banner */
+.university-project-banner {
+    background: #F5F2FA;
+    color: #442C8B;
+    border-bottom: 1px solid #E5DEEF;
+    padding: 7px 0;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.project-banner-track {
+    display: flex;
+    width: max-content;
+    animation: projectBannerScroll 32s linear infinite;
+    will-change: transform;
+}
+
+.project-banner-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-shrink: 0;
+    min-width: 100vw;
+    gap: 28px;
+    padding: 0 14px;
+    white-space: nowrap;
+}
+
+.project-banner-diamond {
+    color: #B38A22;
+    font-size: 8px;
+}
+
+@keyframes projectBannerScroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.university-project-banner:hover .project-banner-track {
+    animation-play-state: paused;
+}
+
+@media (max-width: 600px) {
+    .university-project-banner {
+        padding: 6px 0;
+        font-size: 10px;
+    }
+
+    .project-banner-group {
+        gap: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-banner-track {
+        animation: none;
+        transform: none;
+        width: 100%;
+    }
+
+    .project-banner-group {
+        min-width: 0;
+        width: 100%;
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 8px;
+        box-sizing: border-box;
+    }
+
+    .project-banner-group + .project-banner-group {
+        display: none;
+    }
+}
