@@ -1,5 +1,4 @@
 const db = require('../db');
-const { pacificNow } = require('../services/pacificTime');
 
 async function getPublicListing(connection, id, lock = false) {
     const [rows] = await connection.execute(`SELECT l.tutor_listing_id, l.tutor_account_id, l.session_length
@@ -15,10 +14,10 @@ async function getSchedule(connection, id) {
         TIME_FORMAT(end_time,'%H:%i') end_time, recurrence FROM AVAILABILITY WHERE tutor_listing_id=?`, [id]);
     return rows;
 }
-// today and now_time in Pacific time; the database server's clock is UTC
 async function getClock(connection) {
-    const now = pacificNow();
-    return { today: now.date, now_time: now.time };
+    const [[row]] = await connection.execute(`SELECT DATE_FORMAT(CURRENT_DATE,'%Y-%m-%d') today,
+        TIME_FORMAT(CURRENT_TIME,'%H:%i:%s') now_time`);
+    return row;
 }
 async function getBlocked(connection, from, to) {
     const [rows] = await connection.execute(`SELECT DATE_FORMAT(blocked_date,'%Y-%m-%d') day

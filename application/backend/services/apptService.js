@@ -7,7 +7,6 @@ const { lockListingScheduleRows, applyDateRemoval }
     = require("../repositories/listingScheduleRepository");
 const { runAsTransaction } = require("../repositories/runAsTransaction");
 const { occursOn, planDateRemoval } = require("./sessionSchedule");
-const { pacificNow } = require("./pacificTime");
 
 function errorWithStatus(msg, status) {
     const error = new Error(msg);
@@ -236,15 +235,9 @@ async function completeTutorApptService(tutorAccId, apptId) {
         throw errorWithStatus("Only confirmed appointments can be completed.", 409);
     }
 
-    // check appt start time makes sense before setting to "Completed".
-    // findTutorAppt selects *, so the date is a JS Date at local midnight;
-    // the start is compared as "YYYY-MM-DD HH:MM:SS" with Pacific now.
-    const date = appt.appointment_date;
-    const day = date instanceof Date
-        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-        : String(date).slice(0, 10);
-    const apptStart = `${day} ${String(appt.appointment_time).slice(0, 5)}:00`;
-    if(apptStart > pacificNow().timestamp) {
+    // check appt start time makes sense before setting to "Completed"
+    const apptStart = new Date(`${appt.appointment_date}T${appt.appointment_time}`);
+    if(apptStart > new Date()) {
         throw errorWithStatus("An appointment cannot be completed before it starts.", 409);
     }
 
