@@ -7,6 +7,8 @@ import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, Co
 import { getListingSessions, getStudentAppointments, requestAppointment } from "../services/appointmentService";
 import { formatShortDate, formatTime } from "../utils/formatDateTime";
 import { getCurrentAccountId, onCurrentAccountChange } from "../services/currentAccount";
+import ErrorPopup from "../components/ErrorPopup";
+import { useErrorPopup } from "../components/useErrorPopup";
 
 
 function ListingDetailsPage() {
@@ -23,7 +25,8 @@ function ListingDetailsPage() {
   const [appointmentHistory, setAppointmentHistory] = useState(null);
   const [appointmentHistoryError, setAppointmentHistoryError] = useState("");
   const [requesting, setRequesting] = useState(false);
-  const [requestError, setRequestError] = useState("");
+  // A failed session request shows in the red pop-up
+  const { notice, showError, closeError } = useErrorPopup();
   const [requestSuccess, setRequestSuccess] = useState("");
   const [conflicts, setConflicts] = useState([]);
   const [pendingSession, setPendingSession] = useState(null);
@@ -234,7 +237,7 @@ function ListingDetailsPage() {
     }
 
   setRequesting(true);
-  setRequestError("");
+  closeError();
   setRequestSuccess("");
   setConflicts([]);
   setPendingSession(null);
@@ -266,9 +269,7 @@ function ListingDetailsPage() {
       setConflicts(error.conflicts);
       setPendingSession(session);
     } else {
-      setRequestError(
-          error.message || "Unable to request this session."
-      );
+      showError(error.message || "Unable to request this session.");
     }
   } finally {
       setRequesting(false);
@@ -277,6 +278,7 @@ function ListingDetailsPage() {
 
   return (
     <main className="detail-page">
+      <ErrorPopup notice={notice} onClose={closeError} />
       <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
       <div className="detail-container">
         <Link className="detail-back" to="/listings">← Back to search results</Link>
@@ -313,8 +315,6 @@ function ListingDetailsPage() {
             <section className="detail-card">
               <h2>Upcoming Sessions</h2>
               <p>Choose a tutoring session that works for you.</p>
-
-              {requestError && ( <p className="listing-request-error" role="alert" > {requestError} </p>)}
 
               {requestSuccess && ( <p className="listing-request-success" role="status"> {requestSuccess} </p>)}
 

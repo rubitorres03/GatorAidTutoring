@@ -24,7 +24,7 @@ function groupSessions(appointments) {
     }));
 }
 
-function TutorSessionsPanel({ appointments, busyId, errors, run }) {
+function TutorSessionsPanel({ appointments, busyId, run }) {
     const active = appointments.filter((row) =>
         ["Requested", "Confirmed"].includes(row.appointment_status)
     );
@@ -97,7 +97,7 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                             </div>
                             {hasConfirmed && (
                                 <ul className="session-list">
-                                    <SessionCard appointment={confirmed} perspective="tutor" compact={true} error={errors[confirmed.appointment_id]}>
+                                    <SessionCard appointment={confirmed} perspective="tutor" compact={true}>
                                         <button type="button" className="session-action session-action--primary" onClick={() => run(confirmed.appointment_id, completeAppointment)} disabled={busyId !== null || !hasSessionEnded(confirmed)}>
                                             Mark Completed
                                         </button>
@@ -123,7 +123,7 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                                     const busy = busyId !== null;
 
                                     return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" compact={true} error={errors[id]}>
+                                        <SessionCard key={id} appointment={appointment} perspective="tutor" compact={true}>
                                             <button type="button" className="session-action session-action--primary" onClick={() => run(id, confirmAppointment)} disabled={busy || hasConfirmed}>
                                                 Accept
                                             </button>
