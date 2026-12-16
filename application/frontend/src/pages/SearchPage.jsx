@@ -451,6 +451,7 @@ function SearchPage() {
           }}
         >
           <select
+            aria-label="Search result type"
             value={searchType}
             onChange={(event) => setSearchType(event.target.value)}
           >
@@ -462,6 +463,7 @@ function SearchPage() {
           <div className="search-field">
             <input
               type="search"
+              aria-label="Search by course or tutor name"
               placeholder="Search by course number or tutor name"
               value={search}
               maxLength={SEARCH_MAX}
