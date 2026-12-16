@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "../stylesheet/CalendarPage.css";
 import {
     getStudentAppointments,
+    getTutorAppointments,
     hasSessionEnded,
 } from "../services/appointmentService";
 
@@ -30,6 +31,9 @@ function formatTime(time) {
 }
 
 function CalendarPage() {
+    const [searchParams] = useSearchParams();
+    const isTutor = searchParams.get("view") === "tutor";
+    const dashboardPath = isTutor ? "/dashboard?view=tutor" : "/dashboard";
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -39,7 +43,15 @@ function CalendarPage() {
     useEffect(() => {
         let active = true;
 
-        getStudentAppointments()
+        setLoading(true);
+        setError("");
+        setAppointments([]);
+
+        const loadAppointments = isTutor
+            ? getTutorAppointments
+            : getStudentAppointments;
+
+        loadAppointments()
             .then((rows) => {
                 if (!Array.isArray(rows)) {
                     throw new Error("Invalid appointment response.");
@@ -64,9 +76,9 @@ function CalendarPage() {
         return () => {
             active = false;
         };
-    }, [version]);
+    }, [version, isTutor]);
 
-    const upcoming = useMemo(
+    const activeAppointments = useMemo(
         () =>
             appointments
                 .filter(
@@ -81,6 +93,13 @@ function CalendarPage() {
                     )
                 ),
         [appointments]
+    );
+
+    const upcoming = useMemo(
+        () => activeAppointments.filter(
+            (appointment) => appointment.appointment_status === "Confirmed"
+        ),
+        [activeAppointments]
     );
 
     const appointmentsByDate = useMemo(() => {
@@ -101,7 +120,7 @@ function CalendarPage() {
         (appointment) => appointment.appointment_status === "Confirmed"
     ).length;
 
-    const pendingCount = upcoming.filter(
+    const pendingCount = activeAppointments.filter(
         (appointment) => appointment.appointment_status === "Requested"
     ).length;
 
@@ -145,7 +164,12 @@ function CalendarPage() {
                     ].filter(Boolean).join(" · ")}
                 </p>
 
-                <p>Tutor: {appointment.tutor_name || "Not specified"}</p>
+                <p>
+                    {isTutor ? "Student" : "Tutor"}:{" "}
+                    {(isTutor
+                        ? appointment.student_name
+                        : appointment.tutor_name) || "Not specified"}
+                </p>
 
                 <p>
                     {formatTime(appointment.appointment_time)}
@@ -166,7 +190,7 @@ function CalendarPage() {
 
             <div className="student-calendar-content">
                 <Link
-                    to="/dashboard"
+                    to={dashboardPath}
                     className="student-calendar-back"
                 >
                     ← Back to Dashboard
@@ -233,7 +257,7 @@ function CalendarPage() {
                         />
 
                         <p className="student-calendar-legend">
-                            <span /> Upcoming tutoring sessions
+                            <span /> Confirmed tutoring sessions
                         </p>
                     </section>
 
@@ -258,11 +282,10 @@ function CalendarPage() {
                             <div className="student-calendar-empty">
                                 <h3>No upcoming sessions on this date</h3>
                                 <p>
-                                    Select another date or find a tutor
-                                    to schedule a new session.
+                                    {isTutor ? "Select another date to view your sessions." : "Select another date or find a tutor to schedule a new session."}
                                 </p>
 
-                                <Link to="/listings">Find a Tutor</Link>
+                                {!isTutor && <Link to="/listings">Find a Tutor</Link>}
                             </div>
                         ) : (
                             selectedAppointments.map(renderAppointment)
