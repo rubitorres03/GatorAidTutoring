@@ -1,3 +1,4 @@
+import useActionConfirmation from "./useActionConfirmation";
 import { SessionCard } from "./DashboardParts";
 import { formatDate, formatTime } from "../utils/formatDateTime";
 import { confirmAppointment, declineAppointment, cancelTutorSession, completeAppointment, hasSessionEnded } from "../services/appointmentService";
@@ -25,6 +26,7 @@ function groupSessions(appointments) {
 }
 
 function TutorSessionsPanel({ appointments, busyId, errors, run }) {
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
     const active = appointments.filter((row) =>
         ["Requested", "Confirmed"].includes(row.appointment_status)
     );
@@ -85,7 +87,12 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
 
                                 </div>
                                 {hasConfirmed && (
-                                    <button type="button" className="session-action session-action--danger" onClick={() => run(confirmed.appointment_id, cancelTutorSession)} disabled={busyId !== null}>
+                                    <button type="button" className="session-action session-action--danger" onClick={() => askConfirmation(
+      "Cancel tutoring session?",
+      "Are you sure you want to cancel this confirmed session?",
+      "Cancel Session",
+      () => run(confirmed.appointment_id, cancelTutorSession)
+    )} disabled={busyId !== null}>
                                         Cancel Session
                                     </button>
                                 )}
@@ -138,7 +145,8 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                     );
                 })}
             </div>
-        </div>
+        {confirmationDialog}
+    </div>
     );
 }
 
