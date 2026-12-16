@@ -105,7 +105,12 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                             {hasConfirmed && (
                                 <ul className="session-list">
                                     <SessionCard appointment={confirmed} perspective="tutor" compact={true} error={errors[confirmed.appointment_id]}>
-                                        <button type="button" className="session-action session-action--primary" onClick={() => run(confirmed.appointment_id, completeAppointment)} disabled={busyId !== null || !hasSessionEnded(confirmed)}>
+                                        <button type="button" className="session-action session-action--primary" onClick={() => askConfirmation(
+      "Complete tutoring session?",
+      "Confirm that this tutoring session has been completed.",
+      "Mark Completed",
+      () => run(confirmed.appointment_id, completeAppointment)
+    )} disabled={busyId !== null || !hasSessionEnded(confirmed)}>
                                             Mark Completed
                                         </button>
                                         {!hasSessionEnded(confirmed) && (
