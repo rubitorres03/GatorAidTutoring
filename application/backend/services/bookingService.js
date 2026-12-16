@@ -6,13 +6,19 @@ const rules=require('./bookingRules');
 const {getMyStudentAppt}=require('./apptService');
 function fail(status,message,conflicts) { const e=new Error(message); e.status=status; if(conflicts)e.conflicts=conflicts; throw e; }
 function idOf(value) { const id=Number(value); if(!['number','string'].includes(typeof value)||!Number.isSafeInteger(id)||id<1) fail(400,'Invalid listing ID.'); return id; }
+// nit: please make sure to follow proper code formatting & do not exceed 100 chars in a line
+// nit: longer, non-obvious code should be commented to be human-readable
 async function listSessions(id,student) {
+    // issue (non-blocking): use a temporary variable here, generally avoid changing the 
+    // value of an argument unless necessary
     id=idOf(id);
     const listing=await repo.getPublicListing(repo.db,id); if(!listing)fail(404,'Listing not found.');
     const clock=await repo.getClock(repo.db), end=addDays(clock.today,rules.HORIZON-1);
     const [schedule,blocked,bookings]=await Promise.all([repo.getSchedule(repo.db,id),repo.getBlocked(repo.db,clock.today,end),repo.getTutorBookings(repo.db,listing.tutor_account_id,clock.today,end)]);
     return rules.expand(listing,schedule,bookings,blocked,clock,student);
 }
+// nit: please make sure to follow proper code formatting & do not exceed 100 chars in a line
+// nit: longer, non-obvious code should be commented to be human-readable
 async function requestSession(account,body) {
     if(account.role!=='Student')fail(403,'Only students can request tutoring.');
     body=body||{}; const id=idOf(body.tutor_listing_id), date=body.appointment_date,time=body.appointment_time;
