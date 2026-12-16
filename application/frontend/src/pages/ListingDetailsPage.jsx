@@ -398,7 +398,11 @@ function ListingDetailsPage() {
                       {formatTime(session.end_time)}
                     </p>
 
-                    <p>{session.queue_count} of 10 in queue</p>
+                    <p>
+                      {session.queue_count}
+                      {Number.isInteger(session.queue_limit)
+                        ? ` of ${session.queue_limit}` : ""} in queue
+                    </p>
                   </div>
 
                   <button
