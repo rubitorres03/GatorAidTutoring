@@ -7,6 +7,7 @@ import { validateListing, errorsForStep, TITLE_MAX, DESCRIPTION_MAX } from "../u
 import { RECURRENCES, calculateEndTime, describeDates, importProfileRows, recurrenceLabel, rowToSlot, slotToRow } from "../utils/listingAvailability";
 import { formatTime, getToday, timeOptions, toMinutes } from "../utils/formatDateTime";
 import MultiSelectDropdown from "../components/MultiSelectDropdown";
+import { canCreateListings, listingBlockedMessage } from "../utils/listingAccess";
 import "../stylesheet/CreateListingPage.css";
 
 // Tutors submit a Tutor Listing here. Fields follow the TUTOR_LISTING table in
@@ -177,6 +178,24 @@ function CreateListingPage() {
           </div>
           <div className="form-actions">
             <Link to="/profile/tutor/create" className="primary-button">Apply to Become a Tutor</Link>
+            <Link to="/dashboard" className="secondary-button">Back to Dashboard</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // A tutor whose tutor profile is not Approved is refused by the server, so
+  // they get the red notice instead of a form they could never submit.
+  if (!canCreateListings(tutor)) {
+    return (
+      <main className="create-listing-page">
+        <div className="create-listing-container">
+          <h1>Create Tutor Listing</h1>
+          <div className="error-summary listing-blocked-notice" role="alert">
+            {listingBlockedMessage(tutor.approval_status)}
+          </div>
+          <div className="form-actions">
             <Link to="/dashboard" className="secondary-button">Back to Dashboard</Link>
           </div>
         </div>

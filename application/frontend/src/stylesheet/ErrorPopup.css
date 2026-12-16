@@ -1,0 +1,55 @@
+/* Fixed to the top of the window so it shows wherever on the page the
+   action that failed was clicked. */
+.error-popup {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: min(520px, calc(100vw - 32px));
+    box-sizing: border-box;
+    padding: 14px 16px 14px 20px;
+    background-color: var(--bridge);
+    color: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    animation: error-popup-in 0.2s ease-out;
+}
+
+.error-popup p {
+    flex: 1;
+    margin: 0;
+    color: white;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.error-popup-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.error-popup-close:hover,
+.error-popup-close:focus-visible {
+    opacity: 0.8;
+}
+
+@keyframes error-popup-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}

@@ -25,8 +25,7 @@ function groupSessions(appointments) {
     }));
 }
 
-function TutorSessionsPanel({ appointments, busyId, errors, run }) {
-  const { askConfirmation, confirmationDialog } = useActionConfirmation();
+function TutorSessionsPanel({ appointments, busyId, run }) {
     const active = appointments.filter((row) =>
         ["Requested", "Confirmed"].includes(row.appointment_status)
     );
@@ -104,13 +103,8 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                             </div>
                             {hasConfirmed && (
                                 <ul className="session-list">
-                                    <SessionCard appointment={confirmed} perspective="tutor" compact={true} error={errors[confirmed.appointment_id]}>
-                                        <button type="button" className="session-action session-action--primary" onClick={() => askConfirmation(
-      "Complete tutoring session?",
-      "Confirm that this tutoring session has been completed.",
-      "Mark Completed",
-      () => run(confirmed.appointment_id, completeAppointment)
-    )} disabled={busyId !== null || !hasSessionEnded(confirmed)}>
+                                    <SessionCard appointment={confirmed} perspective="tutor" compact={true}>
+                                        <button type="button" className="session-action session-action--primary" onClick={() => run(confirmed.appointment_id, completeAppointment)} disabled={busyId !== null || !hasSessionEnded(confirmed)}>
                                             Mark Completed
                                         </button>
                                         {!hasSessionEnded(confirmed) && (
@@ -135,13 +129,8 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
                                     const busy = busyId !== null;
 
                                     return (
-                                        <SessionCard key={id} appointment={appointment} perspective="tutor" compact={true} error={errors[id]}>
-                                            <button type="button" className="session-action session-action--primary" onClick={() => askConfirmation(
-      "Accept appointment?",
-      "Confirm this student's request for the tutoring session?",
-      "Accept Appointment",
-      () => run(id, confirmAppointment)
-    )} disabled={busy || hasConfirmed}>
+                                        <SessionCard key={id} appointment={appointment} perspective="tutor" compact={true}>
+                                            <button type="button" className="session-action session-action--primary" onClick={() => run(id, confirmAppointment)} disabled={busy || hasConfirmed}>
                                                 Accept
                                             </button>
                                             <button type="button" className="session-action" onClick={() => askConfirmation(

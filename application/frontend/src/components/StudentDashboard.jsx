@@ -11,6 +11,8 @@ import {
     TutorApplicationCard,
 } from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
+import ErrorPopup from "./ErrorPopup";
+import { useErrorPopup } from "./useErrorPopup";
 import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
 import { getMyTutorProfile } from "../services/profileService";
 
@@ -25,7 +27,8 @@ function StudentDashboard() {
     // the tutor application card is simply left out.
     const [tutorProfile, setTutorProfile] = useState(undefined);
     const [version, setVersion] = useState(0);
-    const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
+    const { notice, showError, closeError } = useErrorPopup();
+    const { busyId, run } = useSessionActions(() => setVersion((current) => current + 1), showError);
 
     // The sessions and the tutor profile load separately, so a failure in one
     // never hides the other. After a reload fails, the sessions already shown
@@ -76,6 +79,8 @@ function StudentDashboard() {
 
     return (
         <section className="dashboard-section">
+            <ErrorPopup notice={notice} onClose={closeError} />
+
             <div className="dashboard-action-grid">
                 <FindTutorCard />
 
@@ -108,7 +113,7 @@ function StudentDashboard() {
                             const id = appointment.appointment_id;
 
                             return (
-                                <SessionCard key={id} appointment={appointment} perspective="student" error={errors[id]}>
+                                <SessionCard key={id} appointment={appointment} perspective="student">
                                     <button
                                         type="button"
                                         className="session-action session-action--danger"

@@ -242,7 +242,7 @@ on the same day at overlapping times; ranges that only touch (10:00-11:00 and
 11:00-12:00) are allowed. Nothing is saved unless the whole list is valid.
 
 - **200**: `{ "availability": [ ...saved time ranges ] }`
-- **400**: an invalid time range, naming its position (`Time range 2: ...`), or `Time ranges 1 and 3 overlap.`
+- **400**: an invalid time range, naming its position (`Time slot 2: ...`), or `Time slots 1 and 3 overlap.`
 - **403**: the tutor profile is not Approved.
 - **404**: the account has no tutor profile.
 
