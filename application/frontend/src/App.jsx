@@ -18,7 +18,7 @@ import RateTutorPage from "./pages/RateTutorPage";
 import TopBar from "./components/TopBar";
 import Footer from "./components/Footer";
 
-//import ParticleBackground from "./components/ParticleBackground";
+
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
 import RegisterPage from "./pages/RegisterPage";
@@ -35,7 +35,6 @@ function App() {
 
     return (
         <BrowserRouter>
-            {/*<ParticleBackground />*/}
             <div className="university-project-banner" role="note">
                 SFSU Software Engineering Project CSC 648-848, Fall 2026.{" "}
                 <strong>For Demonstration Only</strong>

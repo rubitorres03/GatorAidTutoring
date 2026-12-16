@@ -1,6 +1,7 @@
 import useThreeEntryScroll from "../hooks/useThreeEntryScroll";
 import "../stylesheet/ListingSessions.css";
 import { useLocation as useSearchLocation } from "react-router-dom";
+import useActionConfirmation from "../components/useActionConfirmation";
 import Loading from "../components/Loading";
 
 import { useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import { getCurrentAccountId, onCurrentAccountChange } from "../services/current
 function ListingDetailsPage() {
   useThreeEntryScroll(".listing-session-scroll");
   const searchLocation = useSearchLocation();
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
   const { id } = useParams();
   const [listing, setListing] = useState(null);
   const [tutor, setTutor] = useState(null);
@@ -409,7 +411,12 @@ function ListingDetailsPage() {
                    type="button"
                    className="listing-session-button"
                    disabled={requesting || Boolean (pendingSession) || Boolean(getRequestProblem(session))}
-                   onClick={() => handleRequest(session)}
+                   onClick={() => askConfirmation(
+      "Request tutoring session?",
+      "Your request will be sent to the tutor for approval.",
+      "Request Session",
+      () => handleRequest(session)
+    )}
                    > 
                    {getRequestProblem(session) || (requesting ? "Requesting..." : "Request")}
                    </button>
@@ -423,6 +430,7 @@ function ListingDetailsPage() {
           </>
         )}
       </div>
+    {confirmationDialog}
     </main>
   );
 }
