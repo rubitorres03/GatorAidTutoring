@@ -1,3 +1,4 @@
+import useActionConfirmation from "../components/useActionConfirmation";
 import Loading from "../components/Loading";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -84,6 +85,7 @@ function countErrors(errors) {
 }
 
 function CreateListingPage() {
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
   const [options, setOptions] = useState(null);
   const [optionsError, setOptionsError] = useState("");
   const [form, setForm] = useState(emptyForm);
@@ -323,7 +325,7 @@ function CreateListingPage() {
 
   // Separate schedules cannot be submitted until the backend supports them.
   // The backend now supports separate schedules.
-  async function submitListing() {
+  async function submitListing(confirmed = false) {
     if (submissionRef.current) {
       return;
     }
@@ -333,6 +335,16 @@ function CreateListingPage() {
         showErrorsFor(index);
         return;
       }
+    }
+
+    if (confirmed !== true) {
+      askConfirmation(
+        "Submit tutor listing?",
+        "Your listing will be submitted for approval.",
+        "Submit Listing",
+        () => submitListing(true)
+      );
+      return;
     }
 
     submissionRef.current = true;
@@ -760,6 +772,7 @@ function CreateListingPage() {
           </div>
         </form>
       </div>
+    {confirmationDialog}
     </main>
   );
 }

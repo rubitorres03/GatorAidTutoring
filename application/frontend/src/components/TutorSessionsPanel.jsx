@@ -1,3 +1,4 @@
+import useActionConfirmation from "./useActionConfirmation";
 import { SessionCard } from "./DashboardParts";
 import { formatDate, formatTime } from "../utils/formatDateTime";
 import { confirmAppointment, declineAppointment, cancelTutorSession, completeAppointment, hasSessionEnded } from "../services/appointmentService";
@@ -85,7 +86,12 @@ function TutorSessionsPanel({ appointments, busyId, run }) {
 
                                 </div>
                                 {hasConfirmed && (
-                                    <button type="button" className="session-action session-action--danger" onClick={() => run(confirmed.appointment_id, cancelTutorSession)} disabled={busyId !== null}>
+                                    <button type="button" className="session-action session-action--danger" onClick={() => askConfirmation(
+      "Cancel tutoring session?",
+      "Are you sure you want to cancel this confirmed session?",
+      "Cancel Session",
+      () => run(confirmed.appointment_id, cancelTutorSession)
+    )} disabled={busyId !== null}>
                                         Cancel Session
                                     </button>
                                 )}
@@ -127,7 +133,12 @@ function TutorSessionsPanel({ appointments, busyId, run }) {
                                             <button type="button" className="session-action session-action--primary" onClick={() => run(id, confirmAppointment)} disabled={busy || hasConfirmed}>
                                                 Accept
                                             </button>
-                                            <button type="button" className="session-action" onClick={() => run(id, declineAppointment)} disabled={busy}>
+                                            <button type="button" className="session-action" onClick={() => askConfirmation(
+      "Decline appointment?",
+      "Are you sure you want to decline this student's request?",
+      "Decline Appointment",
+      () => run(id, declineAppointment)
+    )} disabled={busy}>
                                                 Decline
                                             </button>
                                         </SessionCard>
@@ -138,7 +149,8 @@ function TutorSessionsPanel({ appointments, busyId, run }) {
                     );
                 })}
             </div>
-        </div>
+        {confirmationDialog}
+    </div>
     );
 }
 

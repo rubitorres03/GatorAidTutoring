@@ -1,3 +1,4 @@
+import useActionConfirmation from "../components/useActionConfirmation";
 import Loading from "../components/Loading";
 
 import { useEffect, useState } from "react";
@@ -12,6 +13,7 @@ import { useErrorPopup } from "../components/useErrorPopup";
 
 
 function ListingDetailsPage() {
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
   const { id } = useParams();
   const [listing, setListing] = useState(null);
   const [tutor, setTutor] = useState(null);
@@ -390,7 +392,12 @@ function ListingDetailsPage() {
                    type="button"
                    className="listing-session-button"
                    disabled={requesting || Boolean (pendingSession) || Boolean(getRequestProblem(session))}
-                   onClick={() => handleRequest(session)}
+                   onClick={() => askConfirmation(
+      "Request tutoring session?",
+      "Your request will be sent to the tutor for approval.",
+      "Request Session",
+      () => handleRequest(session)
+    )}
                    > 
                    {getRequestProblem(session) || (requesting ? "Requesting..." : "Request")}
                    </button>
@@ -403,6 +410,7 @@ function ListingDetailsPage() {
           </>
         )}
       </div>
+    {confirmationDialog}
     </main>
   );
 }
