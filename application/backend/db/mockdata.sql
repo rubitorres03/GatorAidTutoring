@@ -66,37 +66,11 @@ INSERT INTO TUTOR_PROFILE (account_id, tutor_profile_bio, session_modality, appr
 -- DEPARTMENT and COURSE
 -- ---------------------------------------------------------------------
 INSERT INTO DEPARTMENT (department_id, department_abbreviation, department_name) VALUES
-(1,  'CSC',  'Computer Science'),
-(2,  'MATH', 'Mathematics'),
-(3,  'ECON', 'Economics'),
-(4,  'PHYS', 'Physics'),
-(5,  'ENG',  'English'),
-(6,  'ACCT', 'Accounting'),
-(7,  'AFRS', 'Africana Studies'),
-(8,  'ANTH', 'Anthropology'),
-(9,  'ART',  'Art'),
-(10, 'ASTR', 'Astronomy'),
-(11, 'BECA', 'Broadcast and Electronic Communication Arts'),
-(12, 'BIOL', 'Biology'),
-(13, 'CHEM', 'Chemistry'),
-(14, 'CHIN', 'Chinese'),
-(15, 'CINE', 'Cinema'),
-(16, 'COMM', 'Communication Studies'),
-(17, 'ENGR', 'Engineering'),
-(18, 'FIN',  'Finance'),
-(19, 'GEOG', 'Geography and Environment'),
-(20, 'HIST', 'History'),
-(21, 'ISYS', 'Information Systems'),
-(22, 'JOUR', 'Journalism'),
-(23, 'KIN',  'Kinesiology'),
-(24, 'MKTG', 'Marketing'),
-(25, 'MUS',  'Music'),
-(26, 'NURS', 'Nursing'),
-(27, 'PHIL', 'Philosophy'),
-(28, 'PLSI', 'Political Science'),
-(29, 'PSY',  'Psychology'),
-(30, 'SOC',  'Sociology'),
-(31, 'SPAN', 'Spanish');
+(1, 'CSC',  'Computer Science'),
+(2, 'MATH', 'Mathematics'),
+(3, 'ECON', 'Economics'),
+(4, 'PHYS', 'Physics'),
+(5, 'ENG',  'English');
 
 INSERT INTO COURSE (course_id, department_id, course_number, course_name) VALUES
 (1,  1, '210', 'Introduction to Computer Programming'),
@@ -112,17 +86,7 @@ INSERT INTO COURSE (course_id, department_id, course_number, course_name) VALUES
 (11, 4, '220', 'General Physics with Calculus I'),
 (12, 5, '214', 'Second-Year Written Composition'),
 (13, 4, '230', 'General Physics with Calculus II'),
-(14, 5, '114', 'First-Year Written Composition'),
-(15, 1, '230', 'Discrete Mathematical Structures for Computer Science'),
-(16, 1, '256', 'Machine Structures'),
-(17, 1, '415', 'Operating System Principles'),
-(18, 2, '228', 'Calculus III'),
-(19, 2, '325', 'Linear Algebra'),
-(20, 4, '111', 'General Physics I'),
-(21, 6, '100', 'Introduction to Financial Accounting'),
-(22, 12, '230', 'Introductory Biology I'),
-(23, 13, '115', 'General Chemistry I'),
-(24, 29, '200', 'General Psychology');
+(14, 5, '114', 'First-Year Written Composition');
 
 -- ---------------------------------------------------------------------
 -- TAG
@@ -143,27 +107,7 @@ INSERT INTO TAG (tag_id, tag_name, tag_category) VALUES
 (13, 'Captioned Sessions',    'Accommodation'),
 (14, 'Writing',               'Subject'),
 (15, 'Study Skills',          'Subject'),
-(16, 'Interview Prep',        'Subject'),
-(17, 'Concept Review',        'Academic Preference'),
-(18, 'Practice Problems',     'Academic Preference'),
-(19, 'Essay Feedback',        'Academic Preference'),
-(20, 'Hands-On Practice',     'Tutoring Preference'),
-(21, 'Discussion-Based',      'Tutoring Preference'),
-(22, 'Structured Lessons',    'Tutoring Preference'),
-(23, 'C++',                   'Expertise'),
-(24, 'SQL',                   'Expertise'),
-(25, 'Linear Algebra',        'Expertise'),
-(26, 'Screen Reader Friendly','Accommodation'),
-(27, 'Research Papers',       'Subject'),
-(28, 'Lab Reports',           'Subject'),
-(29, 'Public Speaking',       'Subject'),
-(30, 'Note-Taking',           'Subject'),
-(31, 'Time Management',       'Subject'),
-(32, 'Test-Taking Strategies','Subject'),
-(33, 'Reading Comprehension', 'Subject'),
-(34, 'Grammar and Style',     'Subject'),
-(35, 'Citation Styles',       'Subject'),
-(36, 'Resume Writing',        'Subject');
+(16, 'Interview Prep',        'Subject');
 
 -- ---------------------------------------------------------------------
 -- ACCOUNT_COURSE / ACCOUNT_TAG  (what students want help with)

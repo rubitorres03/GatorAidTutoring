@@ -120,6 +120,28 @@ export async function completeAppointment(appointmentId) {
     if (!response.ok) {
         throw new Error(data.error || "Unable to complete this session.");
     }
+
+    await updateStatistics(appointmentId);
+    return data;
+}
+
+export async function updateStatistics(appointmentId) {
+    const update = await fetch(
+        `/api/me/accounts/${appointmentId}/update-stats`,
+        {
+            method: "PUT",
+            credentials: "include"
+        }
+    );
+
+    const data = await update.json();
+
+    if (!update.ok) {
+        throw new Error(
+            data.error || "Unable to update student statistics."
+        );
+    }
+
     return data;
 }
 
@@ -154,8 +176,6 @@ export async function getListingSessions(listingId) {
     return data;
 }
 
-// request an appt as a student 
-// using POST /api/me/appointments
 export async function requestAppointment(requestData) {
     const response = await fetch("/api/me/appointments", {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },

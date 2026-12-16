@@ -32,10 +32,9 @@ function usDateToIso(text) {
 }
 
 // Checks one submitted time range and returns it ready to save. position is
-// its 1-based place in the list, used in error messages. Messages call it a
-// "Time slot" because that is what the availability form labels each row.
+// its 1-based place in the list, used in error messages.
 function cleanSlot(slot, position) {
-    const label = `Time slot ${position}`;
+    const label = `Time range ${position}`;
 
     if (!slot || typeof slot !== "object" || Array.isArray(slot)) {
         throw badRequest(`${label} is not valid.`);
@@ -136,7 +135,7 @@ async function saveMyGeneralAvailability(accountId, data) {
     const slots = data?.availability;
 
     if (!Array.isArray(slots)) {
-        throw badRequest("Send availability as a list of time slots.");
+        throw badRequest("Send availability as a list of time ranges.");
     }
 
     const cleaned = slots.map((slot, index) => cleanSlot(slot, index + 1));
@@ -144,7 +143,7 @@ async function saveMyGeneralAvailability(accountId, data) {
     for (let i = 0; i < cleaned.length; i += 1) {
         for (let j = i + 1; j < cleaned.length; j += 1) {
             if (slotsOverlap(cleaned[i], cleaned[j])) {
-                throw badRequest(`Time slots ${i + 1} and ${j + 1} overlap.`);
+                throw badRequest(`Time ranges ${i + 1} and ${j + 1} overlap.`);
             }
         }
     }

@@ -1,6 +1,5 @@
 const db = require('../db');
 
-// nit: try not to exceed 100 chars in one line
 async function getPublicListing(connection, id, lock = false) {
     const [rows] = await connection.execute(`SELECT l.tutor_listing_id, l.tutor_account_id, l.session_length
         FROM TUTOR_LISTING l JOIN TUTOR_PROFILE p ON p.account_id=l.tutor_account_id

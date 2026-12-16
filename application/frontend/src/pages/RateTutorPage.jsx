@@ -14,7 +14,6 @@ function RateTutorPage() {
 
   const [appointment, setAppointment] = useState(undefined); // undefined = loading
   const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
   const [review, setReview] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -29,7 +28,6 @@ function RateTutorPage() {
     setSubmitted(false);
     setSubmitError("");
     setRating(0);
-    setHoverRating(0);
     setReview("");
 
     getMyStudentAppointment(Number(appointmentId)).then((result) => {
@@ -134,7 +132,6 @@ function RateTutorPage() {
 
           <div
             className="rating-stars"
-            onMouseLeave={() => setHoverRating(0)}
             role="radiogroup"
             aria-label="Tutor rating"
           >
@@ -142,12 +139,8 @@ function RateTutorPage() {
               <button
                 key={star}
                 type="button"
-                className={star <= (hoverRating || rating) ? "star selected" : "star"}
-                onMouseEnter={() => !submitted && !submitting && setHoverRating(star)}
-                onClick={() => {
-                  setRating(star);
-                  setHoverRating(0);
-                }}
+                className={star <= rating ? "star selected" : "star"}
+                onClick={() => setRating(star)}
                 aria-label={`${star} out of 5 stars`}
                 aria-pressed={star === rating}
                 disabled={submitted}
@@ -158,7 +151,7 @@ function RateTutorPage() {
           </div>
 
           <p className="rating-value">
-            {(hoverRating || rating) === 0 ? "Select a rating" : `${hoverRating || rating}/5 stars`}
+            {rating === 0 ? "Select a rating" : `${rating}/5 stars`}
           </p>
 
           <label className="rating-label" htmlFor="review">

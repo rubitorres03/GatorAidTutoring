@@ -24,6 +24,12 @@ CREATE TABLE ACCOUNT (
     profile_picture_thumbnail BLOB NULL,          -- small JPEG copy, max 200 px, for lists
     major                 VARCHAR(100)  NULL,
     account_bio           VARCHAR(500)  NULL,
+    num_sessions          INT UNSIGNED  NOT NULL,
+    num_hour              INT UNSIGNED  NOT NULL,
+    session_lvl           INT UNSIGNED  NOT NULL,
+    time_lvl              INT UNSIGNED  NOT NULL,
+
+
 
     PRIMARY KEY (account_id),
     CONSTRAINT uq_account_email UNIQUE (sfsu_email),

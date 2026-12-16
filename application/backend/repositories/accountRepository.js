@@ -9,6 +9,19 @@ async function findAccountByEmail(email) {
     return rows[0] || null;
 }
 
+async function findAccountByAppointment(appointmentId) {
+    const [rows] = await db.execute(
+        `SELECT student_account_id
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+         LIMIT 1`,
+        [appointmentId]
+    );
+
+    return rows[0]?.student_account_id || null;
+}
+
+
 // Pass a transaction's connection to create the account inside that
 // transaction, so its picked courses and tags are saved together with it.
 async function createAccount({ name, email, passwordHash, major }, connection = db) {
@@ -178,8 +191,35 @@ async function findStoredPicture(accountId, size, { onlyApprovedTutor }) {
     return rows[0] || null;
 }
 
+async function findCurrentLevelStats(accountId) {
+    const [rows] = await db.execute(
+        `SELECT num_sessions, num_hour, session_lvl, time_lvl
+         FROM ACCOUNT
+         WHERE account_id = ?
+         AND account_status = 'Active'
+         LIMIT 1`,
+        [accountId]
+    );
+
+    return rows[0] || null;
+}
+
+async function findAppt(apptId) {
+    const [rows] = await db.execute(
+        `SELECT appointment_id, student_account_id, tutor_account_id,
+                appointment_status, session_length
+         FROM APPOINTMENT
+         WHERE appointment_id = ?
+         LIMIT 1`,
+        [apptId]
+    );
+
+    return rows[0] || null;
+}
+
 module.exports = {
     findAccountByEmail,
+    findAccountByAppointment,
     createAccount,
     findAccountForLogin,
     findAccountProfile,
@@ -188,4 +228,6 @@ module.exports = {
     saveProfilePicture,
     deleteProfilePicture,
     findStoredPicture,
+    findCurrentLevelStats,
+    findAppt
 };

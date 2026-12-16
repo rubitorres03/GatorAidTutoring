@@ -986,8 +986,6 @@
     .become-tutor-image {
         top: 0;
     }
-}
-
 .home-search input:focus {
     outline: 2px solid var(--gold-2);
     outline-offset: 2px;

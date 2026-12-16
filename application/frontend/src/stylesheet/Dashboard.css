@@ -5,16 +5,13 @@
 
 .dashboard-header-hero {
     background-color: var(--purple);
-    padding: 40px 0;
+    padding: 40px 24px;
     text-align: left;
 }
 
-/* Matches .dashboard-section's width and side padding so the hero text
-   lines up with the dashboard content below it. */
-.student-dashboard-hero-content {
+.dashboard-hero-content {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 0 24px;
 }
 
 .dashboard-eyebrow {
@@ -220,14 +217,38 @@
     background-color: rgba(75, 39, 116, 0.08);
 }
 
-.profile-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+
+.profile-row-1 {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 35%;
+  margin-left: 20px;
+
 }
 
-.profile-card p {
-    margin-bottom: 18px;
+.profile-row-2 {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 26%;
+  margin-left: 20px;}
+
+.profile-image-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  width: 80%;
+  gap: 32%;
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.profile-image-row img {
+  display: block;
 }
 
 .profile-card a.manage-profile-button {
@@ -422,6 +443,13 @@
 .session-hint {
     color: var(--rock);
     font-size: 13px;
+}
+
+.session-error {
+    margin: 10px 0 0;
+    color: var(--bridge);
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .listing-schedule {
@@ -725,21 +753,13 @@
 
 @media (max-width: 850px) {
     .dashboard-header-hero {
-        padding: 30px 0;
-    }
-
-    .student-dashboard-hero-content {
-        padding: 0 20px;
+        padding: 30px 20px;
     }
 }
 
 @media (max-width: 480px) {
     .dashboard-header-hero {
-        padding: 24px 0;
-    }
-
-    .student-dashboard-hero-content {
-        padding: 0 16px;
+        padding: 24px 16px;
     }
 
     .dashboard-header-hero h1 {

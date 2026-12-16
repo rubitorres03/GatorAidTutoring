@@ -4,6 +4,8 @@ const {
     findAccountProfilePicture,
     updateMyAccountProfile,
     getProfileOptions,
+    updateGameStats,
+    getStatistics
 } = require("../services/accountService");
 const {
     saveMyProfilePicture,
@@ -132,6 +134,29 @@ function getAccountPicture(size) {
     };
 }
 
+async function getStatisticsController(req,res,next){
+   try {
+        const result = await getStatistics(req.account.account_id);
+
+        return res.json(result);
+    } catch (error) {
+        return next(error);
+    } 
+}
+
+async function updateGameStatsController(req, res, next) {
+    try {
+        const result = await updateGameStats(
+            req.account.account_id,
+            req.params.apptId
+        );
+
+        return res.json(result);
+    } catch (error) {
+        return next(error);
+    }
+}
+
 module.exports = {
     register,
     getOptions,
@@ -141,4 +166,6 @@ module.exports = {
     uploadMyProfilePicture,
     deleteMyProfilePicture,
     getAccountPicture,
+    getStatisticsController,
+    updateGameStatsController,
 };

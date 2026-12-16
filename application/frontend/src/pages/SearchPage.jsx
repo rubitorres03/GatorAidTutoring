@@ -1,5 +1,4 @@
 import Loading from "../components/Loading";
-import DepartmentFilter from "../components/DepartmentFilter";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
@@ -106,9 +105,10 @@ function SearchPage() {
   // filters for tutoring preferences
   const [modality, setModality] = useState([]);
   const [availability, setAvailability] = useState([]);
-  // Department names (e.g. Computer Science for CSC), sent to the API's
-  // department filter
   const [department, setDepartment] = useState([]);
+
+  // Must match DEPARTMENT.department_name in the database (see backend/db/mockdata.sql)
+  const departmentOptions = ["Computer Science", "Economics", "English", "Mathematics", "Physics"];
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
@@ -311,7 +311,6 @@ function SearchPage() {
     const tutor = details.tutor || {};
     return (
       <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
-      <span className="detail-type-pill">LISTING</span>
       <article className="tutor-container">
 
         <div className="tutor-card-header listing-card-header">
@@ -345,7 +344,6 @@ function SearchPage() {
 
   const tutorCards = tutors.map((tutor) => (
     <Link to={`/tutors/${tutor.account_id}`} className="tutor-card-link" key={`tutor-${tutor.account_id}`}>
-      <span className="detail-type-pill">TUTOR</span>
       <article className="tutor-container">
 
         <div className="tutor-card-header listing-card-header">
@@ -445,7 +443,12 @@ function SearchPage() {
             <div className="filter-group">
               <h3>Department</h3>
 
-              <DepartmentFilter value={department} onChange={setDepartment} />
+              {departmentOptions.map((option) => (
+                <label key={option}>
+                  <input type="checkbox" checked={department.includes(option)} onChange={() => toggleFilters(option, setDepartment)}/>
+                  {option}
+                </label>
+              ))}
             </div>
 
             <div className="filter-group">

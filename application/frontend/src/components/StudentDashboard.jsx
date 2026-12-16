@@ -1,4 +1,3 @@
-import useActionConfirmation from "./useActionConfirmation";
 import Loading from "./Loading";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -11,30 +10,37 @@ import {
     TutorApplicationCard,
 } from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
-import ErrorPopup from "./ErrorPopup";
-import { useErrorPopup } from "./useErrorPopup";
 import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
-import { getMyTutorProfile } from "../services/profileService";
+import { getMyTutorProfile, getMyStatistics} from "../services/profileService";
+
 
 // Student side of the dashboard: the student's session requests and booked
 // sessions with their status, cancelling, and rating a tutor after a
 // completed session.
 function StudentDashboard() {
-  const { askConfirmation, confirmationDialog } = useActionConfirmation();
     const [appointments, setAppointments] = useState(null); // null = not loaded yet
     const [loadError, setLoadError] = useState(false);
+    const [gameStats, setGameStats] = useState(null);
     // undefined until the lookup answers, and kept undefined if it fails, so
     // the tutor application card is simply left out.
     const [tutorProfile, setTutorProfile] = useState(undefined);
     const [version, setVersion] = useState(0);
-    const { notice, showError, closeError } = useErrorPopup();
-    const { busyId, run } = useSessionActions(() => setVersion((current) => current + 1), showError);
+    const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
+   
 
     // The sessions and the tutor profile load separately, so a failure in one
     // never hides the other. After a reload fails, the sessions already shown
     // stay on screen.
     useEffect(() => {
         let active = true;
+
+        getMyStatistics()
+        .then((stats) => {
+            if (active) setGameStats(stats);
+        })
+            .catch((error) => {
+            console.error("Statistics error:", error);
+        });
 
         getStudentAppointments()
             .then((rows) => {
@@ -60,6 +66,8 @@ function StudentDashboard() {
         return () => {
             active = false;
         };
+
+        
     }, [version]);
 
     const loaded = appointments !== null;
@@ -79,8 +87,6 @@ function StudentDashboard() {
 
     return (
         <section className="dashboard-section">
-            <ErrorPopup notice={notice} onClose={closeError} />
-
             <div className="dashboard-action-grid">
                 <FindTutorCard />
 
@@ -96,7 +102,12 @@ function StudentDashboard() {
                     upcoming={loaded ? active.filter((row) => row.appointment_status === "Confirmed").length : "–"}
                     pending={loaded ? active.filter((row) => row.appointment_status === "Requested").length : "–"}
                 />
-                <MyProfileCard />
+                <MyProfileCard
+                    timeLevel={gameStats?.time_lvl ?? 0}
+                    sessionLevel={gameStats?.session_lvl ?? 0}
+                    totalHours={gameStats?.num_hour ?? 0}
+                    totalSessions={gameStats?.num_sessions ?? 0}
+                />
             </div>
 
             <div className="dashboard-panel">
@@ -113,17 +124,11 @@ function StudentDashboard() {
                             const id = appointment.appointment_id;
 
                             return (
-                                <SessionCard key={id} appointment={appointment} perspective="student">
+                                <SessionCard key={id} appointment={appointment} perspective="student" error={errors[id]}>
                                     <button
                                         type="button"
                                         className="session-action session-action--danger"
-                                        onClick={() => askConfirmation(
-      appointment.appointment_status === "Requested"
-        ? "Cancel request?" : "Cancel appointment?",
-      "Are you sure you want to cancel this tutoring appointment or request?",
-      "Confirm Cancellation",
-      () => run(id, cancelStudentAppointment)
-    )}
+                                        onClick={() => run(id, cancelStudentAppointment)}
                                         disabled={busyId !== null}
                                     >
                                         {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Appointment"}
@@ -163,8 +168,7 @@ function StudentDashboard() {
             </div>
 
             <DashboardMessages view="student" />
-        {confirmationDialog}
-    </section>
+        </section>
     );
 }
 

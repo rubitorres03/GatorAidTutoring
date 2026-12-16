@@ -6,6 +6,63 @@ import { formatDate, formatTime } from "../utils/formatDateTime";
 
 // Colored label for an appointment or approval status. The color always
 // follows `status`; `label` replaces the text shown, when given.
+
+import level0 from "../assets/badges/level0.png";
+
+import time01 from "../assets/badges/01t.png";
+import time02 from "../assets/badges/02t.png";
+import time03 from "../assets/badges/03t.png";
+import time04 from "../assets/badges/04t.png";
+import time05 from "../assets/badges/05t.png";
+import time06 from "../assets/badges/06t.png";
+
+import session01 from "../assets/badges/session01.png";
+import session02 from "../assets/badges/session02.png";
+import session03 from "../assets/badges/session03.png";
+import session04 from "../assets/badges/session04.png";
+import session05 from "../assets/badges/session05.png";
+import session06 from "../assets/badges/session06.png";
+
+const getLevelImage = (level, attr) => {
+    
+    const timeLevels = [
+        level0,
+        time01,
+        time02,
+        time03,
+        time04,
+        time05,
+        time06
+    ];
+
+    const sessionLevels = [
+        level0,
+        session01,
+        session02,
+        session03,
+        session04,
+        session05,
+        session06
+    ];
+
+    const numericLevel = Number(level);
+
+    if (!Number.isInteger(numericLevel) || numericLevel < 0 || numericLevel > 6) {
+        return level0;
+    }
+
+    if (attr.toLowerCase() === "session") {
+        return sessionLevels[numericLevel];
+    }
+
+    if (attr.toLowerCase() === "time") {
+        return timeLevels[numericLevel];
+    }
+
+    return level0;
+};
+
+
 export function StatusBadge({ status, label = status, reason, expanded = false, onToggle, reasonId }) {
     const className = `status-badge status-badge--${status.toLowerCase()}`;
 
@@ -20,12 +77,14 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
     return <span className={className}>{label}</span>;
 }
 
-export function SessionCard({ appointment, perspective, children, compact = false }) {
+export function SessionCard({ appointment, perspective, error, children, compact = false }) {
     const isTutorView = perspective === "tutor";
+    const errorId = `session-${appointment.appointment_id}-error`;
     const status = appointment.appointment_status;
     let statusLabel = status;
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
+    let descriptionId;
     let title = appointment.listing_title || (isTutorView ? "Direct session" : "Direct appointment");
 
     if (isTutorView) {
@@ -38,9 +97,12 @@ export function SessionCard({ appointment, perspective, children, compact = fals
     if (!isTutorView && status === "Requested") {
         statusLabel = "In queue";
     }
+    if (error) {
+        descriptionId = errorId;
+    }
 
     return (
-        <li className="session-card">
+        <li className="session-card" aria-describedby={descriptionId}>
             <div className="session-card-header">
                 <h4>{title}</h4>
                 <StatusBadge status={status} label={statusLabel} />
@@ -59,18 +121,19 @@ export function SessionCard({ appointment, perspective, children, compact = fals
                     </div>
                     <div className="session-date-row">
                         <span>{formatDate(appointment.appointment_date)}</span>
-                        <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
+                        <span>{formatTime(appointment.appointment_time)}{formatTime(appointment.end_time)}</span>
                     </div>
                 </>
             )}
 
             {children && <div className="session-actions">{children}</div>}
+            {error && <p id={errorId} className="session-error" role="alert">{error}</p>}
         </li>
     );
 }
 
 // Summary counts at the top of each dashboard
-export function MySessionsCard({ view, upcoming, pending, showAddListing, onCreateListing }) {
+export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
     return (
         <div className="dashboard-card">
             <div className="dashboard-card-title">
@@ -78,7 +141,6 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing, onCrea
                 {showAddListing && (
                     <Link
                         to="/listings/new"
-                        onClick={onCreateListing}
                         className="add-session-link"
                         aria-label="Create tutor listing"
                         title="Create tutor listing">
@@ -101,7 +163,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing, onCrea
             </div>
 
             <p>{view === "student" ? "Your tutoring appointments are listed below." : "Your tutoring sessions are listed below."}</p>
-            <Link to={view === "tutor" ? "/calendarpage?view=tutor" : "/calendarpage"} className="dashboard-link">View My Calendar</Link>
+            <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
         </div>
     );
 }
@@ -116,21 +178,46 @@ export function DashboardMessages({ view }) {
     );
 }
 
-export function MyProfileCard() {
+export function MyProfileCard({ timeLevel, sessionLevel, totalHours, totalSessions }) {
     return (
         <div className="dashboard-card profile-card">
             <div className="profile-card-heading">
                 <h3>My Profile</h3>
             </div>
 
-            <p>Manage your personal and academic information.</p>
+            <div className="profile-level-images">
+                <div className="profile-level-item">
+                    <div className="profile-row-1"> 
+                        <p>Time Level: {timeLevel} </p>
+                        <p>Session Level: {sessionLevel}</p> 
+                    </div>
+                    <div className="profile-row-2"> 
+                        <p>Hours in Tutoring: {totalHours} </p> 
+                        <p>Sessions Completed: {totalSessions}</p> 
+                    </div>
+                    <div className="profile-image-row">
+                        <img
+                            src={getLevelImage(timeLevel, "time")}
+                            alt={`${timeLevel} time badge`}
+                        />
+                    
+                    
+                        <img
+                            src={getLevelImage(sessionLevel, "session")}
+                            alt={`${sessionLevel} session badge`}
+                        />
+                    </div>
+                </div>
+            </div>
+
+
 
             <Link to="/profile" className="manage-profile-button">
                 <span>Manage Profile</span>
                 <span aria-hidden="true">→</span>
             </Link>
         </div>
-    );
+   );
 }
 
 export function FindTutorCard() {
@@ -146,14 +233,13 @@ export function FindTutorCard() {
     );
 }
 
-// `onCreateListing` runs on click and may cancel the navigation.
-export function CreateListingCard({ onCreateListing }) {
+export function CreateListingCard() {
     return (
         <div className="dashboard-card create-listing-card">
             <h3>Create a tutoring session</h3>
             <p>Create a listing and share your knowledge with other SFSU students.</p>
 
-            <Link to="/listings/new" onClick={onCreateListing} className="dashboard-button">
+            <Link to="/listings/new" className="dashboard-button">
                 Create Tutor Listing
             </Link>
         </div>

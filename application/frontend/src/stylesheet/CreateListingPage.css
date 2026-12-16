@@ -502,12 +502,15 @@
   padding: 14px 18px;
 }
 
+<<<<<<< HEAD
 /* Shown in place of the form to a tutor whose tutor profile is not Approved */
 .listing-blocked-notice {
   margin-bottom: 24px;
   line-height: 1.6;
 }
 
+=======
+>>>>>>> be043ed (Implement gamification system)
 /*====== Buttons ======*/
 
 .form-actions {
