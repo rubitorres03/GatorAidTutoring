@@ -424,7 +424,13 @@ function SearchPage() {
   } else if(error) {
     tutorList = <p>{error}</p>;
   } else if(visibleCards.length === 0) {
-    tutorList = <p>No results found.</p>;
+    tutorList = <div className="search-empty-state">
+          <h3>No matching results</h3>
+          <p>Try a different search term or remove some filters.</p>
+          <button type="button" onClick={clearFilters}>
+            Clear Filters
+          </button>
+        </div>;
   } else {
     tutorList = visibleCards;
   }
