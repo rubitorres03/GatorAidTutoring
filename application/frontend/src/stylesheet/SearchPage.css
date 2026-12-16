@@ -668,3 +668,17 @@
     outline: 2px solid var(--purple);
     outline-offset: 3px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .explore-page .tutor-card-link,
+    .explore-page .tutor-container,
+    .explore-page .search-items button {
+        transition: none;
+    }
+
+    .explore-page .tutor-card-link:hover,
+    .explore-page .tutor-card-link:active,
+    .explore-page .search-items button:active {
+        transform: none;
+    }
+}
