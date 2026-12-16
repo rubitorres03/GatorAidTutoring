@@ -168,6 +168,7 @@ function SearchPage() {
   const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [listingDetails, setListingDetails] = useState({});
   const [tutorDates, setTutorDates] = useState({});
   const [blockedDatesUnavailable, setBlockedDatesUnavailable] = useState(false);
@@ -262,7 +263,7 @@ function SearchPage() {
     loadResults();
 
     return () => controller.abort();
-  }, [currentSearch, currentCourse, searchType, department, modality, availability]);
+  }, [currentSearch, currentCourse, searchType, department, modality, availability, retryCount]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -422,7 +423,14 @@ function SearchPage() {
   if(loading) {
     tutorList = <Loading small />;
   } else if(error) {
-    tutorList = <p>{error}</p>;
+    tutorList = (
+      <div className="search-empty-state">
+        <p role="alert">{error}</p>
+        <button type="button" onClick={() => setRetryCount(count => count + 1)}>
+          Try Again
+        </button>
+      </div>
+    );
   } else if(visibleCards.length === 0) {
     tutorList = <div className="search-empty-state">
           <h3>No matching results</h3>
