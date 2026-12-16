@@ -183,10 +183,12 @@ function SearchPage() {
   }
 
   function updateSearch(nextSearch) {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams);
 
     if (nextSearch.trim()) {
       params.set("search", nextSearch.trim());
+    } else {
+      params.delete("search");
     }
 
     setSearchParams(params);
