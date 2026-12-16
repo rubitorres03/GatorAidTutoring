@@ -1,3 +1,4 @@
+import { useLocation as useSearchLocation } from "react-router-dom";
 import Loading from "../components/Loading";
 
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import { getCurrentAccountId, onCurrentAccountChange } from "../services/current
 
 
 function ListingDetailsPage() {
+  const searchLocation = useSearchLocation();
   const { id } = useParams();
   const [listing, setListing] = useState(null);
   const [tutor, setTutor] = useState(null);
@@ -279,7 +281,11 @@ function ListingDetailsPage() {
     <main className="detail-page">
       <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
       <div className="detail-container">
-        <Link className="detail-back" to="/listings">← Back to search results</Link>
+        <Link className="detail-back" to={{
+          pathname: "/listings",
+          search: searchLocation.state?.returnSearch
+            ? `?${searchLocation.state.returnSearch}` : ""
+        }}>← Back to search results</Link>
         {loading && <Loading />}
         {!loading && error && <p className="detail-status" role="alert">{error}</p>}
         {!loading && !error && listing && (

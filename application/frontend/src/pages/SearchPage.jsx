@@ -352,7 +352,7 @@ function SearchPage() {
     const details = listingDetails[listing.id] || {};
     const tutor = details.tutor || {};
     return (
-      <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
+      <Link to={`/listings/${listing.id}`} state={{ returnSearch: searchParams.toString() }} className="tutor-card-link" key={`listing-${listing.id}`}>
       <span className="detail-type-pill">LISTING</span>
       <article className="tutor-container">
 
