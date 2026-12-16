@@ -539,14 +539,16 @@ function SearchPage() {
           </div>
         </aside>
 
-        <section className="explore-results">
-          <h2>Search Results</h2>
+        <section className="explore-results-panel" aria-labelledby="search-results-heading">
+          <h2 id="search-results-heading">Search Results</h2>
           <p role="status" aria-live="polite">
             {!loading && !error
               ? `${visibleCards.length} matching ${visibleCards.length === 1 ? "result" : "results"}`
               : ""}
           </p>
-          {tutorList}
+          <div className="explore-results">
+            {tutorList}
+          </div>
         </section>
 
       </div>
