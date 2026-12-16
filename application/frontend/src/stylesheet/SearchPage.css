@@ -725,3 +725,50 @@
         flex: none;
     }
 }
+
+
+/* Searchable department checkboxes without duplicate filter chips. */
+.department-checkbox-filter {
+    width: 100%;
+    min-width: 0;
+}
+
+.department-checkbox-filter > input[type="search"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.department-checkbox-filter > input:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+.department-checkbox-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 4px;
+}
+
+.department-checkbox-options label {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+}
+
+.department-checkbox-options label input {
+    margin-top: 2px;
+}
+
+.department-checkbox-options p {
+    font-size: 14px;
+    margin: 0;
+}
