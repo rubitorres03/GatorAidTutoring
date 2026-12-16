@@ -152,7 +152,7 @@ function SearchPage() {
   function clearFilters() {
     setSearchParams((current) => {
       const params = new URLSearchParams(current);
-      ["department", "modality", "availability"].forEach(
+      ["department", "modality", "availability", "course"].forEach(
         (name) => params.delete(name)
       );
       return params;
