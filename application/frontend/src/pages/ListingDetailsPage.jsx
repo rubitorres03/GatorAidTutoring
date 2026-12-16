@@ -1,3 +1,5 @@
+import useThreeEntryScroll from "../hooks/useThreeEntryScroll";
+import "../stylesheet/ListingSessions.css";
 import { useLocation as useSearchLocation } from "react-router-dom";
 import Loading from "../components/Loading";
 
@@ -11,6 +13,7 @@ import { getCurrentAccountId, onCurrentAccountChange } from "../services/current
 
 
 function ListingDetailsPage() {
+  useThreeEntryScroll(".listing-session-scroll");
   const searchLocation = useSearchLocation();
   const { id } = useParams();
   const [listing, setListing] = useState(null);
@@ -378,6 +381,12 @@ function ListingDetailsPage() {
 
               {!sessionsLoading && !sessionsError && sessions.length === 0 && (<p>No upcoming sessions available.</p>)}
 
+              <div
+                className="listing-session-scroll"
+                role="region"
+                aria-label="Upcoming tutoring sessions"
+                tabIndex={sessions.length > 3 ? 0 : undefined}
+              >
               {!sessionsLoading && !sessionsError && sessions.map((session) => (
                 <div className="listing-session-row"
                 key={`${session.tutor_listing_id}-${session.session_date}-${session.session_time}`}
@@ -402,6 +411,7 @@ function ListingDetailsPage() {
                    </button>
                 </div>
               ))}
+              </div>
             </section>
             <section className="detail-card detail-messaging">
               <MessagePage key={id} mode="student" embedded={true} listingMode={true} listingId={id} listingTitle={listing.title} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
