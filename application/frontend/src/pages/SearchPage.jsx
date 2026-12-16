@@ -476,7 +476,7 @@ function SearchPage() {
       <div className="explore-layout">
 
         <aside className="filter-section">
-          <h2>Filter Tutors</h2>
+          <h2>Filters</h2>
 
           <button type="button" onClick={clearFilters}>
             Clear Filters
