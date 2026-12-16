@@ -139,7 +139,12 @@ function TutorSessionsPanel({ appointments, busyId, errors, run }) {
     )} disabled={busy || hasConfirmed}>
                                                 Accept
                                             </button>
-                                            <button type="button" className="session-action" onClick={() => run(id, declineAppointment)} disabled={busy}>
+                                            <button type="button" className="session-action" onClick={() => askConfirmation(
+      "Decline appointment?",
+      "Are you sure you want to decline this student's request?",
+      "Decline Appointment",
+      () => run(id, declineAppointment)
+    )} disabled={busy}>
                                                 Decline
                                             </button>
                                         </SessionCard>
