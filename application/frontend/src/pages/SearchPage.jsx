@@ -102,7 +102,18 @@ function SearchPage() {
   const currentCourse = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
-  const [searchType, setSearchType] = useState("all");
+  const requestedType = searchParams.get("type");
+  const searchType = ["listings", "tutors"].includes(requestedType)
+    ? requestedType : "all";
+
+  function setSearchType(value) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      if (value === "all") params.delete("type");
+      else params.set("type", value);
+      return params;
+    });
+  }
   // filters for tutoring preferences
   const [modality, setModality] = useState([]);
   const [availability, setAvailability] = useState([]);
