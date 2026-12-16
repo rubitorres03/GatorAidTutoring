@@ -525,6 +525,11 @@ function SearchPage() {
 
         <section className="explore-results">
           <h2>Search Results</h2>
+          <p role="status" aria-live="polite">
+            {!loading && !error
+              ? `${visibleCards.length} matching ${visibleCards.length === 1 ? "result" : "results"}`
+              : ""}
+          </p>
           {tutorList}
         </section>
 
