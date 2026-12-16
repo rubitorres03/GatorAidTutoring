@@ -483,6 +483,14 @@ function SearchPage() {
           </button>
 
           <div className="filter-items">
+            {currentCourse && (
+              <div className="filter-group">
+                <h3>Active Course</h3>
+                <div className="search-card-course">
+                  {currentCourse}
+                </div>
+              </div>
+            )}
 
             <div className="filter-group">
               <h3>Department</h3>
