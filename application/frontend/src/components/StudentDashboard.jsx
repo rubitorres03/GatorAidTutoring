@@ -1,3 +1,4 @@
+import useActionConfirmation from "./useActionConfirmation";
 import Loading from "./Loading";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -17,6 +18,7 @@ import { getMyTutorProfile } from "../services/profileService";
 // sessions with their status, cancelling, and rating a tutor after a
 // completed session.
 function StudentDashboard() {
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
     const [appointments, setAppointments] = useState(null); // null = not loaded yet
     const [loadError, setLoadError] = useState(false);
     // undefined until the lookup answers, and kept undefined if it fails, so
@@ -110,7 +112,13 @@ function StudentDashboard() {
                                     <button
                                         type="button"
                                         className="session-action session-action--danger"
-                                        onClick={() => run(id, cancelStudentAppointment)}
+                                        onClick={() => askConfirmation(
+      appointment.appointment_status === "Requested"
+        ? "Cancel request?" : "Cancel appointment?",
+      "Are you sure you want to cancel this tutoring appointment or request?",
+      "Confirm Cancellation",
+      () => run(id, cancelStudentAppointment)
+    )}
                                         disabled={busyId !== null}
                                     >
                                         {appointment.appointment_status === "Requested" ? "Cancel Request" : "Cancel Appointment"}
@@ -150,7 +158,8 @@ function StudentDashboard() {
             </div>
 
             <DashboardMessages view="student" />
-        </section>
+        {confirmationDialog}
+    </section>
     );
 }
 
