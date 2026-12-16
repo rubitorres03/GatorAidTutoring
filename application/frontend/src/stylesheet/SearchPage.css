@@ -656,3 +656,15 @@
     line-height: 1;
     text-transform: uppercase;
 }
+
+.explore-page .search-items select:focus-visible,
+.explore-page .search-items button:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 3px;
+}
+
+.explore-page .filter-section button:focus-visible,
+.explore-page .search-empty-state button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
