@@ -391,7 +391,7 @@ function ListingDetailsPage() {
                 <div className="listing-session-row"
                 key={`${session.tutor_listing_id}-${session.session_date}-${session.session_time}`}
                 >
-                  <div className="listing-session-info">
+                  <div className="listing-session-info listing-session-highlight">
                     <h3>{formatShortDate(session.session_date)}</h3>
                     <p>
                       {formatTime(session.session_time)} -{" "}

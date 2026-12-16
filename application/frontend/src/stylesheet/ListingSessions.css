@@ -7,3 +7,18 @@
   outline: 2px solid #8064bd;
   outline-offset: 3px;
 }
+
+.listing-session-highlight {
+  background: #f0eafd;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.listing-session-highlight h3 {
+  color: #432b87;
+  font-weight: 700;
+}
+
+.listing-session-highlight p {
+  font-weight: 600;
+}
