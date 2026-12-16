@@ -682,3 +682,15 @@
         transform: none;
     }
 }
+
+@media (max-width: 420px) {
+    .explore-page .listing-card-header {
+        flex-wrap: wrap;
+    }
+
+    .explore-page .listing-card-header .tutor-card-action {
+        width: 100%;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+}
