@@ -239,7 +239,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
       isTutor ? "Send reply?" : "Send message?",
       isTutor
         ? "Are you sure you want to send your reply?"
-        : "Are you sure you want to send this message to the tutor?",
+        : "Each conversation allows one student message and one tutor reply. Please review your message before sending.",
       isTutor ? "Send Reply" : "Send Message",
       sendMessage
     );
@@ -464,6 +464,13 @@ function MessagePage({ mode, embedded = false, listingMode = false,
               <label htmlFor="message">{isTutor && "Your Reply"}{!isTutor && "Your Message"}</label>
 
               {isSelf && (<p role="status">You cannot send a message to yourself.</p>)}
+
+              {!isTutor && (
+                <p className="message-limit-notice">
+                  Each conversation allows one student message and one tutor reply.
+                  Please review your message carefully before sending.
+                </p>
+              )}
 
               <textarea id="message" rows="5" maxLength={TEXT_MAX}
                 placeholder="Write your message here..."
