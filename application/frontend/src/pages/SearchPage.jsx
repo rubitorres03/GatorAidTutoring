@@ -22,7 +22,7 @@ function DayBadges({ days, singleDay }) {
   ));
 }
 
-function TutorPicture({ name, picture }) {
+function TutorPicture({ name, picture, hideName = false }) {
   const [failedPicture, setFailedPicture] = useState("");
   return (
     <div className="search-tutor-picture">
@@ -30,7 +30,7 @@ function TutorPicture({ name, picture }) {
         {picture && failedPicture !== picture && <img src={picture} alt="" onError={() => setFailedPicture(picture)} />}
         {(!picture || failedPicture === picture) && <span>{(name || "?").charAt(0).toUpperCase()}</span>}
       </div>
-      <div><small>Tutor</small><strong>{name}</strong></div>
+      {!hideName && <div><small>Tutor</small><strong>{name}</strong></div>}
     </div>
   );
 }
@@ -398,7 +398,7 @@ function SearchPage() {
         <div className="tutor-card-body">
           <div className="tutor-card-content">
             <div>
-              <TutorPicture name={tutor.name} picture={tutor.profile_thumbnail_url} />
+              <TutorPicture name={tutor.name} picture={tutor.profile_thumbnail_url} hideName />
               <p>{tutor.tutor_profile_bio}</p>
             </div>
 
