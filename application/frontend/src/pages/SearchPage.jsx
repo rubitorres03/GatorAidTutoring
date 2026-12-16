@@ -1,6 +1,6 @@
 import Loading from "../components/Loading";
 import DepartmentFilter from "../components/DepartmentFilter";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
 import { formatDate, getToday, toMinutes } from "../utils/formatDateTime";
@@ -115,19 +115,48 @@ function SearchPage() {
     });
   }
   // filters for tutoring preferences
-  const [modality, setModality] = useState([]);
-  const [availability, setAvailability] = useState([]);
+  const modality = useMemo(
+    () => searchParams.getAll("modality"),
+    [searchParams]
+  );
+  const setModality = (value) => updateFilter("modality", value);
+  const availability = useMemo(
+    () => searchParams.getAll("availability"),
+    [searchParams]
+  );
+  const setAvailability = (value) => updateFilter("availability", value);
   // Department names (e.g. Computer Science for CSC), sent to the API's
   // department filter
-  const [department, setDepartment] = useState([]);
+  const department = useMemo(
+    () => searchParams.getAll("department"),
+    [searchParams]
+  );
+  const setDepartment = (value) => updateFilter("department", value);
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
 
+  function updateFilter(name, value) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      const previous = params.getAll(name);
+      const next = typeof value === "function"
+        ? value(previous) : value;
+
+      params.delete(name);
+      next.forEach((item) => params.append(name, item));
+      return params;
+    });
+  }
+
   function clearFilters() {
-    setDepartment([]);
-    setModality([]);
-    setAvailability([]);
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      ["department", "modality", "availability"].forEach(
+        (name) => params.delete(name)
+      );
+      return params;
+    });
   }
 
   function singleDay(day) {
