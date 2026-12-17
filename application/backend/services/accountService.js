@@ -7,7 +7,9 @@ const {
     findAccountProfilePicture,
     updateAccountProfileFields,
     findCurrentLevelStats,
-    findAppt
+    findAppt,
+    updateStatsLevels,
+    updateStatsTotals
 } = require("../repositories/accountRepository");
 const { replaceSelections } = require("../repositories/courseTagSelectionRepository");
 const { runAsTransaction } = require("../repositories/runAsTransaction");
@@ -249,14 +251,7 @@ async function updateGameStats(accountId, apptId) {
         throw new Error("Invalid appointment session length.");
     }
 
-    await db.execute(
-        `UPDATE ACCOUNT
-         SET num_sessions = num_sessions + 1,
-             num_hour = num_hour + ?
-         WHERE account_id = ?
-         AND account_status = 'Active'`,
-        [appt.session_length / 60, studentId]
-    );
+    await updateStatsLevels(appt.session_length / 60, studentId);
 
     const curr_vals = await findCurrentLevelStats(studentId);
 
@@ -279,13 +274,7 @@ async function updateGameStats(accountId, apptId) {
         }
     }
 
-    await db.execute(
-        `UPDATE ACCOUNT
-         SET session_lvl = ?,
-             time_lvl = ?
-         WHERE account_id = ?`,
-        [sessionLevel, timeLevel, studentId]
-    );
+    await updateStatsLevels(sessionLevel, timeLevel,studentId );
 
     return {
         num_sessions: curr_vals.num_sessions,

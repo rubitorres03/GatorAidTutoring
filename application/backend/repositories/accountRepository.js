@@ -217,6 +217,26 @@ async function findAppt(apptId) {
     return rows[0] || null;
 }
 
+async function updateStatsTotals(sessionLength, stuId){
+    await db.execute(
+        `UPDATE ACCOUNT
+         SET num_sessions = num_sessions + 1,
+             num_hour = num_hour + ?
+         WHERE account_id = ?
+         AND account_status = 'Active'`,
+        [sessionLength, stuId]
+    );
+}
+
+async function updateStatsLevels(sessionLevel, timeLevel,studentId ){
+    await db.execute(
+        `UPDATE ACCOUNT
+         SET session_lvl = ?,
+             time_lvl = ?
+         WHERE account_id = ?`,
+        [sessionLevel, timeLevel, studentId]
+    );
+}
 module.exports = {
     findAccountByEmail,
     findAccountByAppointment,
@@ -229,5 +249,7 @@ module.exports = {
     deleteProfilePicture,
     findStoredPicture,
     findCurrentLevelStats,
-    findAppt
+    findAppt,
+    updateStatsTotals,
+    updateStatsLevels
 };
