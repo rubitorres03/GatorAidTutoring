@@ -32,7 +32,9 @@ function weekday(date) {
   return Number.isNaN(parsed.getTime()) ? "" : weekdayNames[parsed.getDay()];
 }
 
-export default function AvailabilityManager() {
+// A failed save is reported through `onError` (the dashboard's error pop-up).
+// A failed load stays as text in the panel, since the panel is empty because of it.
+export default function AvailabilityManager({ onError }) {
   const [slots, setSlots] = useState([]);
   const [hasTutorProfile, setHasTutorProfile] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -101,7 +103,7 @@ export default function AvailabilityManager() {
       setDirty(false);
       setMessage("Availability saved. New listings can import these hours.");
     } catch (err) {
-      setError(err.message || "Could not save availability.");
+      onError(err.message || "Could not save availability.");
     } finally {
       setSaving(false);
     }

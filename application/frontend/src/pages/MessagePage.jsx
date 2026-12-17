@@ -1,3 +1,4 @@
+import useActionConfirmation from "../components/useActionConfirmation";
 import Loading from "../components/Loading";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -14,6 +15,7 @@ function validId(value) {
 
 function MessagePage({ mode, embedded = false, listingMode = false,
   tutorId, tutorName, listingId, listingTitle, availableTutors = [] }) {
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
   const [selectedTutor, setSelectedTutor] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState("");
@@ -143,7 +145,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   if (embedded) pageClass += " embedded-message-page";
 
   const sent = listingSent || Boolean(isTutor && recipient && recipient.reply);
-  
+
   let isSelf = false;
 
   if (!showConversations && recipient && currentAccountId) {
@@ -160,10 +162,10 @@ function MessagePage({ mode, embedded = false, listingMode = false,
   function selectRecipient(id) {
     if (showConversations) {
       setSelectedId(id);
-    } else { 
-      setSelectedTutor(id); 
+    } else {
+      setSelectedTutor(id);
     }
-    
+
     if (!showHistory) {
       setMessage("");
       setError("");
@@ -233,6 +235,19 @@ function MessagePage({ mode, embedded = false, listingMode = false,
     event.preventDefault();
     if (!canSend) return;
 
+    askConfirmation(
+      isTutor ? "Send reply?" : "Send message?",
+      isTutor
+        ? "Are you sure you want to send your reply?"
+        : "Each conversation allows one student message and one tutor reply. Please review your message before sending.",
+      isTutor ? "Send Reply" : "Send Message",
+      sendMessage
+    );
+  }
+
+  async function sendMessage() {
+    if (!canSend) return;
+
     setSending(true);
     setError("");
 
@@ -253,7 +268,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
-      
+
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
@@ -450,6 +465,13 @@ function MessagePage({ mode, embedded = false, listingMode = false,
 
               {isSelf && (<p role="status">You cannot send a message to yourself.</p>)}
 
+              {!isTutor && (
+                <p className="message-limit-notice">
+                  Each conversation allows one student message and one tutor reply.
+                  Please review your message carefully before sending.
+                </p>
+              )}
+
               <textarea id="message" rows="5" maxLength={TEXT_MAX}
                 placeholder="Write your message here..."
                 value={message}
@@ -489,7 +511,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
         </p>
 
         {deleteError && <p className="message-delete-error" role="alert">{deleteError}</p>}
-        
+
         <div className="message-delete-dialog-actions">
 
           <button type="button" className="message-delete-cancel"
@@ -505,6 +527,7 @@ function MessagePage({ mode, embedded = false, listingMode = false,
 
         </div>
       </dialog>
+    {confirmationDialog}
     </div>
   );
 }

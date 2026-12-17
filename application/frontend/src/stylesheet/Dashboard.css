@@ -424,13 +424,6 @@
     font-size: 13px;
 }
 
-.session-error {
-    margin: 10px 0 0;
-    color: var(--bridge);
-    font-size: 14px;
-    font-weight: 600;
-}
-
 .listing-schedule {
     margin: 6px 0 0;
     padding-left: 18px;

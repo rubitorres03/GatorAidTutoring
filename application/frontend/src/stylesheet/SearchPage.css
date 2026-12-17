@@ -212,7 +212,7 @@
     text-align: left;
 }
 
-.explore-results > h2 {
+.explore-results-panel > h2 {
     color: var(--purple);
     font-size: 24px;
     font-weight: 700;
@@ -412,7 +412,7 @@
         gap: 20px;
     }
 
-    .explore-results > h2 {
+    .explore-results-panel > h2 {
         font-size: 22px;
     }
 
@@ -655,4 +655,120 @@
     letter-spacing: 0.08em;
     line-height: 1;
     text-transform: uppercase;
+}
+
+.explore-page .search-items select:focus-visible,
+.explore-page .search-items button:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 3px;
+}
+
+.explore-page .filter-section button:focus-visible,
+.explore-page .search-empty-state button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .explore-page .tutor-card-link,
+    .explore-page .tutor-container,
+    .explore-page .search-items button {
+        transition: none;
+    }
+
+    .explore-page .tutor-card-link:hover,
+    .explore-page .tutor-card-link:active,
+    .explore-page .search-items button:active {
+        transform: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .explore-page .listing-card-header {
+        flex-wrap: wrap;
+    }
+
+    .explore-page .listing-card-header .tutor-card-action {
+        width: 100%;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+}
+
+
+/* Keep the results heading and count above the scrolling list. */
+.explore-results-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    text-align: left;
+}
+
+.explore-results-panel > h2 {
+    margin: 0 0 8px;
+}
+
+.explore-results-panel > p {
+    color: var(--rock);
+    font-size: 14px;
+    margin: 0 0 16px;
+    min-height: 20px;
+}
+
+.explore-results-panel > .explore-results {
+    flex: 1 1 0;
+}
+
+@media (max-width: 768px) {
+    .explore-results-panel > .explore-results {
+        flex: none;
+    }
+}
+
+
+/* Searchable department checkboxes without duplicate filter chips. */
+.department-checkbox-filter {
+    width: 100%;
+    min-width: 0;
+}
+
+.department-checkbox-filter > input[type="search"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--purple-3);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.department-checkbox-filter > input:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+.department-checkbox-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 4px;
+}
+
+.department-checkbox-options label {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+}
+
+.department-checkbox-options label input {
+    margin-top: 2px;
+}
+
+.department-checkbox-options p {
+    font-size: 14px;
+    margin: 0;
 }
