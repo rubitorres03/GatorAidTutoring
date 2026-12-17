@@ -1,3 +1,4 @@
+
 async function updateGameStats(accountId, apptId) {
 
     const sessionCheckpoints = [
@@ -18,13 +19,17 @@ async function updateGameStats(accountId, apptId) {
         { level: 6, threshold: 20 }
     ];
 
-    return db.transaction(async (trx) => {
+    const connection = await db.getConnection();
 
-        // Find appointment
-        const [appointments] = await trx.execute(
+    try {
+        await connection.beginTransaction();
+
+        // 1. Find and lock the appointment
+        const [appointments] = await connection.execute(
             `SELECT *
              FROM APPOINTMENT
-             WHERE appointment_id = ?`,
+             WHERE appointment_id = ?
+             FOR UPDATE`,
             [apptId]
         );
 
@@ -34,12 +39,12 @@ async function updateGameStats(accountId, apptId) {
 
         const appt = appointments[0];
 
-        // Check appointment status
+        // 2. Verify appointment is completed
         if (appt.appointment_status !== "Completed") {
             throw new Error("Appointment is not completed.");
         }
 
-        // Verify tutor authorization
+        // 3. Verify tutor authorization
         if (Number(appt.tutor_account_id) !== Number(accountId)) {
             throw new Error(
                 "You are not authorized to update these statistics."
@@ -48,8 +53,22 @@ async function updateGameStats(accountId, apptId) {
 
         const studentId = appt.student_account_id;
 
-        // Count all completed appointments for this student
-        const [stats] = await trx.execute(
+        // 4. Lock student account
+        const [students] = await connection.execute(
+            `SELECT account_id
+             FROM ACCOUNT
+             WHERE account_id = ?
+             AND account_status = 'Active'
+             FOR UPDATE`,
+            [studentId]
+        );
+
+        if (students.length === 0) {
+            throw new Error("Student account not found.");
+        }
+
+        // 5. Calculate statistics from completed appointments
+        const [stats] = await connection.execute(
             `SELECT
                 COUNT(*) AS num_sessions,
                 COALESCE(SUM(session_length), 0) / 60 AS num_hour
@@ -62,7 +81,7 @@ async function updateGameStats(accountId, apptId) {
         const numSessions = Number(stats[0].num_sessions);
         const numHours = Number(stats[0].num_hour);
 
-        // Calculate session level
+        // 6. Calculate session level
         let sessionLevel = 0;
 
         for (const checkpoint of sessionCheckpoints) {
@@ -71,7 +90,7 @@ async function updateGameStats(accountId, apptId) {
             }
         }
 
-        // Calculate time level
+        // 7. Calculate time level
         let timeLevel = 0;
 
         for (const checkpoint of timeCheckpoints) {
@@ -80,15 +99,14 @@ async function updateGameStats(accountId, apptId) {
             }
         }
 
-        // Update student statistics
-        const [updateResult] = await trx.execute(
+        // 8. Update student account statistics
+        await connection.execute(
             `UPDATE ACCOUNT
              SET num_sessions = ?,
                  num_hour = ?,
                  session_lvl = ?,
                  time_lvl = ?
-             WHERE account_id = ?
-             AND account_status = 'Active'`,
+             WHERE account_id = ?`,
             [
                 numSessions,
                 numHours,
@@ -98,9 +116,7 @@ async function updateGameStats(accountId, apptId) {
             ]
         );
 
-        if (updateResult.affectedRows === 0) {
-            throw new Error("Student account not found or inactive.");
-        }
+        await connection.commit();
 
         return {
             num_sessions: numSessions,
@@ -109,8 +125,16 @@ async function updateGameStats(accountId, apptId) {
             time_lvl: timeLevel,
             alreadyCounted: false
         };
-    });
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
+
 
 
 module.exports = {
