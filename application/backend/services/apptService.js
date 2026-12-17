@@ -214,7 +214,7 @@ async function getMyTutorAppts(tutorAccId) {
 async function completeTutorApptService(tutorAccId, apptId) {
     const validTutorId = validId(tutorAccId);
     const validApptId = validId(apptId);
-
+    
     // check tutor and appt id are valid
     if(!validTutorId || !validApptId) {
         throw errorWithStatus("Invalid appointment ID.", 400);

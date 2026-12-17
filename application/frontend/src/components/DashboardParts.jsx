@@ -6,6 +6,63 @@ import { formatDate, formatTime } from "../utils/formatDateTime";
 
 // Colored label for an appointment or approval status. The color always
 // follows `status`; `label` replaces the text shown, when given.
+
+import level0 from "../assets/badges/level0.png";
+
+import time01 from "../assets/badges/01t.png";
+import time02 from "../assets/badges/02t.png";
+import time03 from "../assets/badges/03t.png";
+import time04 from "../assets/badges/04t.png";
+import time05 from "../assets/badges/05t.png";
+import time06 from "../assets/badges/06t.png";
+
+import session01 from "../assets/badges/session01.png";
+import session02 from "../assets/badges/session02.png";
+import session03 from "../assets/badges/session03.png";
+import session04 from "../assets/badges/session04.png";
+import session05 from "../assets/badges/session05.png";
+import session06 from "../assets/badges/session06.png";
+
+const getLevelImage = (level, attr) => {
+    
+    const timeLevels = [
+        level0,
+        time01,
+        time02,
+        time03,
+        time04,
+        time05,
+        time06
+    ];
+
+    const sessionLevels = [
+        level0,
+        session01,
+        session02,
+        session03,
+        session04,
+        session05,
+        session06
+    ];
+
+    const numericLevel = Number(level);
+
+    if (!Number.isInteger(numericLevel) || numericLevel < 0 || numericLevel > 6) {
+        return level0;
+    }
+
+    if (attr.toLowerCase() === "session") {
+        return sessionLevels[numericLevel];
+    }
+
+    if (attr.toLowerCase() === "time") {
+        return timeLevels[numericLevel];
+    }
+
+    return level0;
+};
+
+
 export function StatusBadge({ status, label = status, reason, expanded = false, onToggle, reasonId }) {
     const className = `status-badge status-badge--${status.toLowerCase()}`;
 
@@ -116,21 +173,62 @@ export function DashboardMessages({ view }) {
     );
 }
 
-export function MyProfileCard() {
+export function MyStudentProfileCard({ timeLevel, sessionLevel, totalHours, totalSessions }) {
     return (
         <div className="dashboard-card profile-card">
             <div className="profile-card-heading">
                 <h3>My Profile</h3>
             </div>
 
-            <p>Manage your personal and academic information.</p>
+            <div className="profile-level-images">
+                <div className="profile-level-item">
+                    <div className="profile-row-1"> 
+                        <p>Time Level: {timeLevel} </p>
+                        <p>Session Level: {sessionLevel}</p> 
+                    </div>
+                    <div className="profile-row-2"> 
+                        <p>Hours in Tutoring: {totalHours} </p> 
+                        <p>Sessions Completed: {totalSessions}</p> 
+                    </div>
+                    <div className="profile-image-row">
+                        <img
+                            src={getLevelImage(timeLevel, "time")}
+                            alt={`${timeLevel} time badge`}
+                        />
+                    
+                    
+                        <img
+                            src={getLevelImage(sessionLevel, "session")}
+                            alt={`${sessionLevel} session badge`}
+                        />
+                    </div>
+                </div>
+            </div>
+
+
 
             <Link to="/profile" className="manage-profile-button">
                 <span>Manage Profile</span>
                 <span aria-hidden="true">→</span>
             </Link>
         </div>
-    );
+   );
+}
+
+export function MyTutorProfileCard() {
+    return (
+        <div className="dashboard-card profile-card">
+            <div className="profile-card-heading">
+                <h3>My Profile</h3>
+            </div>
+
+
+            <Link to="/profile" className="manage-profile-button">
+                <span>Manage Profile</span>
+                <span aria-hidden="true">→</span>
+            </Link>
+        </div>
+   );
 }
 
 export function FindTutorCard() {

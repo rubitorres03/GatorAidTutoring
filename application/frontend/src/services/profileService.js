@@ -21,6 +21,21 @@ export async function getMyTutorProfile() {
     return response.json();
 }
 
+export async function getMyStatistics(accountId){
+    const response = await fetch(`/api/accounts/${accountId}/get-stats`, {
+        credentials: "include",
+    });
+
+    if (response.status === 401) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error("Unable to load your profile.");
+    }
+
+    return response.json();
+}
 
 // The logged-in account's full account profile: name, email, role, major,
 // bio, picture URL, and its courses and tags. Null for a logged-out visitor (401).

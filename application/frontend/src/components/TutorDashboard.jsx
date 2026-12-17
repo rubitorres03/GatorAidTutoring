@@ -8,7 +8,7 @@ import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
 import ErrorPopup from "./ErrorPopup";
 import { useErrorPopup } from "./useErrorPopup";
-import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
+import { CreateListingCard, DashboardMessages, MyTutorProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
 import { canCreateListings, listingBlockedMessage } from "../utils/listingAccess";
 import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
@@ -103,7 +103,7 @@ function TutorDashboard() {
                     showAddListing={Boolean(profile)}
                     onCreateListing={guardCreateListing}
                 />
-                <MyProfileCard />
+                <MyTutorProfileCard />
             </div>
 
             {!profile ? (

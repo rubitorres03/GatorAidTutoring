@@ -2,7 +2,7 @@ const express = require("express");
 const { requireAuth } = require("../middleware/requireAuth");
 const { getMyStudentApptController, listMyStudentApptsController, confirmTutorApptController,
         declineTutorApptController, cancelStudentApptController, cancelTutorApptController,
-        getMyTutorApptsController, completeTutorApptController }
+        getMyTutorApptsController, completeTutorApptController}
     = require("../controllers/apptController");
 
 const { createAppointment } = require("../controllers/bookingController");
