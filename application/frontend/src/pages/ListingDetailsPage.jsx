@@ -1,3 +1,7 @@
+import useThreeEntryScroll from "../hooks/useThreeEntryScroll";
+import "../stylesheet/ListingSessions.css";
+import { useLocation as useSearchLocation } from "react-router-dom";
+import useActionConfirmation from "../components/useActionConfirmation";
 import Loading from "../components/Loading";
 
 import { useEffect, useState } from "react";
@@ -7,9 +11,14 @@ import { DetailHeader, ProfileIdentity, DetailInformation, DetailDescription, Co
 import { getListingSessions, getStudentAppointments, requestAppointment } from "../services/appointmentService";
 import { formatShortDate, formatTime } from "../utils/formatDateTime";
 import { getCurrentAccountId, onCurrentAccountChange } from "../services/currentAccount";
+import ErrorPopup from "../components/ErrorPopup";
+import { useErrorPopup } from "../components/useErrorPopup";
 
 
 function ListingDetailsPage() {
+  useThreeEntryScroll(".listing-session-scroll");
+  const searchLocation = useSearchLocation();
+  const { askConfirmation, confirmationDialog } = useActionConfirmation();
   const { id } = useParams();
   const [listing, setListing] = useState(null);
   const [tutor, setTutor] = useState(null);
@@ -23,7 +32,8 @@ function ListingDetailsPage() {
   const [appointmentHistory, setAppointmentHistory] = useState(null);
   const [appointmentHistoryError, setAppointmentHistoryError] = useState("");
   const [requesting, setRequesting] = useState([]);
-  const [requestError, setRequestError] = useState("");
+  // A failed session request shows in the red pop-up
+  const { notice, showError, closeError } = useErrorPopup();
   const [requestSuccess, setRequestSuccess] = useState("");
   const [conflicts, setConflicts] = useState([]);
   const [pendingSession, setPendingSession] = useState(null);
@@ -237,7 +247,7 @@ function ListingDetailsPage() {
     }
     setRequesting((previous) => [...previous, sessionKey]);
     
-    setRequestError("");
+    closeError();
     setRequestSuccess("");
     setConflicts([]);
     setPendingSession(null);
@@ -269,9 +279,7 @@ function ListingDetailsPage() {
       setConflicts(error.conflicts);
       setPendingSession(session);
     } else {
-      setRequestError(
-          error.message || "Unable to request this session."
-      );
+      showError(error.message || "Unable to request this session.");
     }
   } finally {
       setRequesting((previous) =>
@@ -281,11 +289,16 @@ function ListingDetailsPage() {
 
   return (
     <main className="detail-page">
+      <ErrorPopup notice={notice} onClose={closeError} />
       <DetailHeader
       title="Tutor Listing"
       subtitle="Explore tutoring details, availability, and upcoming sessions." />
       <div className="detail-container">
-        <Link className="detail-back" to="/listings">← Back to search results</Link>
+        <Link className="detail-back" to={{
+          pathname: "/listings",
+          search: searchLocation.state?.returnSearch
+            ? `?${searchLocation.state.returnSearch}` : ""
+        }}>← Back to search results</Link>
         {loading && <Loading />}
         {!loading && error && <p className="detail-status" role="alert">{error}</p>}
         {!loading && !error && listing && (
@@ -319,8 +332,6 @@ function ListingDetailsPage() {
             <section className="detail-card">
               <h2>Upcoming Sessions</h2>
               <p>Choose a tutoring session that works for you.</p>
-
-              {requestError && ( <p className="listing-request-error" role="alert" > {requestError} </p>)}
 
               {requestSuccess && ( <p className="listing-request-success" role="status"> {requestSuccess} </p>)}
 
@@ -378,18 +389,28 @@ function ListingDetailsPage() {
 
               {!sessionsLoading && !sessionsError && sessions.length === 0 && (<p>No upcoming sessions available.</p>)}
 
+              <div
+                className="listing-session-scroll"
+                role="region"
+                aria-label="Upcoming tutoring sessions"
+                tabIndex={sessions.length > 3 ? 0 : undefined}
+              >
               {!sessionsLoading && !sessionsError && sessions.map((session) => (
                 <div className="listing-session-row"
                 key={`${session.tutor_listing_id}-${session.session_date}-${session.session_time}`}
                 >
-                  <div className="listing-session-info">
+                  <div className="listing-session-info listing-session-highlight">
                     <h3>{formatShortDate(session.session_date)}</h3>
                     <p>
                       {formatTime(session.session_time)} -{" "}
                       {formatTime(session.end_time)}
                     </p>
 
-                    <p>{session.queue_count} of 10 in queue</p>
+                    <p>
+                      {session.queue_count}
+                      {Number.isInteger(session.queue_limit)
+                        ? ` of ${session.queue_limit}` : ""} in queue
+                    </p>
                   </div>
 
                   <button
@@ -397,10 +418,15 @@ function ListingDetailsPage() {
                    className="listing-session-button"
                    disabled={
                     requesting.includes(
-                    `${session.tutor_listing_id}-${session.session_date}-${session.session_time}`) 
+                    `${session.tutor_listing_id}-${session.session_date}-${session.session_time}`)
                     || Boolean (pendingSession) || Boolean(getRequestProblem(session))
                    }
-                   onClick={() => handleRequest(session)}
+                   onClick={() => askConfirmation(
+                    "Request tutoring session?",
+                    "Your request will be sent to the tutor for approval.",
+                    "Request Session",
+                    () => handleRequest(session)
+                   )}
                    > 
                    {getRequestProblem(session) ||
                     (requesting.includes( 
@@ -409,6 +435,7 @@ function ListingDetailsPage() {
                    </button>
                 </div>
               ))}
+              </div>
             </section>
             <section className="detail-card detail-messaging">
               <MessagePage key={id} mode="student" embedded={true} listingMode={true} listingId={id} listingTitle={listing.title} tutorId={listing.tutorId} tutorName={listing.tutorName}/>
@@ -416,6 +443,7 @@ function ListingDetailsPage() {
           </>
         )}
       </div>
+    {confirmationDialog}
     </main>
   );
 }

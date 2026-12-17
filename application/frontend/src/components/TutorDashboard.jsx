@@ -6,7 +6,10 @@ import { getMyListings } from "../services/listingService";
 import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
+import ErrorPopup from "./ErrorPopup";
+import { useErrorPopup } from "./useErrorPopup";
 import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
+import { canCreateListings, listingBlockedMessage } from "../utils/listingAccess";
 import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
 import TutorSessionsPanel from "./TutorSessionsPanel";
@@ -17,7 +20,9 @@ function TutorDashboard() {
     const [data, setData] = useState(null);
     const [loadError, setLoadError] = useState(false);
     const [version, setVersion] = useState(0);
-    const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
+    // One pop-up for every failed action on this dashboard
+    const { notice, showError, closeError } = useErrorPopup();
+    const { busyId, run } = useSessionActions(() => setVersion((current) => current + 1), showError);
 
     useEffect(() => {
         let active = true;
@@ -68,11 +73,23 @@ function TutorDashboard() {
     const upcoming = appointments.filter((row) => row.appointment_status === "Confirmed");
     const past = appointments.filter((row) => ["Completed", "Cancelled", "Rejected"].includes(row.appointment_status)).reverse();
 
+    // Every create-listing link on the dashboard goes through this: a tutor
+    // whose tutor profile is not Approved stays here and sees the red pop-up.
+    function guardCreateListing(event) {
+        if (canCreateListings(profile)) {
+            return;
+        }
+        event.preventDefault();
+        showError(listingBlockedMessage(profile?.approval_status));
+    }
+
     return (
         <section className="dashboard-section">
+            <ErrorPopup notice={notice} onClose={closeError} />
+
             {profile && (
                 <div className="dashboard-action-grid">
-                    <CreateListingCard />
+                    <CreateListingCard onCreateListing={guardCreateListing} />
                 </div>
             )}
 
@@ -84,6 +101,7 @@ function TutorDashboard() {
                     upcoming={upcoming.length}
                     pending={requests.length}
                     showAddListing={Boolean(profile)}
+                    onCreateListing={guardCreateListing}
                 />
                 <MyProfileCard />
             </div>
@@ -97,14 +115,13 @@ function TutorDashboard() {
                     <TutorSessionsPanel
                         appointments={appointments}
                         busyId={busyId}
-                        errors={errors}
-                        run={run} 
+                        run={run}
                     />
 
                     <div className="dashboard-panel">
                         <div className="dashboard-panel-title">
                             <h3>My Listings</h3>
-                            <Link to="/listings/new" className="dashboard-link">+ New listing</Link>
+                            <Link to="/listings/new" onClick={guardCreateListing} className="dashboard-link">+ New listing</Link>
                         </div>
                         {listingsError && <p className="dashboard-empty" role="alert">{listingsError}</p>}
                         {!listingsError && listings.length === 0 && (
@@ -133,7 +150,7 @@ function TutorDashboard() {
 
                     <DashboardMessages view="tutor" />
 
-                    <AvailabilityManager />
+                    <AvailabilityManager onError={showError} />
                 </>
             )}
         </section>
