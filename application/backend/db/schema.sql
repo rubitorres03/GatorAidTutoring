@@ -25,7 +25,7 @@ CREATE TABLE ACCOUNT (
     major                 VARCHAR(100)  NULL,
     account_bio           VARCHAR(500)  NULL,
     num_sessions          INT UNSIGNED  NOT NULL,
-    num_hour              INT UNSIGNED  NOT NULL,
+    num_hour              DECIMAL       NOT NULL,
     session_lvl           INT UNSIGNED  NOT NULL,
     time_lvl              INT UNSIGNED  NOT NULL,
 
