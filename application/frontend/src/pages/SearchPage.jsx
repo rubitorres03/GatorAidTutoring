@@ -1,6 +1,6 @@
 import Loading from "../components/Loading";
 import DepartmentFilter from "../components/DepartmentFilter";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../stylesheet/SearchPage.css";
 import { formatDate, getToday, toMinutes } from "../utils/formatDateTime";
@@ -22,7 +22,7 @@ function DayBadges({ days, singleDay }) {
   ));
 }
 
-function TutorPicture({ name, picture }) {
+function TutorPicture({ name, picture, hideName = false }) {
   const [failedPicture, setFailedPicture] = useState("");
   return (
     <div className="search-tutor-picture">
@@ -30,7 +30,7 @@ function TutorPicture({ name, picture }) {
         {picture && failedPicture !== picture && <img src={picture} alt="" onError={() => setFailedPicture(picture)} />}
         {(!picture || failedPicture === picture) && <span>{(name || "?").charAt(0).toUpperCase()}</span>}
       </div>
-      <div><small>Tutor</small><strong>{name}</strong></div>
+      {!hideName && <div><small>Tutor</small><strong>{name}</strong></div>}
     </div>
   );
 }
@@ -102,21 +102,61 @@ function SearchPage() {
   const currentCourse = searchParams.get("course") || "";
 
   const [search, setSearch] = useState(currentSearch);
-  const [searchType, setSearchType] = useState("all");
+  const requestedType = searchParams.get("type");
+  const searchType = ["listings", "tutors"].includes(requestedType)
+    ? requestedType : "all";
+
+  function setSearchType(value) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      if (value === "all") params.delete("type");
+      else params.set("type", value);
+      return params;
+    });
+  }
   // filters for tutoring preferences
-  const [modality, setModality] = useState([]);
-  const [availability, setAvailability] = useState([]);
+  const modality = useMemo(
+    () => searchParams.getAll("modality"),
+    [searchParams]
+  );
+  const setModality = (value) => updateFilter("modality", value);
+  const availability = useMemo(
+    () => searchParams.getAll("availability"),
+    [searchParams]
+  );
+  const setAvailability = (value) => updateFilter("availability", value);
   // Department names (e.g. Computer Science for CSC), sent to the API's
   // department filter
-  const [department, setDepartment] = useState([]);
+  const department = useMemo(
+    () => searchParams.getAll("department"),
+    [searchParams]
+  );
+  const setDepartment = (value) => updateFilter("department", value);
   const modalityOptions = ["In Person", "Online"];
   const availabilityOptions = ["Monday", "Tuesday", "Wednesday","Thursday", "Friday", "Saturday", "Sunday"];
   const days = { Monday: "M", Tuesday: "T", Wednesday: "W", Thursday: "TH", Friday: "F", Saturday: "ST", Sunday: "S"};
 
+  function updateFilter(name, value) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      const previous = params.getAll(name);
+      const next = typeof value === "function"
+        ? value(previous) : value;
+
+      params.delete(name);
+      next.forEach((item) => params.append(name, item));
+      return params;
+    });
+  }
+
   function clearFilters() {
-    setDepartment([]);
-    setModality([]);
-    setAvailability([]);
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      ["department", "modality", "availability", "course"].forEach(
+        (name) => params.delete(name)
+      );
+      return params;
+    });
   }
 
   function singleDay(day) {
@@ -128,6 +168,7 @@ function SearchPage() {
   const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [listingDetails, setListingDetails] = useState({});
   const [tutorDates, setTutorDates] = useState({});
   const [blockedDatesUnavailable, setBlockedDatesUnavailable] = useState(false);
@@ -143,10 +184,12 @@ function SearchPage() {
   }
 
   function updateSearch(nextSearch) {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams);
 
     if (nextSearch.trim()) {
       params.set("search", nextSearch.trim());
+    } else {
+      params.delete("search");
     }
 
     setSearchParams(params);
@@ -220,7 +263,7 @@ function SearchPage() {
     loadResults();
 
     return () => controller.abort();
-  }, [currentSearch, currentCourse, searchType, department, modality, availability]);
+  }, [currentSearch, currentCourse, searchType, department, modality, availability, retryCount]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -310,7 +353,7 @@ function SearchPage() {
     const details = listingDetails[listing.id] || {};
     const tutor = details.tutor || {};
     return (
-      <Link to={`/listings/${listing.id}`} className="tutor-card-link" key={`listing-${listing.id}`}>
+      <Link to={`/listings/${listing.id}`} state={{ returnSearch: searchParams.toString() }} className="tutor-card-link" key={`listing-${listing.id}`}>
       <span className="detail-type-pill">LISTING</span>
       <article className="tutor-container">
 
@@ -356,7 +399,7 @@ function SearchPage() {
         <div className="tutor-card-body">
           <div className="tutor-card-content">
             <div>
-              <TutorPicture name={tutor.name} picture={tutor.profile_thumbnail_url} />
+              <TutorPicture name={tutor.name} picture={tutor.profile_thumbnail_url} hideName />
               <p>{tutor.tutor_profile_bio}</p>
             </div>
 
@@ -380,9 +423,22 @@ function SearchPage() {
   if(loading) {
     tutorList = <Loading small />;
   } else if(error) {
-    tutorList = <p>{error}</p>;
+    tutorList = (
+      <div className="search-empty-state">
+        <p role="alert">{error}</p>
+        <button type="button" onClick={() => setRetryCount(count => count + 1)}>
+          Try Again
+        </button>
+      </div>
+    );
   } else if(visibleCards.length === 0) {
-    tutorList = <p>No results found.</p>;
+    tutorList = <div className="search-empty-state">
+          <h3>No matching results</h3>
+          <p>Try a different search term or remove some filters.</p>
+          <button type="button" onClick={clearFilters}>
+            Clear Filters
+          </button>
+        </div>;
   } else {
     tutorList = visibleCards;
   }
@@ -403,6 +459,7 @@ function SearchPage() {
           }}
         >
           <select
+            aria-label="Search result type"
             value={searchType}
             onChange={(event) => setSearchType(event.target.value)}
           >
@@ -414,6 +471,7 @@ function SearchPage() {
           <div className="search-field">
             <input
               type="search"
+              aria-label="Search by course or tutor name"
               placeholder="Search by course number or tutor name"
               value={search}
               maxLength={SEARCH_MAX}
@@ -434,13 +492,21 @@ function SearchPage() {
       <div className="explore-layout">
 
         <aside className="filter-section">
-          <h2>Filter Tutors</h2>
+          <h2>Filters</h2>
 
           <button type="button" onClick={clearFilters}>
             Clear Filters
           </button>
 
           <div className="filter-items">
+            {currentCourse && (
+              <div className="filter-group">
+                <h3>Active Course</h3>
+                <div className="search-card-course">
+                  {currentCourse}
+                </div>
+              </div>
+            )}
 
             <div className="filter-group">
               <h3>Department</h3>
@@ -473,9 +539,16 @@ function SearchPage() {
           </div>
         </aside>
 
-        <section className="explore-results">
-          <h2>Search Results</h2>
-          {tutorList}
+        <section className="explore-results-panel" aria-labelledby="search-results-heading">
+          <h2 id="search-results-heading">Search Results</h2>
+          <p role="status" aria-live="polite">
+            {!loading && !error
+              ? `${visibleCards.length} matching ${visibleCards.length === 1 ? "result" : "results"}`
+              : ""}
+          </p>
+          <div className="explore-results">
+            {tutorList}
+          </div>
         </section>
 
       </div>
