@@ -120,6 +120,29 @@ export async function completeAppointment(appointmentId) {
     if (!response.ok) {
         throw new Error(data.error || "Unable to complete this session.");
     }
+
+    await updateStatistics(appointmentId);
+    
+    return data;
+}
+
+export async function updateStatistics(appointmentId) {
+    const update = await fetch(
+        `/api/accounts/${appointmentId}/update-stats`,
+        {
+            method: "PUT",
+            credentials: "include"
+        }
+    );
+
+    const data = await update.json();
+
+    if (!update.ok) {
+        throw new Error(
+            data.error || "Unable to update student statistics."
+        );
+    }
+
     return data;
 }
 

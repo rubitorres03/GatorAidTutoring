@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import {
     DashboardMessages,
     FindTutorCard,
-    MyProfileCard,
+    MyStudentProfileCard,
     MySessionsCard,
     SessionCard,
     TutorApplicationCard,
@@ -14,7 +14,8 @@ import { useSessionActions } from "./useSessionActions";
 import ErrorPopup from "./ErrorPopup";
 import { useErrorPopup } from "./useErrorPopup";
 import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
-import { getMyTutorProfile } from "../services/profileService";
+import { getMyTutorProfile, getMyStatistics, getMyAccountProfile } from "../services/profileService";
+
 
 // Student side of the dashboard: the student's session requests and booked
 // sessions with their status, cancelling, and rating a tutor after a
@@ -23,9 +24,11 @@ function StudentDashboard() {
   const { askConfirmation, confirmationDialog } = useActionConfirmation();
     const [appointments, setAppointments] = useState(null); // null = not loaded yet
     const [loadError, setLoadError] = useState(false);
+    const [gameStats, setGameStats] = useState(null);
     // undefined until the lookup answers, and kept undefined if it fails, so
     // the tutor application card is simply left out.
     const [tutorProfile, setTutorProfile] = useState(undefined);
+    const [accountProfile, setAccountProfile] = useState(null);
     const [version, setVersion] = useState(0);
     const { notice, showError, closeError } = useErrorPopup();
     const { busyId, run } = useSessionActions(() => setVersion((current) => current + 1), showError);
@@ -35,6 +38,24 @@ function StudentDashboard() {
     // stay on screen.
     useEffect(() => {
         let active = true;
+
+        getMyAccountProfile()
+            .then((profile) => {
+                if (!active || !profile) return;
+
+            setAccountProfile(profile);
+
+            getMyStatistics(profile.account_id)
+                .then((stats) => {
+                    if (active) setGameStats(stats);
+                })
+                .catch((error) => {
+                    console.error("Statistics error:", error);
+                });
+             })
+            .catch((error) => {
+                console.error("Account profile error:", error);
+        });
 
         getStudentAppointments()
             .then((rows) => {
@@ -60,6 +81,8 @@ function StudentDashboard() {
         return () => {
             active = false;
         };
+
+        
     }, [version]);
 
     const loaded = appointments !== null;
@@ -96,7 +119,12 @@ function StudentDashboard() {
                     upcoming={loaded ? active.filter((row) => row.appointment_status === "Confirmed").length : "–"}
                     pending={loaded ? active.filter((row) => row.appointment_status === "Requested").length : "–"}
                 />
-                <MyProfileCard />
+                <MyStudentProfileCard
+                    timeLevel={gameStats?.time_lvl ?? 0}
+                    sessionLevel={gameStats?.session_lvl ?? 0}
+                    totalHours={gameStats?.num_hour ?? 0}
+                    totalSessions={gameStats?.num_sessions ?? 0}
+                />
             </div>
 
             <div className="dashboard-panel">

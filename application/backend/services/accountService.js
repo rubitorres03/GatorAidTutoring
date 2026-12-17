@@ -1,10 +1,15 @@
 const bcrypt = require("bcryptjs");
+const db = require("../db");
 const {
     findAccountByEmail,
     createAccount,
     findAccountProfile,
     findAccountProfilePicture,
     updateAccountProfileFields,
+    findCurrentLevelStats,
+    findAppt,
+    updateStatsLevels,
+    updateStatsTotals
 } = require("../repositories/accountRepository");
 const { replaceSelections } = require("../repositories/courseTagSelectionRepository");
 const { runAsTransaction } = require("../repositories/runAsTransaction");
@@ -192,10 +197,99 @@ async function updateMyAccountProfile(accountId, data) {
     return findAccountProfile(accountId);
 }
 
+async function getStatistics(accountId) {
+    if (!validIds([accountId])) {
+        const error = new Error("Account not found.");
+        error.status = 404;
+        throw error;
+    }
+
+    const stats = await findCurrentLevelStats(accountId);
+
+    if (!stats) {
+        const error = new Error("Account not found.");
+        error.status = 404;
+        throw error;
+    }
+
+    return stats;
+}
+
+async function updateGameStats(accountId, apptId) {
+    const sessionCheckpoints = [
+        { level: 1, threshold: 5 },
+        { level: 2, threshold: 10 },
+        { level: 3, threshold: 15 },
+        { level: 4, threshold: 20 },
+        { level: 5, threshold: 25 },
+        { level: 6, threshold: 30 }
+    ];
+
+    const timeCheckpoints = [
+        { level: 1, threshold: 1},
+        { level: 2, threshold: 2 },
+        { level: 3, threshold: 5 },
+        { level: 4, threshold: 10 },
+        { level: 5, threshold: 15 },
+        { level: 6, threshold: 20 }
+    ];
+
+    const appt = await findAppt(apptId);
+
+    if (!appt || appt.appointment_status !== "Completed") {
+        throw new Error("Appointment is not completed.");
+    }
+
+    if (Number(appt.tutor_account_id) !== Number(accountId)) {
+        throw new Error("You are not authorized to update these statistics.");
+    }
+
+    const studentId = appt.student_account_id;
+
+    if (!Number.isFinite(Number(appt.session_length)) ||
+        Number(appt.session_length) <= 0) {
+        throw new Error("Invalid appointment session length.");
+    }
+
+    await updateStatsLevels(appt.session_length / 60, studentId);
+
+    const curr_vals = await findCurrentLevelStats(studentId);
+
+    if (!curr_vals) {
+        throw new Error("Student account not found.");
+    }
+
+    let sessionLevel = 0;
+    let timeLevel = 0;
+
+    for (const checkpoint of sessionCheckpoints) {
+        if (curr_vals.num_sessions >= checkpoint.threshold) {
+            sessionLevel = checkpoint.level;
+        }
+    }
+
+    for (const checkpoint of timeCheckpoints) {
+        if (curr_vals.num_hour >= checkpoint.threshold) {
+            timeLevel = checkpoint.level;
+        }
+    }
+
+    await updateStatsLevels(sessionLevel, timeLevel,studentId );
+
+    return {
+        num_sessions: curr_vals.num_sessions,
+        num_hour: curr_vals.num_hour,
+        session_lvl: sessionLevel,
+        time_lvl: timeLevel
+    };
+}
+
 module.exports = {
     registerAccount,
     findAccountProfile,
     findAccountProfilePicture,
     updateMyAccountProfile,
     getProfileOptions,
+    updateGameStats,
+    getStatistics
 };

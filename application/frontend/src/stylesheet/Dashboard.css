@@ -220,14 +220,38 @@
     background-color: rgba(75, 39, 116, 0.08);
 }
 
-.profile-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+
+.profile-row-1 {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 35%;
+  margin-left: 20px;
+
 }
 
-.profile-card p {
-    margin-bottom: 18px;
+.profile-row-2 {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 26%;
+  margin-left: 20px;}
+
+.profile-image-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  width: 80%;
+  gap: 32%;
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.profile-image-row img {
+  display: block;
 }
 
 .profile-card a.manage-profile-button {
