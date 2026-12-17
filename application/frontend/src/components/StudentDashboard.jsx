@@ -11,7 +11,7 @@ import {
 } from "./DashboardParts";
 import { useSessionActions } from "./useSessionActions";
 import { cancelStudentAppointment, getStudentAppointments } from "../services/appointmentService";
-import { getMyTutorProfile, getMyStatistics} from "../services/profileService";
+import { getMyTutorProfile, getMyStatistics, getMyAccountProfile } from "../services/profileService";
 
 
 // Student side of the dashboard: the student's session requests and booked
@@ -24,6 +24,7 @@ function StudentDashboard() {
     // undefined until the lookup answers, and kept undefined if it fails, so
     // the tutor application card is simply left out.
     const [tutorProfile, setTutorProfile] = useState(undefined);
+    const [accountProfile, setAccountProfile] = useState(null);
     const [version, setVersion] = useState(0);
     const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
     
@@ -33,15 +34,23 @@ function StudentDashboard() {
     useEffect(() => {
         let active = true;
 
-        if (tutorProfile?.account_id) {
-            getMyStatistics(user.account_id)
-            .then((stats) => {
-                if (active) setGameStats(stats);
-            })
+        getMyAccountProfile()
+            .then((profile) => {
+                if (!active || !profile) return;
+
+            setAccountProfile(profile);
+
+            getMyStatistics(profile.account_id)
+                .then((stats) => {
+                    if (active) setGameStats(stats);
+                })
+                .catch((error) => {
+                    console.error("Statistics error:", error);
+                });
+             })
             .catch((error) => {
-                console.error("Statistics error:", error);
-            });
-        }
+                console.error("Account profile error:", error);
+        });
 
         getStudentAppointments()
             .then((rows) => {
