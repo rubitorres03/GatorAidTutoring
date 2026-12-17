@@ -178,7 +178,7 @@ export function DashboardMessages({ view }) {
     );
 }
 
-export function MyProfileCard({ timeLevel, sessionLevel, totalHours, totalSessions }) {
+export function MyStudentProfileCard({ timeLevel, sessionLevel, totalHours, totalSessions }) {
     return (
         <div className="dashboard-card profile-card">
             <div className="profile-card-heading">
@@ -210,6 +210,22 @@ export function MyProfileCard({ timeLevel, sessionLevel, totalHours, totalSessio
                 </div>
             </div>
 
+
+
+            <Link to="/profile" className="manage-profile-button">
+                <span>Manage Profile</span>
+                <span aria-hidden="true">→</span>
+            </Link>
+        </div>
+   );
+}
+
+export function MyTutorProfileCard() {
+    return (
+        <div className="dashboard-card profile-card">
+            <div className="profile-card-heading">
+                <h3>My Profile</h3>
+            </div>
 
 
             <Link to="/profile" className="manage-profile-button">

@@ -213,6 +213,7 @@ async function getStatistics(accountId) {
     return stats;
 }
 
+
 async function updateGameStats(accountId, apptId) {
     const sessionCheckpoints = [
         { level: 1, threshold: 5 },
@@ -224,7 +225,7 @@ async function updateGameStats(accountId, apptId) {
     ];
 
     const timeCheckpoints = [
-        { level: 1, threshold: 1},
+        { level: 1, threshold: 1 },
         { level: 2, threshold: 2 },
         { level: 3, threshold: 5 },
         { level: 4, threshold: 10 },
@@ -243,57 +244,81 @@ async function updateGameStats(accountId, apptId) {
     }
 
     const studentId = appt.student_account_id;
+    const sessionLength = Number(appt.session_length);
 
-    if (!Number.isFinite(Number(appt.session_length)) ||
-        Number(appt.session_length) <= 0) {
+    if (!Number.isFinite(sessionLength) || sessionLength <= 0) {
         throw new Error("Invalid appointment session length.");
     }
 
-    await db.execute(
-        `UPDATE ACCOUNT
-         SET num_sessions = num_sessions + 1,
-             num_hour = num_hour + ?
-         WHERE account_id = ?
-         AND account_status = 'Active'`,
-        [appt.session_length / 60, studentId]
-    );
+    return db.transaction(async (trx) => {
 
-    const curr_vals = await findCurrentLevelStats(studentId);
+        // Record this appointment. The primary key prevents duplicates.
+        const [insertResult] = await trx.execute(
+            `INSERT IGNORE INTO COUNTED_APPOINTMENTS
+             (appointment_id, student_account_id)
+             VALUES (?, ?)`,
+            [apptId, studentId]
+        );
 
-    if (!curr_vals) {
-        throw new Error("Student account not found.");
-    }
+        // If nothing was inserted, this appointment was already counted.
+        if (insertResult.affectedRows === 0) {
+            const curr_vals = await findCurrentLevelStats(studentId);
 
-    let sessionLevel = 0;
-    let timeLevel = 0;
-
-    for (const checkpoint of sessionCheckpoints) {
-        if (curr_vals.num_sessions >= checkpoint.threshold) {
-            sessionLevel = checkpoint.level;
+            return {
+                ...curr_vals,
+                alreadyCounted: true
+            };
         }
-    }
 
-    for (const checkpoint of timeCheckpoints) {
-        if (curr_vals.num_hour >= checkpoint.threshold) {
-            timeLevel = checkpoint.level;
+        // Increment statistics only for a newly recorded appointment.
+        await trx.execute(
+            `UPDATE ACCOUNT
+             SET num_sessions = num_sessions + 1,
+                 num_hour = num_hour + ?
+             WHERE account_id = ?
+             AND account_status = 'Active'`,
+            [sessionLength / 60, studentId]
+        );
+
+        const curr_vals = await findCurrentLevelStats(studentId);
+
+        if (!curr_vals) {
+            throw new Error("Student account not found.");
         }
-    }
 
-    await db.execute(
-        `UPDATE ACCOUNT
-         SET session_lvl = ?,
-             time_lvl = ?
-         WHERE account_id = ?`,
-        [sessionLevel, timeLevel, studentId]
-    );
+        let sessionLevel = 0;
+        let timeLevel = 0;
 
-    return {
-        num_sessions: curr_vals.num_sessions,
-        num_hour: curr_vals.num_hour,
-        session_lvl: sessionLevel,
-        time_lvl: timeLevel
-    };
+        for (const checkpoint of sessionCheckpoints) {
+            if (curr_vals.num_sessions >= checkpoint.threshold) {
+                sessionLevel = checkpoint.level;
+            }
+        }
+
+        for (const checkpoint of timeCheckpoints) {
+            if (curr_vals.num_hour >= checkpoint.threshold) {
+                timeLevel = checkpoint.level;
+            }
+        }
+
+        await trx.execute(
+            `UPDATE ACCOUNT
+             SET session_lvl = ?,
+                 time_lvl = ?
+             WHERE account_id = ?`,
+            [sessionLevel, timeLevel, studentId]
+        );
+
+        return {
+            num_sessions: curr_vals.num_sessions,
+            num_hour: curr_vals.num_hour,
+            session_lvl: sessionLevel,
+            time_lvl: timeLevel,
+            alreadyCounted: false
+        };
+    });
 }
+
 
 module.exports = {
     registerAccount,

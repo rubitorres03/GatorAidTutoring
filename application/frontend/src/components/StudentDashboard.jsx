@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import {
     DashboardMessages,
     FindTutorCard,
-    MyProfileCard,
+    MyStudentProfileCard,
     MySessionsCard,
     SessionCard,
     TutorApplicationCard,
@@ -26,21 +26,22 @@ function StudentDashboard() {
     const [tutorProfile, setTutorProfile] = useState(undefined);
     const [version, setVersion] = useState(0);
     const { busyId, errors, run } = useSessionActions(() => setVersion((current) => current + 1));
-   
-
+    
     // The sessions and the tutor profile load separately, so a failure in one
     // never hides the other. After a reload fails, the sessions already shown
     // stay on screen.
     useEffect(() => {
         let active = true;
 
-        getMyStatistics()
-        .then((stats) => {
-            if (active) setGameStats(stats);
-        })
+        if (tutorProfile?.account_id) {
+            getMyStatistics(user.account_id)
+            .then((stats) => {
+                if (active) setGameStats(stats);
+            })
             .catch((error) => {
-            console.error("Statistics error:", error);
-        });
+                console.error("Statistics error:", error);
+            });
+        }
 
         getStudentAppointments()
             .then((rows) => {
@@ -102,7 +103,7 @@ function StudentDashboard() {
                     upcoming={loaded ? active.filter((row) => row.appointment_status === "Confirmed").length : "–"}
                     pending={loaded ? active.filter((row) => row.appointment_status === "Requested").length : "–"}
                 />
-                <MyProfileCard
+                <MyStudentProfileCard
                     timeLevel={gameStats?.time_lvl ?? 0}
                     sessionLevel={gameStats?.session_lvl ?? 0}
                     totalHours={gameStats?.num_hour ?? 0}

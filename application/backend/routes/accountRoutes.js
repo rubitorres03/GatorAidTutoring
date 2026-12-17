@@ -50,8 +50,8 @@ router.get("/accounts/:id/picture", optionalAuth, getAccountPicture("picture"));
 router.get("/accounts/:id/thumbnail", optionalAuth, getAccountPicture("thumbnail"));
 
 // for retrieving the gamification stats
-router.get("/accounts/:id/get-stats", getStatisticsController);
+router.get("/accounts/:id/get-stats", requireAuth, getStatisticsController);
 // for updating the gamification statistics
-router.put("/accounts/:id/update-stats", updateGameStatsController);
+router.put("/accounts/:id/update-stats", requireAuth, updateGameStatsController);
 
 module.exports = router;

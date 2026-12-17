@@ -122,12 +122,13 @@ export async function completeAppointment(appointmentId) {
     }
 
     await updateStatistics(appointmentId);
+    
     return data;
 }
 
 export async function updateStatistics(appointmentId) {
     const update = await fetch(
-        `/api/me/accounts/${appointmentId}/update-stats`,
+        `/api/accounts/${appointmentId}/update-stats`,
         {
             method: "PUT",
             credentials: "include"

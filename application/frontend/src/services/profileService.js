@@ -22,7 +22,7 @@ export async function getMyTutorProfile() {
 }
 
 export async function getMyStatistics(accountId){
-    const response = await fetch(`/api/account/${accountId}/get-stats`, {
+    const response = await fetch(`/api/accounts/${accountId}/get-stats`, {
         credentials: "include",
     });
 

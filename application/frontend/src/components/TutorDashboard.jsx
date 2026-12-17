@@ -6,7 +6,7 @@ import { getMyListings } from "../services/listingService";
 import { getMyTutorProfile } from "../services/profileService";
 import { describeDates, rowToSlot } from "../utils/listingAvailability";
 import { formatTime } from "../utils/formatDateTime";
-import { CreateListingCard, DashboardMessages, MyProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
+import { CreateListingCard, DashboardMessages, MyTutorProfileCard, MySessionsCard, SessionCard, StatusBadge, TutorApplicationCard,} from "./DashboardParts";
 import { getTutorAppointments } from "../services/appointmentService";
 import AvailabilityManager from "./AvailabilityManager";
 import TutorSessionsPanel from "./TutorSessionsPanel";
@@ -85,7 +85,7 @@ function TutorDashboard() {
                     pending={requests.length}
                     showAddListing={Boolean(profile)}
                 />
-                <MyProfileCard />
+                <MyTutorProfileCard />
             </div>
 
             {!profile ? (

@@ -148,7 +148,7 @@ async function updateGameStatsController(req, res, next) {
     try {
         const result = await updateGameStats(
             req.account.account_id,
-            req.params.apptId
+            req.params.id
         );
 
         return res.json(result);
