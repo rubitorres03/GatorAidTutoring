@@ -20,8 +20,8 @@ function HomePage() {
         id: 1,
         rating: 5,
         comment: "My tutor helped me understand difficult concepts and feel more confident before my exam.",
-        tutorName: "Brandon Smith",
-        subject: "English"
+        tutorName: "Daniel Ortiz",
+        subject: "Mathematics"
     },
     {
         id: 2,

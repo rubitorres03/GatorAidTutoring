@@ -7,8 +7,8 @@ import tutor4 from "../assets/womantutor.png";
 
 export const tutors = [
   {
-    id: 1,
-    name: "Brandon Smith",
+    id: 5,
+    name: "Jordan Kim",
     major: "English",
     photo: tutor2,
     bio: "I help students improve their writing and reading skills.",
