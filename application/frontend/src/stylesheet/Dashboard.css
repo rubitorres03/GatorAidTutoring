@@ -5,13 +5,16 @@
 
 .dashboard-header-hero {
     background-color: var(--purple);
-    padding: 40px 24px;
+    padding: 40px 0;
     text-align: left;
 }
 
-.dashboard-hero-content {
+/* Matches .dashboard-section's width and side padding so the hero text
+   lines up with the dashboard content below it. */
+.student-dashboard-hero-content {
     max-width: 1100px;
     margin: 0 auto;
+    padding: 0 24px;
 }
 
 .dashboard-eyebrow {
@@ -445,13 +448,6 @@
     font-size: 13px;
 }
 
-.session-error {
-    margin: 10px 0 0;
-    color: var(--bridge);
-    font-size: 14px;
-    font-weight: 600;
-}
-
 .listing-schedule {
     margin: 6px 0 0;
     padding-left: 18px;
@@ -753,13 +749,21 @@
 
 @media (max-width: 850px) {
     .dashboard-header-hero {
-        padding: 30px 20px;
+        padding: 30px 0;
+    }
+
+    .student-dashboard-hero-content {
+        padding: 0 20px;
     }
 }
 
 @media (max-width: 480px) {
     .dashboard-header-hero {
-        padding: 24px 16px;
+        padding: 24px 0;
+    }
+
+    .student-dashboard-hero-content {
+        padding: 0 16px;
     }
 
     .dashboard-header-hero h1 {

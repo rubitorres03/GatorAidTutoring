@@ -57,13 +57,13 @@ button, input, select {
 
 /* Static academic project identification banner shown above the top bar */
 .university-project-banner {
-    background: #F5F2FA;
+    background: #e7dcf9;
     color: var(--purple);
     border-bottom: 1px solid var(--gold);
-    padding: 12px 20px;
+    padding: 5px 15px;
     text-align: center;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 550;
     line-height: 1.5;
     letter-spacing: 0.3px;
     overflow-wrap: anywhere;

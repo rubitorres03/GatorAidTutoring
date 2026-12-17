@@ -177,6 +177,8 @@ export async function getListingSessions(listingId) {
     return data;
 }
 
+// request an appt as a student 
+// using POST /api/me/appointments
 export async function requestAppointment(requestData) {
     const response = await fetch("/api/me/appointments", {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },

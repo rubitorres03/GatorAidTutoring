@@ -77,14 +77,12 @@ export function StatusBadge({ status, label = status, reason, expanded = false, 
     return <span className={className}>{label}</span>;
 }
 
-export function SessionCard({ appointment, perspective, error, children, compact = false }) {
+export function SessionCard({ appointment, perspective, children, compact = false }) {
     const isTutorView = perspective === "tutor";
-    const errorId = `session-${appointment.appointment_id}-error`;
     const status = appointment.appointment_status;
     let statusLabel = status;
     let person = appointment.tutor_name;
     let personLabel = "Tutor";
-    let descriptionId;
     let title = appointment.listing_title || (isTutorView ? "Direct session" : "Direct appointment");
 
     if (isTutorView) {
@@ -97,12 +95,9 @@ export function SessionCard({ appointment, perspective, error, children, compact
     if (!isTutorView && status === "Requested") {
         statusLabel = "In queue";
     }
-    if (error) {
-        descriptionId = errorId;
-    }
 
     return (
-        <li className="session-card" aria-describedby={descriptionId}>
+        <li className="session-card">
             <div className="session-card-header">
                 <h4>{title}</h4>
                 <StatusBadge status={status} label={statusLabel} />
@@ -121,19 +116,18 @@ export function SessionCard({ appointment, perspective, error, children, compact
                     </div>
                     <div className="session-date-row">
                         <span>{formatDate(appointment.appointment_date)}</span>
-                        <span>{formatTime(appointment.appointment_time)}{formatTime(appointment.end_time)}</span>
+                        <span>{formatTime(appointment.appointment_time)}–{formatTime(appointment.end_time)}</span>
                     </div>
                 </>
             )}
 
             {children && <div className="session-actions">{children}</div>}
-            {error && <p id={errorId} className="session-error" role="alert">{error}</p>}
         </li>
     );
 }
 
 // Summary counts at the top of each dashboard
-export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
+export function MySessionsCard({ view, upcoming, pending, showAddListing, onCreateListing }) {
     return (
         <div className="dashboard-card">
             <div className="dashboard-card-title">
@@ -141,6 +135,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
                 {showAddListing && (
                     <Link
                         to="/listings/new"
+                        onClick={onCreateListing}
                         className="add-session-link"
                         aria-label="Create tutor listing"
                         title="Create tutor listing">
@@ -163,7 +158,7 @@ export function MySessionsCard({ view, upcoming, pending, showAddListing }) {
             </div>
 
             <p>{view === "student" ? "Your tutoring appointments are listed below." : "Your tutoring sessions are listed below."}</p>
-            <Link to="/calendarpage" className="dashboard-link">View My Calendar</Link>
+            <Link to={view === "tutor" ? "/calendarpage?view=tutor" : "/calendarpage"} className="dashboard-link">View My Calendar</Link>
         </div>
     );
 }
@@ -249,13 +244,14 @@ export function FindTutorCard() {
     );
 }
 
-export function CreateListingCard() {
+// `onCreateListing` runs on click and may cancel the navigation.
+export function CreateListingCard({ onCreateListing }) {
     return (
         <div className="dashboard-card create-listing-card">
             <h3>Create a tutoring session</h3>
             <p>Create a listing and share your knowledge with other SFSU students.</p>
 
-            <Link to="/listings/new" className="dashboard-button">
+            <Link to="/listings/new" onClick={onCreateListing} className="dashboard-button">
                 Create Tutor Listing
             </Link>
         </div>

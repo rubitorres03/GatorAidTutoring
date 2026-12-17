@@ -15,6 +15,8 @@ tutorRouter.use(requireAuth);
 
 // list the logged-in student's appts, oldest first
 studentRouter.get("/", listMyStudentApptsController);
+
+// request appt
 studentRouter.post("/", createAppointment);
 
 // get appt verifying it belongs to student
