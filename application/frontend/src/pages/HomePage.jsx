@@ -15,8 +15,6 @@ function HomePage() {
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
     const featuredTutors = tutors;
-    // const [featuredReviews] = useState([]);
-    // Temporary sample data frontend testing 
     const featuredReviews = [
     {
         id: 1,
@@ -143,6 +141,18 @@ function HomePage() {
 
             <form onSubmit={handleSearch} className="home-search">
                 <div className="search-field">
+                    <svg
+                        className="home-search-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m16 16 4 4" />
+                    </svg>
                     <input
                         type="search"
                         maxLength={SEARCH_MAX}

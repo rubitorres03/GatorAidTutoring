@@ -2,28 +2,20 @@ import "../stylesheet/ProfileListing.css";
 
 // Shared page header for profiles and listings.
 export function DetailHeader({ title, subtitle, eyebrow }) {
-    if (eyebrow) {
         return (
             <header className="profile-header-hero">
                 <div className="profile-hero-content">
+                    {eyebrow && (
                     <span className="profile-eyebrow">
                         {eyebrow}
                     </span>
+                    )}
                     <h1>{title}</h1>
                     <p>{subtitle}</p>
                 </div>
             </header>
         );
     }
-
-    return (
-        <header className="detail-header">
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-        </header>
-    );
-}
-
 
 // Displays the profile picture and personal information.
 export function ProfileIdentity({ name, major, picture, children, title, headerDetails, approvalStatus }) {

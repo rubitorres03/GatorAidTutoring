@@ -22,11 +22,12 @@ function ListingDetailsPage() {
   const [accountId, setAccountId] = useState(getCurrentAccountId);
   const [appointmentHistory, setAppointmentHistory] = useState(null);
   const [appointmentHistoryError, setAppointmentHistoryError] = useState("");
-  const [requesting, setRequesting] = useState(false);
+  const [requesting, setRequesting] = useState([]);
   const [requestError, setRequestError] = useState("");
   const [requestSuccess, setRequestSuccess] = useState("");
   const [conflicts, setConflicts] = useState([]);
   const [pendingSession, setPendingSession] = useState(null);
+
   let tutorPicture = "";
   if (tutor && tutor.profile_picture_url) {
     tutorPicture = tutor.profile_picture_url;
@@ -229,22 +230,24 @@ function ListingDetailsPage() {
 
   // Handles a student's request for a tutoring session
   async function handleRequest(session, allowOverlap = false) {
-    if (getRequestProblem(session) || requesting) {
+    const sessionKey = `${session.tutor_listing_id}-${session.session_date}-${session.session_time}`;
+    
+    if (getRequestProblem(session) || requesting.includes(sessionKey)) {
       return;
     }
+    setRequesting((previous) => [...previous, sessionKey]);
+    
+    setRequestError("");
+    setRequestSuccess("");
+    setConflicts([]);
+    setPendingSession(null);
 
-  setRequesting(true);
-  setRequestError("");
-  setRequestSuccess("");
-  setConflicts([]);
-  setPendingSession(null);
-
-  try {
-      await requestAppointment({
-          tutor_listing_id: session.tutor_listing_id,
-          appointment_date: session.session_date,
-          appointment_time: session.session_time,
-          allow_overlap: allowOverlap,
+    try {
+      await requestAppointment( {
+        tutor_listing_id: session.tutor_listing_id,
+        appointment_date: session.session_date,
+        appointment_time: session.session_time,
+        allow_overlap: allowOverlap,
       });
 
       // reload session availability 
@@ -271,13 +274,16 @@ function ListingDetailsPage() {
       );
     }
   } finally {
-      setRequesting(false);
+      setRequesting((previous) =>
+      previous.filter((key) => key !== sessionKey));
   }
 }
 
   return (
     <main className="detail-page">
-      <DetailHeader title="Tutor Listing" subtitle="Find the academic support you need!" />
+      <DetailHeader
+      title="Tutor Listing"
+      subtitle="Explore tutoring details, availability, and upcoming sessions." />
       <div className="detail-container">
         <Link className="detail-back" to="/listings">← Back to search results</Link>
         {loading && <Loading />}
@@ -345,7 +351,7 @@ function ListingDetailsPage() {
                 <button
                 type="button"
                 className="listing-session-button"
-                disabled={requesting || Boolean(getRequestProblem(pendingSession))}
+                disabled={requesting.length > 0 || Boolean(getRequestProblem(pendingSession))}
                 onClick={() => handleRequest(pendingSession, true)}
                 >
                   Request Anyway
@@ -354,7 +360,7 @@ function ListingDetailsPage() {
                 <button
                     type="button"
                     className="detail-secondary"
-                    disabled={requesting}
+                    disabled={requesting.length > 0}
                     onClick={() => {
                       setConflicts([]);
                       setPendingSession(null);
@@ -389,10 +395,17 @@ function ListingDetailsPage() {
                   <button
                    type="button"
                    className="listing-session-button"
-                   disabled={requesting || Boolean (pendingSession) || Boolean(getRequestProblem(session))}
+                   disabled={
+                    requesting.includes(
+                    `${session.tutor_listing_id}-${session.session_date}-${session.session_time}`) 
+                    || Boolean (pendingSession) || Boolean(getRequestProblem(session))
+                   }
                    onClick={() => handleRequest(session)}
                    > 
-                   {getRequestProblem(session) || (requesting ? "Requesting..." : "Request")}
+                   {getRequestProblem(session) ||
+                    (requesting.includes( 
+                      `${session.tutor_listing_id}-${session.session_date}-${session.session_time}` 
+                    ) ? "Requesting..." : "Request")}
                    </button>
                 </div>
               ))}

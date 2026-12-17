@@ -1,16 +1,41 @@
 .home-background {
     position: relative;
     z-index: 1;
-    /*background-color: var(--purple-2); */
     background-color: white;
-    min-height: 460px;
-    padding: 60px clamp(24px, 6vw, 120px) 158px;
+    min-height: 400px;
+    padding: 60px clamp(24px, 6vw, 120px) 100px;
     text-align: center;
     box-sizing: border-box;
 
     display: flex;
     align-items: center;
+    overflow: hidden;
 }
+
+ .home-background::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 200px;
+    background-color: #f0eafa;
+    pointer-events: none;
+    z-index: -2;
+}
+
+.home-background::before {
+    content: "";
+    position: absolute;
+    bottom: 60px;
+    left: -10%;
+    width: 120%;
+    height: 200px;
+    background-color: white;
+    border-radius: 0 0 50% 50%;
+    pointer-events: none;
+    z-index: -1;
+} 
 
 .home-background h1 {
     color: white;
@@ -22,7 +47,7 @@
     color: var(--purple);
     font-family: inherit;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
     letter-spacing: -0.2px;
     max-width: 450px;
@@ -238,14 +263,14 @@
     gap: 30px;
 
     width: 100%;
-    min-height: 380px;
+    min-height: 340px;
     max-width: none;
     margin: 0;
     background-color: var(--purple);
     border-radius: 0;
     box-sizing: border-box;
     overflow: hidden;
-    padding: 60px clamp(24px, 6vw, 120px);
+    padding: 40px clamp(24px, 6vw, 120px);
     border-top: 2px solid rgba(255, 255, 255, 0.85);
     border-bottom: 2px solid rgba(255, 255, 255, 0.85); 
 }
@@ -266,6 +291,9 @@
 
 .become-tutor-content {
     text-align: left;
+    position: relative;
+    z-index: 1;
+    transform: translateY(-30px);
 }
 
 .become-tutor-section h2 {
@@ -331,7 +359,8 @@
         position: relative;
         z-index: 1;
         text-align: left;
-        padding-bottom: 30px;
+        top: 0;
+        padding-bottom: 20px; 
     }
 
     .become-tutor-section p {
@@ -394,6 +423,7 @@
     border-radius: 18px;
     padding: 16px;
     text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.25s ease;
 
     /* Four cards per row */
     flex: 0 0 calc((100% - 60px) / 4);
@@ -406,6 +436,12 @@
     align-items: center;
 
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.featured-tutor-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(63, 43, 133, 0.18);
+    border-color: var(--purple);
 }
 
 /* Tutor photo container */
@@ -614,7 +650,6 @@
 }
 
 /* Photos section */
-
 .home-hero-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -638,6 +673,7 @@
 }
 
 /* Photos */
+
 /* Photo layout on the right */
 .home-hero-photos {
     position: relative;
@@ -794,7 +830,7 @@
 
 .what-we-offer {
     width: 100%;
-    background-color: #f5f3f8;
+    background-color: white;
     padding: 40px 24px;
     text-align: center;
     box-sizing: border-box;
@@ -953,6 +989,7 @@
 .home-search .search-field input {
     width: 100%;
     padding-right: 72px;
+    padding-left: 46px;
 }
 
 .home-search .search-char-count {
@@ -991,4 +1028,16 @@
 .home-search input:focus {
     outline: 2px solid var(--gold-2);
     outline-offset: 2px;
+}
+
+/* search icon */
+.home-search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--purple);
+    pointer-events: none;
 }
