@@ -2,7 +2,7 @@ import useActionConfirmation from "./useActionConfirmation";
 import { SessionCard } from "./DashboardParts";
 import { formatDate, formatTime } from "../utils/formatDateTime";
 import { confirmAppointment, declineAppointment, cancelTutorSession, completeAppointment, hasSessionEnded } from "../services/appointmentService";
-const { askConfirmation, confirmationDialog } = useActionConfirmation();
+
 // Groups appointments belonging to the same tutoring session.
 function groupSessions(appointments) {
     const groups = new Map();
@@ -26,6 +26,7 @@ function groupSessions(appointments) {
 }
 
 function TutorSessionsPanel({ appointments, busyId, run }) {
+    const { askConfirmation, confirmationDialog } = useActionConfirmation();
     const active = appointments.filter((row) =>
         ["Requested", "Confirmed"].includes(row.appointment_status)
     );
