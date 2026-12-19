@@ -1,4 +1,4 @@
-GatorAid | University Tutoring Website
+## GatorAid | University Tutoring Website
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)
@@ -11,21 +11,21 @@ GatorAid aims to make academic support more accessible by creating a user-friend
 
 Developed as a collaborative software engineering capstone project at San Francisco State University. 
 
-Live Demo: http://team4.csc648sfsu.com/ 
-*Test student login:* `snguyen@sfsu.edu' / 'Password123!`
-*Test tutor login:* `mchen@sfsu.edu' / 'Password123!'
-Can also create your own through register an account.
+### Live Demo: http://team4.csc648sfsu.com/ 
+- *Test student login:* `snguyen@sfsu.edu' / 'Password123!`
+- *Test tutor login:* `mchen@sfsu.edu' / 'Password123!'
+- Can also create your own through register an account.
 
-**Software Engineering Capstone | [University Name], [Semester Year]**
+**Software Engineering Capstone | San Francisco State University, [Fall 2026]**
 [Live Demo](link) · [Demo Video](link) · [Project Documentation](M5)
 
-Project Overview
+### Project Overview
 
 GatorAid is a full-stack web application designed to connect San Francisco State University students with peer tutors. The platform simplifies the process of finding academic support by providing a centralized space for discovering tutors, exploring services, and managing tutoring requests. GatorAid addresses the limitations of traditional campus tutoring services by connecting students with peer tutors who offer flexible scheduling, including evenings and weekends. The platform offers online and in-person tutoring, as well as messaging between students and tutors.
 
 The project involved the complete software development lifecycle, including requirements gathering, UI/UX design, system architecture, full-stack development, testing, and cloud deployment.
 
-Key Features:
+### Key Features:
 
 User registration and authentication
 Tutor search and filtering
@@ -36,7 +36,7 @@ Featured tutors and student reviews
 Responsive user interface
 Website traffic tracking through Google Analytics
 
-Software Stack:
+### Software Stack:
 
 Frontend - React, Vite, HTML, CSS
 Backend - Node.js, Express.js
@@ -48,18 +48,18 @@ Web Analytics - Google Analytics
 Project Management Tool - ClickUp
 Tools: Git/Github, Figma, 
 
-System Architecture
+### System Architecture
 
 GatorAid follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs, while MySQL manages application data. The application is deployed on AWS EC2.
 
-My Role & Contributions
+### My Role & Contributions
 Team Lead & Frontend Developer 
 
 As both team lead and frontend developer, I contributed to the technical development of the application while coordinating a seven-member development team.
 
 Team
 
-| Student Name       |   School Email         | GitHub Username |
+| Student Name       |   School Email         | GitHub Username | 
 |    :---:           |     :---:              |     :---:       |
 | Rubi Torres        |rtorres@sfsu.edu        | rubitorres03    |
 | Tanya Padilla      |tpadilla1@sfsu.edu      | tanyapadilla25  |
@@ -69,11 +69,11 @@ Team
 | Allie Young        |ayoung21@sfsu.edu       | flimsychip      |
 | Riley Drake        |rdrake@sfsu.edu         | rdrake22        |
 
-Getting Started
+### Getting Started
 
-Project Management & Process
+### Project Management & Process
 
-Acknowledgements 
+### Acknowledgements 
 
 
 
