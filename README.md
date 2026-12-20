@@ -16,9 +16,6 @@ Developed as a collaborative software engineering capstone project at San Franci
 - *Test tutor login:* `mchen@sfsu.edu' / 'Password123!`
 - Can also create your own by registering for an account.
 
-**Software Engineering Capstone | San Francisco State University, [Fall 2026]**
-[Project Documentation](M5)
-
 ### Project Overview
 
 GatorAid is a full-stack web application designed to connect San Francisco State University students with peer tutors. The platform simplifies the process of finding academic support by providing a centralized space for discovering tutors, exploring services, and managing tutoring requests. GatorAid addresses the limitations of traditional campus tutoring services by connecting students with peer tutors who offer flexible scheduling, including evenings and weekends. The platform offers online and in-person tutoring, as well as messaging between students and tutors.
@@ -27,26 +24,26 @@ The project involved the complete software development lifecycle, including requ
 
 ### Key Features
 
-User registration and authentication
-Tutor search and filtering
-Tutor profiles and listing details
-Student and tutor dashboards
-Tutoring requests and appointment management
-Featured tutors and student reviews
-Responsive user interface
-Website traffic tracking through Google Analytics
+- User registration and authentication
+- Tutor search and filtering
+- Tutor profiles and listing details
+- Student and tutor dashboards
+- Tutoring requests and appointment management
+- Featured tutors and student reviews
+- Responsive user interface
+- Website traffic tracking through Google Analytics
 
 ### Software Stack
 
-Frontend - React, Vite, HTML, CSS
-Backend - Node.js, Express.js
-Database - MySQL v.9.7.2 LTS
-Cloud & Deployment - NGINX 1.30.4, AWS EC2
-Operating System - Ubuntu 26.04.1 LTS (64-bit x86)
-API - REST APIs
-Web Analytics - Google Analytics
-Project Management Tool - ClickUp
-Tools: Git/Github, Figma
+- Frontend - React, Vite, HTML, CSS
+- Backend - Node.js, Express.js
+- Database - MySQL v.9.7.2 LTS
+- Cloud & Deployment - NGINX 1.30.4, AWS EC2
+- Operating System - Ubuntu 26.04.1 LTS (64-bit x86)
+- API - REST APIs
+- Web Analytics - Google Analytics
+- Project Management Tool - ClickUp
+- Tools: Git/Github, Figma
 
 ### System Architecture
 
@@ -91,8 +88,10 @@ Team
 | Allie Young        | flimsychip      | Github Maintainer / Backend Developer |
 | Riley Drake        | rdrake22        | Devops / Backend Developer            |
 
-### Getting Started
-
+## Documentation
+- [All Milestone Deliverables (M1-M5)](Milestones)
+- [Milestone 5 (Final)](Milestones/M5)
+  
 ### Project Management & Process
 - Agile/Scrum approach with milestone-based sprints of about 2-3 weeks each (M1-M5), tracked in ClickUp
 - 7-person team with weekly meetings for planning and progress updates
@@ -100,8 +99,12 @@ Team
 - Milestone documentation (M1-M5) is in the [`/M5`](M5) folder
 
 ### Acknowledgements 
+- Thanks to Instructor Anthony Souza for guidance throughout the project
+- Developed as part of CSC 648 Software Engineering at San Francisco State University, Fall 2026
+- Thanks to my team for their collaboration (team listed above)
 
-
+## License
+- This project was developed for educational purposes as part of CSC 648-848 Software Engineering at San Francisco State University. All rights reserved by the project team.
 
 ## Running the application locally
 
