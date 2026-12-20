@@ -13,11 +13,11 @@ Developed as a collaborative software engineering capstone project at San Franci
 
 ### Live Demo: http://team4.csc648sfsu.com/ 
 - *Test student login:* `snguyen@sfsu.edu' / 'Password123!`
-- *Test tutor login:* `mchen@sfsu.edu' / 'Password123!'
-- Can also create your own through register an account.
+- *Test tutor login:* `mchen@sfsu.edu' / 'Password123!`
+- Can also create your own by registering for an account.
 
 **Software Engineering Capstone | San Francisco State University, [Fall 2026]**
-[Live Demo](link) · [Demo Video](link) · [Project Documentation](M5)
+[Project Documentation](M5)
 
 ### Project Overview
 
@@ -25,7 +25,7 @@ GatorAid is a full-stack web application designed to connect San Francisco State
 
 The project involved the complete software development lifecycle, including requirements gathering, UI/UX design, system architecture, full-stack development, testing, and cloud deployment.
 
-### Key Features:
+### Key Features
 
 User registration and authentication
 Tutor search and filtering
@@ -36,7 +36,7 @@ Featured tutors and student reviews
 Responsive user interface
 Website traffic tracking through Google Analytics
 
-### Software Stack:
+### Software Stack
 
 Frontend - React, Vite, HTML, CSS
 Backend - Node.js, Express.js
@@ -46,38 +46,82 @@ Operating System - Ubuntu 26.04.1 LTS (64-bit x86)
 API - REST APIs
 Web Analytics - Google Analytics
 Project Management Tool - ClickUp
-Tools: Git/Github, Figma, 
+Tools: Git/Github, Figma
 
 ### System Architecture
 
 GatorAid follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs, while MySQL manages application data. The application is deployed on AWS EC2.
 
 ### My Role & Contributions
-Team Lead & Frontend Developer 
+**Team Lead & Frontend Developer**
+
+**Technical Contributions (frontend)**
+- Designed and developed frontend components using React, JavaScript, HTML and CSSS
+- Set up the React project structure and built the homepage (featured tutors, student reviews) and About Us page
+- Built and improved tutor search, filtering, and listing detail interfaces
+- Enhanced the student dashboard with better functionality and design
+- Integrated frontend services with backend REST APIs for tutor reviews, appointment requests, and session cancellation, confirmation, completion, and decline
+- Implemented grouped tutor session panels, session request controls, and schedule conflict handling
+- Improved responsiveness and UX consistency across browsers and screen sizes
+- Integrated Google Analytics to track website traffic and user engagement
+- Participated in functionality testing, debugging, and frontend integration with backend developers
+- Designed storyboard mockups in Figma that guided the initial frontend implementation for student profile and edit profile pages
+
+**Leadership & Project Management**
+- Led a 7-person team through all project milestones using Agile practices
+- Assigned and tracked tasks to myself and each team member per milestone in ClickUp
+- Organized team meetings, scheduling polls, and discussions on 5 milestone deliverables
+- Reviewed milestone requirements to make sure the team met functional and non-functional specifications
+- Created user personas and use cases that guided design decisions
+- Contributed to milestone documentation and presentation preparation
+- Served as the team's point of contact with the instructor and ensured on-time submission of all milestones
+
 
 As both team lead and frontend developer, I contributed to the technical development of the application while coordinating a seven-member development team.
 
 Team
 
-| Student Name       |   School Email         | GitHub Username | 
-|    :---:           |     :---:              |     :---:       |
-| Rubi Torres        |rtorres@sfsu.edu        | rubitorres03    |
-| Tanya Padilla      |tpadilla1@sfsu.edu      | tanyapadilla25  |
-| John Tatlonghari   |jtatlonghari@sfsu.edu   | JohnTatlonghari |
-| Daniel Jose Dacumos|ddacumos1@sfsu.edu      | Ddacu           |
-| Lucien Lucky       |llucky@mail.sfsu.edu    | LucienLucky1    |
-| Allie Young        |ayoung21@sfsu.edu       | flimsychip      |
-| Riley Drake        |rdrake@sfsu.edu         | rdrake22        |
+| Student Name       | GitHub Username |             Role                      |
+|    :---:           |     :---:       |             :---:                     |
+| Rubi Torres        | rubitorres03    | Team Lead / Frontend Developer        |
+| Tanya Padilla      | tanyapadilla25  | Backend Lead                          |
+| John Tatlonghari   | JohnTatlonghari | Full Stack Developer                  |
+| Daniel Jose Dacumos| Ddacu           | Frontend Lead                         |             
+| Lucien Lucky       | LucienLucky1    | Backend Developer                     |
+| Allie Young        | flimsychip      | Github Maintainer / Backend Developer |
+| Riley Drake        | rdrake22        | Devops / Backend Developer            |
 
 ### Getting Started
 
 ### Project Management & Process
+- Agile/Scrum approach with milestone-based sprints of about 2-3 weeks each (M1-M5), tracked in ClickUp
+- 7-person team with weekly meetings for planning and progress updates
+- Branching: `main` (stable), `dev` (integration), feature branches
+- Milestone documentation (M1-M5) is in the [`/M5`](M5) folder
 
 ### Acknowledgements 
 
 
 
 ## Running the application locally
+
+**Prerequisites** 
+- Node.js
+- npm
+- Git
+**1. Install dependencies**
+From the repository root, install the backend dependencies:
+```bash 
+cd application/backend
+npm install
+```
+Then install frontend dependencies:
+```bash 
+cd application/frontend
+npm install
+```
+***2. Start the application**
+
 From the repository root, run `node start.js`.
 This starts the backend (`node server.js` in `application/backend`) and the frontend (`npm run dev` in `application/frontend`) together.
 Press Ctrl+C to stop both.
