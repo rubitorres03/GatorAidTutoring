@@ -9,8 +9,6 @@
 
 GatorAid aims to make academic support more accessible by creating a user-friendly platform where students can connect with tutors based on their academic needs.
 
-Developed as a collaborative software engineering capstone project at San Francisco State University. 
-
 ### Live Demo: http://team4.csc648sfsu.com/ 
 - *Test student login:* `snguyen@sfsu.edu' / 'Password123!`
 - *Test tutor login:* `mchen@sfsu.edu' / 'Password123!`
@@ -73,8 +71,6 @@ GatorAid follows a client-server architecture. The React frontend communicates w
 - Contributed to milestone documentation and presentation preparation
 - Served as the team's point of contact with the instructor and ensured on-time submission of all milestones
 
-
-As both team lead and frontend developer, I contributed to the technical development of the application while coordinating a seven-member development team.
 
 Team
 
