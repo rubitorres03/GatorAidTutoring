@@ -10,8 +10,8 @@
 GatorAid aims to make academic support more accessible by creating a user-friendly platform where students can connect with tutors based on their academic needs.
 
 ### Live Demo: http://team4.csc648sfsu.com/ 
-- *Test student login:* `snguyen@sfsu.edu' / 'Password123!`
-- *Test tutor login:* `mchen@sfsu.edu' / 'Password123!`
+- *Test student login:* `snguyen@sfsu.edu / Password123!`
+- *Test tutor login:* `mchen@sfsu.edu / Password123!`
 - Can also create your own by registering for an account.
 
 ### Project Overview
@@ -44,8 +44,15 @@ The project involved the complete software development lifecycle, including requ
 - Tools: Git/Github, Figma
 
 ### System Architecture
+GatorAid follows the Model-View-Controller (MVC) design pattern across a React frontend, a Node.js/Express backend, and a MySQL database. The backend splits the controller side into a few small layers so each file has one job. 
 
-GatorAid follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs, while MySQL manages application data. The application is deployed on AWS EC2.
+```mermaid
+flowchart TD
+    A[User / Web Browser] <--> B[View - React Frontend]
+    B <-->|REST API / JSON| C[Controller - Node.js / Express]
+    C <--> D[Repository Layer]
+    D <--> E[(MySQL Database)]
+```
 
 ### My Role & Contributions
 **Team Lead & Frontend Developer**
