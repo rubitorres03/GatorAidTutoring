@@ -107,7 +107,7 @@ Team
 - Thanks to my team for their collaboration (team listed above)
 
 ## License
-This project was developed for educational purposes as part of CSC 648-848 Software Engineering at San Francisco State University. All rights reserved by the project team.
+This project is licensed under the [MIT License](LICENSE).
 
 ## Running the application locally
 
