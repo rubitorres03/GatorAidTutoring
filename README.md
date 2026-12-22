@@ -107,7 +107,7 @@ Team
 - Thanks to my team for their collaboration (team listed above)
 
 ## License
-- This project was developed for educational purposes as part of CSC 648-848 Software Engineering at San Francisco State University. All rights reserved by the project team.
+This project was developed for educational purposes as part of CSC 648-848 Software Engineering at San Francisco State University. All rights reserved by the project team.
 
 ## Running the application locally
 
@@ -126,7 +126,7 @@ Then install frontend dependencies:
 cd application/frontend
 npm install
 ```
-***2. Start the application**
+**2. Start the application**
 
 From the repository root, run `node start.js`.
 This starts the backend (`node server.js` in `application/backend`) and the frontend (`npm run dev` in `application/frontend`) together.
