@@ -115,7 +115,8 @@ This project was developed for educational purposes as part of CSC 648-848 Softw
 - Node.js
 - npm
 - Git
-** - 1. Install dependencies**
+
+** 1. Install dependencies**
 From the repository root, install the backend dependencies:
 ```bash 
 cd application/backend
