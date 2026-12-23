@@ -12,7 +12,6 @@ GatorAid aims to make academic support more accessible by creating a user-friend
 ### Live Demo: http://team4.csc648sfsu.com/ 
 - *Test student login:* `snguyen@sfsu.edu / Password123!`
 - *Test tutor login:* `mchen@sfsu.edu / Password123!`
-- Can also create your own by registering for an account.
 
 ### Project Overview
 
